@@ -1,0 +1,37 @@
+// ?demo — in-memory stand-in for the Firebase functions app.js uses. Lets you click through the game without an account.
+import { PARENT_UID } from './firebase-config.js';
+
+const store = new Map(); // path -> data
+const listeners = new Set();
+const user = { uid: PARENT_UID, email: 'demo' };
+const notify = () => queueMicrotask(() => listeners.forEach(l => l()));
+const DELETE = Symbol('delete');
+
+export const initializeApp = () => ({});
+export const getAuth = () => ({ currentUser: user });
+export const onAuthStateChanged = (_a, cb) => { setTimeout(() => cb(user)); return () => {}; };
+export const signInWithEmailAndPassword = async () => ({ user });
+export const signOut = async () => location.reload();
+export const getFirestore = () => ({});
+
+export const doc = (_db, ...p) => ({ path: p.join('/'), id: p.at(-1) });
+export const collection = (_db, ...p) => ({ path: p.join('/'), coll: true });
+export const deleteField = () => DELETE;
+const snap = path => ({ id: path.split('/').at(-1), exists: () => store.has(path), data: () => structuredClone(store.get(path)) });
+const children = path => [...store.keys()].filter(k => k.startsWith(path + '/') && !k.slice(path.length + 1).includes('/'));
+
+export const getDoc = async r => snap(r.path);
+export const setDoc = async (r, data, opt) => {
+  const next = opt?.merge ? { ...store.get(r.path), ...data } : { ...data };
+  for (const k in next) if (next[k] === DELETE) delete next[k];
+  store.set(r.path, structuredClone(next)); notify();
+};
+export const updateDoc = (r, data) => setDoc(r, data, { merge: true });
+export const deleteDoc = async r => { store.delete(r.path); notify(); };
+export const addDoc = async (c, data) => { const r = doc(0, c.path, Math.random().toString(36).slice(2)); await setDoc(r, data); return r; };
+export const writeBatch = () => { const ops = []; return { set: (r, d, o) => ops.push(() => setDoc(r, d, o)), commit: async () => { for (const op of ops) await op(); } }; };
+export const onSnapshot = (r, cb) => {
+  const l = () => cb(r.coll ? { docs: children(r.path).map(snap) } : snap(r.path));
+  listeners.add(l); l();
+  return () => listeners.delete(l);
+};

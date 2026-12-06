@@ -1,0 +1,76 @@
+rules_version = '2';
+// «Життя — це гра»: SPEC.md §9.
+// Батько — повний доступ. Мама: створи в консолі users/{її UID} = { role: "parent", kidId: "mark" }.
+// Дитина: читає свою базу; пише лише log за СЬОГОДНІ (по одній місії без needsParent), inventory, spend (тільки нові),
+// dreams (без статусів, які ставлять батьки) та імена/костюм/емблему в kids/{kidId}.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isParent() {
+      return signedIn() && (request.auth.uid == 'Hl1GFWSN1qWFtlexeYa3jZ6pnhJ3'
+        || (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && me().role == 'parent'));
+    }
+    function isKid(kidId) {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && me().role == 'child' && me().kidId == kidId;
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // "Today" in Ukraine (UTC+2 winter, UTC+3 summer): both are accepted, so around midnight the window is one hour wider.
+    function pad(n) { return n < 10 ? '0' + string(n) : string(n); }
+    function ymd(t) { return string(t.year()) + '-' + pad(t.month()) + '-' + pad(t.day()); }
+    function isToday(day) {
+      return day == ymd(request.time + duration.value(2, 'h')) || day == ymd(request.time + duration.value(3, 'h'));
+    }
+    // Missions the kid may not tick (needsParent) are listed in kids/{kidId}.parentHabits; the app keeps that list in sync.
+    function validTick(kidId, keys) {
+      return !keys.hasAny(get(/databases/$(database)/documents/kids/$(kidId)).data.get('parentHabits', []));
+    }
+
+    match /users/{uid} {
+      allow read: if isParent() || (signedIn() && request.auth.uid == uid);
+      allow write: if isParent();
+    }
+
+    match /kids/{kidId} {
+      allow read: if isParent() || isKid(kidId);
+      allow write: if isParent();
+      allow update: if isKid(kidId) && changed().hasOnly(
+        ['baseName', 'heroName', 'outfitId', 'biome', 'emblem', 'alloyName', 'advisors', 'goalItem']);
+
+      match /{sub}/{docId} {
+        allow read: if isParent() || isKid(kidId);
+        allow write: if isParent();
+      }
+
+      match /log/{day} {
+        allow create: if isKid(kidId) && isToday(day) && validTick(kidId, request.resource.data.keys().toSet());
+        allow update: if isKid(kidId) && isToday(day) && validTick(kidId, changed());
+      }
+
+      match /inventory/{itemId} {
+        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['boughtAt', 'upgrade', 'customName', 'slot'])
+          && request.resource.data.upgrade == 0;
+        allow update: if isKid(kidId) && changed().hasOnly(['upgrade', 'customName'])
+          && request.resource.data.upgrade is int && request.resource.data.upgrade >= resource.data.upgrade
+          && request.resource.data.upgrade <= 3;
+      }
+
+      // Purchases: kid only adds; the balance itself is checked in the app (rules cannot sum a collection). Parent can cancel.
+      match /spend/{id} {
+        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['itemId', 'kind', 'price', 'at'])
+          && request.resource.data.kind in ['buy', 'upgrade'] && request.resource.data.price is int
+          && request.resource.data.price >= 0;
+      }
+
+      // Dreams: kid adds wishes and picks the main one; approval, date, done and photo are for parents.
+      match /dreams/{id} {
+        allow create: if isKid(kidId) && request.resource.data.status == 'wish'
+          && request.resource.data.keys().hasOnly(['dreamId', 'custom', 'starsNeeded', 'main', 'status', 'createdAt']);
+        allow update: if isKid(kidId) && changed().hasOnly(['main']);
+        allow delete: if isKid(kidId) && resource.data.status != 'done';
+      }
+    }
+  }
+}

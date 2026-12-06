@@ -1,0 +1,589 @@
+import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY } from './logic.js';
+
+const DEMO = new URLSearchParams(location.search).has('demo');
+const fb = DEMO ? await import('./demo.js') : await loadSdk();
+const app = fb.initializeApp(firebaseConfig);
+const auth = fb.getAuth(app), db = fb.getFirestore(app);
+// Second app instance = parent session on the kid's tablet (kid stays logged in), opened behind a PIN.
+const papp = DEMO ? app : fb.initializeApp(firebaseConfig, 'parent');
+const pauth = fb.getAuth(papp), pdbSecondary = fb.getFirestore(papp);
+const [catalog, dreamLib] = await Promise.all(['catalog.json', 'dreams.json'].map(u => fetch(u).then(r => r.json())));
+
+const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, role: null, user: null,
+  kidId: KID_ID, parentUser: null, parentOpen: false, shopTab: 'hero', dreamCat: 'transport', hint: 0, ptab: 'today' };
+let C = null, U = null; // computed state + unlocks
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const iso = () => new Date().toISOString();
+const today = () => ymd();
+const kref = (d, ...p) => fb.doc(d, 'kids', S.kidId, ...p);
+const kcol = (d, ...p) => fb.collection(d, 'kids', S.kidId, ...p);
+const pdb = () => S.role === 'parent' ? db : pdbSecondary;
+const puid = () => S.role === 'parent' ? S.user.uid : S.parentUser?.uid;
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
+const BR = { sila: { icon: '⚔️', name: 'Сила', b: 'barracks' }, rozum: { icon: '📜', name: 'Розум', b: 'academy' }, inzh: { icon: '⚙️', name: 'Інженер', b: 'workshop' } };
+const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+const SHOP_TABS = { hero: ['🦸', 'Герой', ['outfit', 'gadget']], vehicle: ['🚜', 'Техніка', ['vehicle']], farm: ['🐔', 'Ферма', ['farm']], decor: ['🌳', 'Декор', ['decor']] };
+// shortcut: gadgets live next to outfits, family next to decor; change here if the art folders change
+const FOLDER = { outfit: 'outfits', gadget: 'outfits', vehicle: 'vehicles', farm: 'decor', decor: 'decor' };
+const TROPHY_HOW = { first: 'перша галочка', morning7: '7 днів зарядки поспіль', iron: '30 днів зарядки поспіль', scholar: 'школа й домашка весь тиждень',
+  engineer: 'перша місія з електроніки', builder: 'будівля 3-го рівня', commander: 'усі будівлі 3-го рівня', hundred: '100 галочок',
+  perfect: 'усі місії тижня', legend: 'будівля 10-го рівня' };
+const BIOMES = { forest: ['🌲', 'Ліс'], mountains: ['🏔️', 'Гори'], island: ['🏝️', 'Острів'], desert: ['🏜️', 'Пустеля'] };
+const SHAPES = ['shield', 'circle', 'star', 'hex', 'diamond'];
+const COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#212121', '#00acc1'];
+const SYMBOLS = ['⚡', '🔨', '⭐', '🦁', '🐺', '🦅', '🐉', '⚓', '🚀', '🔥', '❄️', '👑'];
+const ADVISORS = ['Тьома', 'Матвій', 'Давид'];
+
+// ---------- pictures: PNG when it exists, emoji placeholder otherwise ----------
+const noImg = new Set(), okImg = new Set();
+Object.assign(window, { noImg, okImg });
+function pic(path, emoji, cls = '') {
+  const url = new URL(`assets/${path}`, location.href).href;
+  const img = noImg.has(url) ? '' : `<img src="${url}" alt="" onload="okImg.add(this.src);this.parentNode.classList.add('ok')" onerror="noImg.add(this.src);this.remove()">`;
+  return `<span class="pic ${cls} ${okImg.has(url) ? 'ok' : ''}">${img}<i>${emoji}</i></span>`;
+}
+const stageOf = (b, lvl) => Object.keys(b.stages).map(Number).filter(n => n <= lvl).pop() || 1;
+const buildingPic = (b, lvl, cls) => { const st = stageOf(b, lvl); return pic(`buildings/${b.stages[st]}`, b.stageIcons?.[st] || '🏠', cls); };
+const itemPic = (it, up = 0, cls) => pic(`${FOLDER[it.category] || 'decor'}/${it.images[Math.min(up, it.images.length - 1)]}`, it.icon || '📦', cls);
+const alloy = s => S.kid?.alloyName ? String(s).replace(/секретн(ий|ого) сплав(у)?/gi, S.kid.alloyName) : s;
+const itemName = it => alloy(S.inventory[it.id]?.customName || it.name);
+const building = id => catalog.buildings.find(b => b.id === id);
+const owned = it => it.price === 0 || !!S.inventory[it.id];
+const reqText = r => r.tech ? `📜 ${alloy(catalog.tech.find(t => t.id === r.tech)?.name)}` : `${building(r.building)?.name} ${r.level}`;
+
+// ---------- effects ----------
+let actx;
+function sound(notes, type = 'triangle') {
+  try {
+    actx ||= new AudioContext();
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.09;
+      o.type = type; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      o.start(t); o.stop(t + 0.26);
+    });
+  } catch { /* no audio: game still works */ }
+}
+const SND = { tick: [523, 659, 784], untick: [392, 330], buy: [880, 1175, 1568], fanfare: [523, 659, 784, 1047, 784, 1047], no: [200] };
+function confetti(n = 40) {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.className = 'confetti'; s.textContent = ['🎉', '⭐', '✨', '🪙', '🎊'][i % 5];
+    s.style.left = Math.random() * 100 + 'vw';
+    $('#fx').append(s);
+    s.animate([{ transform: 'translateY(-10vh) rotate(0)' }, { transform: `translateY(110vh) rotate(${Math.random() * 720}deg)` }],
+      { duration: 1500 + Math.random() * 1500, easing: 'ease-in' }).onfinish = () => s.remove();
+  }
+}
+function fly(fromEl, emoji, toSel) {
+  const a = fromEl.getBoundingClientRect(), b = $(toSel)?.getBoundingClientRect();
+  if (!b) return;
+  const s = document.createElement('span');
+  s.className = 'flyer'; s.textContent = emoji;
+  s.style.left = a.left + a.width / 2 + 'px'; s.style.top = a.top + a.height / 2 + 'px';
+  $('#fx').append(s);
+  s.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: `translate(${b.left - a.left - a.width / 2}px, ${b.top - a.top - a.height / 2}px) scale(2.2)`, offset: .6 },
+    { transform: `translate(${b.left - a.left - a.width / 2}px, ${b.top - a.top - a.height / 2}px) scale(.4)`, opacity: 0 }], { duration: 900, easing: 'ease-in-out' }).onfinish = () => s.remove();
+}
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  $('#fx').append(t); setTimeout(() => t.remove(), 2600);
+}
+const modal = html => { $('#modal').innerHTML = `<div class="sheet">${html}<button class="big ghost" data-a="close">✖️</button></div>`; $('#modal').hidden = false; };
+const closeModal = () => { $('#modal').hidden = true; $('#modal').innerHTML = ''; };
+
+// ---------- auth + data ----------
+let unsubs = [];
+fb.onAuthStateChanged(pauth, u => { S.parentUser = u; });
+fb.onAuthStateChanged(auth, async user => {
+  unsubs.forEach(u => u()); unsubs = []; S.user = user; S.kid = null;
+  if (!user) return renderLogin();
+  try {
+    let me = await fb.getDoc(fb.doc(db, 'users', user.uid));
+    if (!me.exists() && user.uid === PARENT_UID) { await seed(); me = await fb.getDoc(fb.doc(db, 'users', user.uid)); }
+    if (!me.exists()) return renderMsg('🙂', 'Попроси тата один раз увійти в гру на своєму телефоні — і все запрацює.');
+    S.role = me.data().role; S.kidId = me.data().kidId || KID_ID;
+  } catch (e) { return renderMsg('⚠️', 'Не вдалося завантажити дані: ' + e.message); }
+  const asMap = (key, f = d => d.data()) => snap => { S[key] = Object.fromEntries(snap.docs.map(d => [d.id, f(d)])); render(); };
+  unsubs = [
+    fb.onSnapshot(kref(db), s => { S.kid = s.data(); render(); }),
+    fb.onSnapshot(kcol(db, 'habits'), asMap('habits')),
+    fb.onSnapshot(kcol(db, 'log'), asMap('log')),
+    fb.onSnapshot(kcol(db, 'inventory'), asMap('inventory')),
+    fb.onSnapshot(kcol(db, 'dreams'), asMap('dreams')),
+    fb.onSnapshot(kcol(db, 'spend'), s => { S.spend = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }),
+  ];
+});
+
+async function seed() {
+  const b = fb.writeBatch(db);
+  b.set(fb.doc(db, 'users', PARENT_UID), { name: 'Василь', role: 'parent', kidId: KID_ID });
+  b.set(fb.doc(db, 'users', KID_UID), { name: 'Марк', role: 'child', kidId: KID_ID });
+  b.set(fb.doc(db, 'kids', KID_ID), { name: 'Марк', createdAt: iso(), startDate: today(), baseName: 'Англія', heroName: 'Громовержець',
+    outfitId: 'outfit_start', biome: 'forest', emblem: { shape: 'shield', color: '#e53935', symbol: '⚡' }, alloyName: '',
+    advisors: { barracks: 'Тьома', academy: 'Матвій', workshop: 'Давид' }, settings: { vacation: [] }, starGifts: 0, goalItem: null,
+    parentHabits: ['electronics'] });
+  const all = [1, 2, 3, 4, 5, 6, 7], wd = [1, 2, 3, 4, 5];
+  const habits = {
+    morning: { title: 'Зарядка', icon: '☀️', branch: 'sila', xp: 15, days: all, needsParent: false, active: true, order: 1 },
+    school: { title: 'Був у школі', icon: '🏫', branch: 'rozum', xp: 10, days: wd, needsParent: false, active: true, order: 2 },
+    homework: { title: 'Домашка', icon: '📚', branch: 'rozum', xp: 10, days: wd, needsParent: false, active: true, order: 3 },
+    electronics: { title: 'Місія тижня: електроніка', icon: '🔧', branch: 'inzh', xp: 100, days: all, needsParent: true, weekly: true, active: true, order: 4 },
+  };
+  for (const [id, h] of Object.entries(habits)) b.set(fb.doc(db, 'kids', KID_ID, 'habits', id), h);
+  await b.commit();
+}
+
+// ---------- render ----------
+function renderLogin() {
+  $('#app').innerHTML = `<div class="center login">
+    <div class="logo">🛡️⚡</div><h1>Життя — це гра</h1>
+    <input id="em" type="email" placeholder="📧 Пошта" autocomplete="username">
+    <input id="pw" type="password" placeholder="🔑 Пароль" autocomplete="current-password">
+    <button class="big go" data-a="login">▶️ Увійти</button><p id="err"></p></div>`;
+}
+const renderMsg = (icon, text) => { $('#app').innerHTML = `<div class="center"><div class="logo">${icon}</div><p class="msg">${esc(text)}</p><button class="big ghost" data-a="logout">🚪 Вийти</button></div>`; };
+
+let renderQueued = false;
+function render() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => { renderQueued = false; draw(); });
+}
+function draw() {
+  if (!S.kid) return;
+  C = compute({ habits: S.habits, log: S.log, spend: S.spend, kid: S.kid, today: today() });
+  U = unlocks(catalog, C.lv);
+  if (!$('#main')) $('#app').innerHTML = `<header id="top"></header><main id="main"></main><nav id="nav"></nav>`;
+  document.body.dataset.biome = S.kid.biome || 'forest';
+  const silaId = Object.keys(C.streaks).find(id => S.habits[id].branch === 'sila'), sila = C.streaks[silaId];
+  $('#top').innerHTML = `
+    <span class="res" id="r-sila">⚔️ ${C.xp.sila}</span><span class="res" id="r-rozum">📜 ${C.xp.rozum}</span><span class="res" id="r-inzh">⚙️ ${C.xp.inzh}</span>
+    <span class="res coin" id="r-coins">🪙 ${C.coins}</span><span class="res">🦸 ${C.heroLevel}</span>
+    ${sila ? `<span class="res">🔥 ${sila.cur}${sila.shield ? ' 🛡️' : ''}</span>` : ''}<span class="res">⭐ ${C.stars}</span>`;
+  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['trophies', '🏆', 'Кубки'], ['tech', '🔬', 'Технології'],
+    ['shop', '🛒', 'Магазин'], ['hero', '🦸', 'Герой'], ['dreams', '🌈', 'Мрії'], ['parent', '👨', 'Тато']];
+  const left = C.todayHabits.filter(h => !h.needsParent && !S.log[today()]?.[h.id]).length;
+  $('#nav').innerHTML = nav.map(([id, i, t]) => `<button class="${S.screen === id ? 'on' : ''}" data-a="go" data-v="${id}">${i}<small>${t}</small>${id === 'today' && left ? `<b class="badge">${left}</b>` : ''}</button>`).join('');
+  if (S.screen === 'parent' && !S.parentOpen) S.screen = 'base';
+  $('#main').innerHTML = SCREENS[S.screen]();
+  checkCelebrations();
+}
+
+const SCREENS = {
+  base() {
+    const k = S.kid, hints = advice();
+    const [who, text] = hints[S.hint % hints.length];
+    const outfit = catalog.items.find(i => i.id === k.outfitId) || catalog.items[0];
+    const hammer = catalog.items.find(i => i.id === 'hammer');
+    const parked = catalog.items.filter(i => S.inventory[i.id] && i.category !== 'outfit' && i.category !== 'gadget');
+    const goal = catalog.items.find(i => i.id === k.goalItem);
+    return `<section class="base">
+      <h1 class="basename">${emblem(k.emblem)} ${esc(k.baseName || 'Моя база')}</h1>
+      <div class="advisor" data-a="hint"><b>🧑 ${esc(who)}:</b> ${esc(text)}</div>
+      <div class="map">
+        ${catalog.buildings.map(b => buildingCard(b)).join('')}
+        <div class="hero" data-a="go" data-v="hero">${itemPic(outfit, 0, 'xl')}${S.inventory.hammer ? itemPic(hammer, S.inventory.hammer.upgrade, 'sm') : ''}
+          <b>${esc(k.heroName || 'Герой')}</b><span class="family">${catalog.family.map(f => pic(`decor/${f.images[0]}`, f.icon, 'sm')).join('')}</span></div>
+      </div>
+      ${goal && !owned(goal) ? `<div class="goal" data-a="item" data-v="${goal.id}">🎯 ${itemPic(goal, 0, 'sm')} <b>${esc(itemName(goal))}</b> ${bar(C.coins, goal.price)} 🪙 ${Math.max(0, C.coins)}/${goal.price}</div>` : ''}
+      <div class="parking">${parked.map(i => `<button class="slot" data-a="item" data-v="${i.id}">${itemPic(i, S.inventory[i.id].upgrade, 'md')}<small>${esc(itemName(i))} ${'★'.repeat(S.inventory[i.id].upgrade || 0)}</small></button>`).join('')
+        || '<p class="hint">Тут стоятиме твоя техніка, ферма й декор 🛒</p>'}</div>
+      <button class="big ghost" data-a="show">📸 Показати друзям</button>
+    </section>`;
+  },
+  today() {
+    const day = S.log[today()] || {};
+    if (!C.todayHabits.length) return `<div class="center"><div class="logo">🏖️</div><p class="msg">Сьогодні вихідний від місій!</p></div>`;
+    return `<h2>Місії на сьогодні</h2><div class="missions">${C.todayHabits.map(h => {
+      const e = day[h.id], done = !!e && (!h.needsParent || e.confirmedBy), st = C.streaks[h.id];
+      return `<button class="mission ${done ? 'done' : ''} b-${h.branch}" data-a="tick" data-v="${h.id}">
+        <span class="mi">${esc(h.icon)}</span><span class="mt">${esc(h.title)}</span>
+        <span class="mx">+${h.xp} ${BR[h.branch]?.icon || ''} +10 🪙</span>
+        ${st ? `<span class="ms">🔥 ${st.cur}${st.shield ? ' 🛡️' : ''}</span>` : ''}
+        ${h.needsParent && !done ? '<span class="ms">👨 тато підтвердить</span>' : ''}
+        <span class="check">${done ? '✅' : '⬜'}</span></button>`;
+    }).join('')}</div>`;
+  },
+  trophies() {
+    return `<h2>🏆 Шафа з кубками</h2><div class="grid">${TROPHIES.map(t => {
+      const on = C.trophies.includes(t.id);
+      return `<div class="card trophy ${on ? '' : 'locked'}"><span class="pic xl"><i>${t.icon}</i></span><b>${t.name}</b><small>${TROPHY_HOW[t.id]}</small></div>`;
+    }).join('')}</div>`;
+  },
+  tech() {
+    return `<h2>🔬 Технології <small>Академія ${C.lv.academy}</small></h2><div class="tree">${catalog.techBranches.map(br => `
+      <div class="branch"><h3>${br.icon} ${br.name}</h3>${catalog.tech.filter(t => t.branch === br.id).sort((a, b) => a.academy - b.academy).map(t => {
+        const st = U.tech.has(t.id) ? 'open' : t.academy <= C.lv.academy + 1 ? 'next' : 'far';
+        return `<button class="node ${st}" data-a="tech" data-v="${t.id}">${st === 'far' ? '❓' : br.icon}<b>${st === 'far' ? '???' : esc(t.kidNamed && S.kid.alloyName ? S.kid.alloyName : t.name)}</b>${st === 'open' ? '' : `<small>📜 Академія ${t.academy}</small>`}</button>`;
+      }).join('')}</div>`).join('')}</div>`;
+  },
+  shop() {
+    const [, , cats] = SHOP_TABS[S.shopTab];
+    return `<div class="tabs">${Object.entries(SHOP_TABS).map(([id, [i, t]]) => `<button class="${S.shopTab === id ? 'on' : ''}" data-a="shopTab" data-v="${id}">${i} ${t}</button>`).join('')}</div>
+      <div class="grid">${catalog.items.filter(i => cats.includes(i.category)).map(shopCard).join('')}</div>`;
+  },
+  hero() {
+    const k = S.kid, outfits = catalog.items.filter(i => i.category === 'outfit' && owned(i));
+    const e = k.emblem || {};
+    return `<h2>🦸 Гардероб і база</h2>
+      <div class="row"><label>🦸 Ім'я героя <input data-c="heroName" value="${esc(k.heroName)}" maxlength="24"></label>
+      <label>🏰 Назва бази <input data-c="baseName" value="${esc(k.baseName)}" maxlength="24"></label></div>
+      <h3>👕 Костюм</h3><div class="grid">${outfits.map(o => `<button class="card ${k.outfitId === o.id ? 'sel' : ''}" data-a="wear" data-v="${o.id}">${itemPic(o, 0, 'lg')}<b>${esc(alloy(o.name))}</b></button>`).join('')}
+        <button class="card" data-a="go" data-v="shop">🛒<b>Ще костюми</b></button></div>
+      <h3>🗺️ Місцевість</h3><div class="chips">${Object.entries(BIOMES).map(([id, [i, t]]) => `<button class="${k.biome === id ? 'on' : ''}" data-a="set" data-f="biome" data-v="${id}">${i} ${t}</button>`).join('')}</div>
+      <h3>${emblem(e)} Емблема</h3>
+      <div class="chips">${SHAPES.map(s => `<button class="${e.shape === s ? 'on' : ''}" data-a="emblem" data-f="shape" data-v="${s}">${emblem({ ...e, shape: s })}</button>`).join('')}</div>
+      <div class="chips">${COLORS.map(c => `<button class="${e.color === c ? 'on' : ''}" data-a="emblem" data-f="color" data-v="${c}"><span class="dot" style="background:${c}"></span></button>`).join('')}</div>
+      <div class="chips">${SYMBOLS.map(s => `<button class="${e.symbol === s ? 'on' : ''}" data-a="emblem" data-f="symbol" data-v="${s}">${s}</button>`).join('')}</div>
+      <h3>🧑 Радники</h3>${catalog.buildings.map(b => `<div class="chips"><span>${buildingPic(b, C.lv[b.id], 'sm')} ${b.name}:</span>${ADVISORS.map(a => `<button class="${k.advisors?.[b.id] === a ? 'on' : ''}" data-a="advisor" data-f="${b.id}" data-v="${a}">${a}</button>`).join('')}</div>`).join('')}`;
+  },
+  dreams() {
+    const ds = Object.entries(S.dreams).map(([id, d]) => ({ id, ...d, ...dreamInfo(d) }));
+    const active = ds.filter(d => d.status !== 'done').sort((a, b) => (b.main - a.main) || String(a.createdAt).localeCompare(b.createdAt));
+    const done = ds.filter(d => d.status === 'done');
+    const fill = starFill(active);
+    return `<h2>🌈 Мої мрії <small>⭐ ${C.stars} ${plural(C.stars, 'зірка', 'зірки', 'зірок')} мрій</small></h2>
+      <div class="board">${active.map(d => `<button class="dream ${d.main ? 'main' : ''}" data-a="dream" data-v="${d.id}">
+        <span class="pic ${d.main ? 'xl' : 'lg'}"><i>${esc(d.icon)}</i></span><b>${esc(d.title)}</b>
+        <span class="stars">${'⭐'.repeat(fill[d.id] || 0)}${'☆'.repeat(d.starsNeeded - (fill[d.id] || 0))}</span>
+        <small>${d.status === 'wish' ? '⏳ чекає, поки тато погодить' : d.status === 'planned' ? `🗓️ ${esc(d.plannedDate)}` : ''}</small></button>`).join('')}
+        ${active.length < 6 ? `<button class="dream add" data-a="dreamLib">➕<b>Додати мрію</b></button>` : ''}</div>
+      ${done.length ? `<h3>✅ Здійснені мрії</h3><div class="grid">${done.map(d => `<div class="card done">${d.photoUrl ? `<img class="photo" src="${esc(d.photoUrl)}" alt="">` : `<span class="pic lg"><i>${esc(d.icon)}</i></span>`}<b>${esc(d.title)}</b><small>${esc((d.doneAt || '').slice(0, 10))}</small></div>`).join('')}</div>` : ''}`;
+  },
+  parent: parentScreen,
+};
+
+const bar = (v, max) => `<span class="bar"><span style="width:${Math.max(0, Math.min(100, v / max * 100))}%"></span></span>`;
+function emblem(e = {}) {
+  return `<span class="emblem ${e.shape || 'shield'}" style="background:${esc(e.color || '#e53935')}">${esc(e.symbol || '⚡')}</span>`;
+}
+function buildingCard(b) {
+  const branch = b.branch;
+  const lvl = C.lv[b.id], xp = C.xp[branch], next = nextLevelXp(xp), prev = LEVELS[lvl - 1];
+  const flag = b.id === 'barracks' ? `<span class="flag ${C.flagDown ? 'down' : ''}">🚩</span>` : '';
+  return `<button class="building b-${branch}" data-a="building" data-v="${b.id}">${flag}${buildingPic(b, lvl, 'xl')}
+    <b>${b.name}</b><span>Рівень ${lvl}</span>${next ? bar(xp - prev, next - prev) : '<span>👑 MAX</span>'}</button>`;
+}
+function shopCard(it) {
+  const have = owned(it), open = U.items.has(it.id), inv = S.inventory[it.id];
+  const need = it.price - C.coins;
+  return `<button class="card ${open ? '' : 'locked'} ${it.id === S.kid.goalItem ? 'goal-card' : ''}" data-a="item" data-v="${it.id}">
+    ${it.id === S.kid.goalItem ? '<span class="tag">🎯 мрія</span>' : ''}${itemPic(it, inv?.upgrade || 0, 'lg')}<b>${esc(itemName(it))}</b>
+    ${have ? `<small>✅ Є ${'★'.repeat(inv?.upgrade || 0)}</small>` : !open ? `<small>🔒 ${it.requires.filter(r => !U.reqOk(r)).map(reqText).join(' + ')}</small>`
+      : `<small>🪙 ${it.price}</small>${need > 0 ? `${bar(C.coins, it.price)}<small>ще ~${Math.ceil(need / COINS_PER_DAY)} дн.</small>` : ''}`}</button>`;
+}
+function advice() {
+  const a = S.kid.advisors || {}, out = [];
+  for (const b of catalog.buildings) {
+    const branch = b.branch, lvl = C.lv[b.id], next = nextLevelXp(C.xp[branch]);
+    if (!next) continue;
+    const per = Math.max(...Object.values(S.habits).filter(h => h.branch === branch).map(h => h.xp || 10), 10);
+    const n = Math.ceil((next - C.xp[branch]) / per);
+    const techs = b.id === 'academy' ? catalog.tech.filter(t => t.academy === lvl + 1).map(t => alloy(t.name)) : [];
+    const items = catalog.items.filter(i => i.requires.some(r => r.building === b.id && r.level === lvl + 1)).map(i => alloy(i.name));
+    const prize = techs.length ? `відкриєш ${techs.join(', ')}` : items.length ? `там чекає ${items[0]}` : `${b.name} стане більшою`;
+    out.push([a[b.id] || ADVISORS[0], `Ще ${n} ${plural(n, 'місія', 'місії', 'місій')} — і ${b.name} ${lvl + 1}-го рівня: ${prize}!`]);
+  }
+  const left = C.todayHabits.filter(h => !S.log[today()]?.[h.id] && !h.needsParent).length;
+  out.unshift([a.barracks || ADVISORS[0], left ? `Капітане, сьогодні ще ${left} ${plural(left, 'місія', 'місії', 'місій')}. Вперед! 💪` : 'Усі місії на сьогодні виконано! Справжній командир 🎖️']);
+  const goal = catalog.items.find(i => i.id === S.kid.goalItem);
+  if (goal && !owned(goal)) out.push([a.workshop || ADVISORS[2], C.coins >= goal.price ? `Вистачає на ${alloy(goal.name)}! Біжи в магазин 🛒` : `До мрії «${alloy(goal.name)}» ще ${goal.price - C.coins} 🪙 — це десь ${Math.ceil((goal.price - C.coins) / COINS_PER_DAY)} дн.`]);
+  return out;
+}
+function dreamInfo(d) {
+  const lib = dreamLib.dreams.find(x => x.id === d.dreamId);
+  return { title: d.custom?.title || lib?.title || 'Мрія', icon: d.custom?.icon || lib?.icon || '🌈' };
+}
+function starFill(active) {
+  let pool = C.stars - Object.values(S.dreams).filter(d => d.status === 'done').reduce((a, d) => a + (d.starsNeeded || 0), 0);
+  const fill = {};
+  for (const d of active.filter(d => d.status !== 'wish')) { fill[d.id] = Math.max(0, Math.min(d.starsNeeded, pool)); pool -= fill[d.id]; }
+  return fill;
+}
+
+// ---------- celebrations: level-ups and new trophies ----------
+function checkCelebrations() {
+  const seen = JSON.parse(localStorage.getItem('seen') || 'null');
+  const now = { lv: C.lv, trophies: C.trophies };
+  localStorage.setItem('seen', JSON.stringify(now));
+  if (!seen) return;
+  const up = catalog.buildings.filter(b => C.lv[b.id] > (seen.lv[b.id] || 1));
+  const newT = C.trophies.filter(t => !seen.trophies.includes(t));
+  if (!up.length && !newT.length) return;
+  const before = unlocks(catalog, seen.lv);
+  const newItems = catalog.items.filter(i => U.items.has(i.id) && !before.items.has(i.id));
+  const newTech = catalog.tech.filter(t => U.tech.has(t.id) && !before.tech.has(t.id));
+  sound(SND.fanfare); confetti(60);
+  modal(`<div class="celebrate">
+    ${up.map(b => `${buildingPic(b, C.lv[b.id], 'xxl')}<h1>${b.name} — рівень ${C.lv[b.id]}! 🎉</h1>`).join('')}
+    ${newT.map(id => { const t = TROPHIES.find(x => x.id === id); return `<div class="pic xxl"><i>${t.icon}</i></div><h1>Новий кубок: ${t.name}! 🏆</h1><p>+20 🪙</p>`; }).join('')}
+    ${newTech.length ? `<h3>🔬 Нові технології</h3><div class="chips">${newTech.map(t => `<span class="chip">${esc(alloy(t.name))}</span>`).join('')}</div>` : ''}
+    ${newItems.length ? `<h3>🛒 Відкрилося в магазині</h3><div class="grid">${newItems.map(i => `<div class="card">${itemPic(i, 0, 'lg')}<b>${esc(alloy(i.name))}</b></div>`).join('')}</div>` : ''}
+  </div>`);
+}
+
+// ---------- parent panel ----------
+function parentScreen() {
+  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', spend: '🛒 Покупки' };
+  const body = {
+    today() {
+      const t = today();
+      const need = Object.entries(S.habits).filter(([, h]) => h.needsParent && h.active !== false);
+      return `<h3>Місії, які підтверджує тато</h3>${need.map(([id, h]) => {
+        const doneWeek = [...Array(7)].map((_, i) => addDays(weekStart(t), i)).find(d => S.log[d]?.[id]?.confirmedBy);
+        return `<div class="prow">${esc(h.icon)} <b>${esc(h.title)}</b> ${doneWeek ? `✅ ${doneWeek}` : `<button class="go" data-a="ptick" data-d="${t}" data-v="${id}">✅ Виконано сьогодні</button>`}</div>`;
+      }).join('') || '<p>Немає</p>'}
+      <h3>⭐ Зірка мрій за особливий вчинок</h3><div class="prow">Подаровано: ${S.kid.starGifts || 0} <button class="go" data-a="starGift">⭐ +1 зірка</button></div>
+      <h3>🏖️ Канікули / вихідний</h3><div class="prow"><input type="date" id="vac" value="${t}"><button data-a="vacation">🏖️ Додати / прибрати день</button></div>
+      <p class="hint">${(S.kid.settings?.vacation || []).slice().sort().reverse().slice(0, 14).join(' · ') || 'Днів канікул немає'}</p>
+      <button class="ghost" data-a="logout">🚪 Вийти з акаунта на цьому пристрої</button>${S.role !== 'parent' ? ' <button class="ghost" data-a="plogout">🔒 Закрити панель</button>' : ''}`;
+    },
+    history() {
+      const hs = Object.entries(S.habits).sort((a, b) => (a[1].order ?? 0) - (b[1].order ?? 0));
+      const vac = new Set(S.kid.settings?.vacation || []);
+      const rows = [...Array(28)].map((_, i) => addDays(today(), -i)).filter(d => d >= addDays(S.kid.startDate || today(), -7));
+      return `<p class="hint">Тап по клітинці — поставити або зняти галочку за будь-який день.</p><table class="hist"><tr><th></th>${hs.map(([, h]) => `<th>${esc(h.icon)}</th>`).join('')}</tr>
+        ${rows.map(d => `<tr class="${vac.has(d) ? 'vac' : ''}"><td>${DAYS[weekday(d) - 1]} ${d.slice(5)}${vac.has(d) ? ' 🏖️' : ''}</td>${hs.map(([id, h]) => {
+          const e = S.log[d]?.[id], on = !!e && (!h.needsParent || e.confirmedBy), act = (h.days || []).includes(weekday(d));
+          return `<td><button class="cell ${act ? '' : 'off'}" data-a="ptick" data-d="${d}" data-v="${id}">${on ? '✅' : e ? '⏳' : act ? '▫️' : '·'}</button></td>`;
+        }).join('')}</tr>`).join('')}</table>`;
+    },
+    habits() {
+      const hs = Object.entries(S.habits).sort((a, b) => (a[1].order ?? 0) - (b[1].order ?? 0));
+      return hs.map(([id, h]) => `<form class="hform" data-id="${id}">
+        <input name="icon" value="${esc(h.icon)}" size="2"><input name="title" value="${esc(h.title)}">
+        <select name="branch">${Object.entries(BR).map(([b, x]) => `<option value="${b}" ${h.branch === b ? 'selected' : ''}>${x.icon} ${x.name}</option>`).join('')}</select>
+        <label>XP <input name="xp" type="number" min="0" value="${h.xp}" style="width:4em"></label>
+        <span>${DAYS.map((d, i) => `<label><input type="checkbox" name="d${i + 1}" ${(h.days || []).includes(i + 1) ? 'checked' : ''}>${d}</label>`).join('')}</span>
+        <label><input type="checkbox" name="needsParent" ${h.needsParent ? 'checked' : ''}>👨 підтверджує тато</label>
+        <label><input type="checkbox" name="weekly" ${h.weekly ? 'checked' : ''}>1 раз/тиждень</label>
+        <label><input type="checkbox" name="active" ${h.active !== false ? 'checked' : ''}>активна</label>
+        <label>№ <input name="order" type="number" value="${h.order ?? 0}" style="width:3em"></label>
+        <button class="go" data-a="saveHabit">💾 Зберегти</button></form>`).join('') + `<button class="go" data-a="newHabit">➕ Нова звичка</button>`;
+    },
+    dreams() {
+      const ds = Object.entries(S.dreams).map(([id, d]) => ({ id, ...d, ...dreamInfo(d) }));
+      return ds.map(d => `<div class="prow">${esc(d.icon)} <b>${esc(d.title)}</b> ⭐${d.starsNeeded} · ${d.status}
+        <select data-a="dstars" data-v="${d.id}">${Object.values(DREAM_STARS).map(n => `<option ${n === d.starsNeeded ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        ${d.status === 'wish' ? `<button class="go" data-a="dstatus" data-f="active" data-v="${d.id}">👍 Погодити</button>` : ''}
+        ${d.status !== 'done' ? `<input type="date" id="pd-${d.id}" value="${esc(d.plannedDate || '')}"><button data-a="dstatus" data-f="planned" data-v="${d.id}">🗓️ Запланувати</button>
+          <button class="go" data-a="dstatus" data-f="done" data-v="${d.id}">🎉 Здійснено</button>` : `<button data-a="dphoto" data-v="${d.id}">🖼️ Фото</button>`}
+        <button class="ghost" data-a="ddel" data-v="${d.id}">🗑️</button></div>`).join('') || '<p>Мрій ще немає</p>';
+    },
+    spend() {
+      return `<p>Зароблено ${C.earned} 🪙 · витрачено ${C.spent} 🪙 · баланс ${C.coins} 🪙</p>` + S.spend.slice().sort((a, b) => String(b.at).localeCompare(a.at)).map(s => {
+        const it = catalog.items.find(i => i.id === s.itemId);
+        return `<div class="prow">${String(s.at).slice(0, 10)} ${it?.icon || ''} <b>${esc(it?.name || s.itemId)}</b> ${s.kind === 'upgrade' ? '★ покращення' : 'покупка'} · ${s.price} 🪙
+          <button class="ghost" data-a="refund" data-v="${s.id}">↩️ Скасувати</button></div>`;
+      }).join('');
+    },
+  };
+  return `<h2>👨 Батьківська панель</h2><div class="tabs">${Object.entries(tabs).map(([id, t]) => `<button class="${S.ptab === id ? 'on' : ''}" data-a="ptab" data-v="${id}">${t}</button>`).join('')}</div>
+    <div class="panel">${body[S.ptab]()}</div>`;
+}
+
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('liag:' + s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+function openParent() {
+  if (S.role === 'parent' || S.parentOpen) { S.parentOpen = true; S.screen = 'parent'; return render(); }
+  if (S.parentUser && localStorage.getItem('pin')) return modal(`<h2>🔒 PIN тата</h2><input id="pin" type="password" inputmode="numeric" maxlength="8"><button class="big go" data-a="pin">▶️</button>`);
+  modal(`<h2>👨 Вхід для тата</h2><input id="pem" type="email" placeholder="📧 Пошта тата"><input id="ppw" type="password" placeholder="🔑 Пароль тата">
+    <input id="pnew" type="password" inputmode="numeric" maxlength="8" placeholder="🔢 Новий PIN для цього планшета (4+ цифри)">
+    <button class="big go" data-a="plogin">▶️ Увійти</button><p id="perr"></p>`);
+}
+async function writeLog(d, day, h, id, on, by) {
+  const ref = fb.doc(d, 'kids', S.kidId, 'log', day);
+  if (on) await fb.setDoc(ref, { [id]: h.needsParent && by ? { doneAt: iso(), confirmedBy: by } : { doneAt: iso() } }, { merge: true });
+  else await fb.updateDoc(ref, { [id]: fb.deleteField() });
+}
+function buy(it, kind) {
+  const inv = S.inventory[it.id], to = kind === 'buy' ? 0 : (inv.upgrade || 0) + 1;
+  const price = kind === 'buy' ? it.price : upgradePrice(catalog, it, to);
+  if (C.coins < price) { sound(SND.no); return toast(`Ще ${price - C.coins} 🪙 — це ~${Math.ceil((price - C.coins) / COINS_PER_DAY)} дн. місій 💪`); }
+  const b = fb.writeBatch(db);
+  b.set(fb.doc(db, 'kids', S.kidId, 'inventory', it.id), kind === 'buy'
+    ? { boughtAt: iso(), upgrade: 0, customName: '', slot: Object.keys(S.inventory).length } : { upgrade: to }, { merge: true });
+  b.set(fb.doc(db, 'kids', S.kidId, 'spend', crypto.randomUUID()), { itemId: it.id, kind, price, at: iso() });
+  b.commit().then(() => { sound(SND.buy); confetti(25); closeModal(); toast(kind === 'buy' ? `🎉 ${alloy(it.name)} — твій!` : `⭐ ${alloy(it.upgrades[to - 1])}!`); })
+    .catch(e => toast('⚠️ ' + e.message));
+}
+const kidUpdate = data => fb.updateDoc(kref(db), data).catch(e => toast('⚠️ ' + e.message));
+const pupdate = (ref, data) => fb.updateDoc(ref, data).catch(e => toast('⚠️ ' + e.message));
+
+// ---------- actions ----------
+const A = {
+  close: closeModal,
+  async login() {
+    try { await fb.signInWithEmailAndPassword(auth, $('#em').value.trim(), $('#pw').value); }
+    catch { $('#err').textContent = '😕 Не та пошта або пароль'; sound(SND.no); }
+  },
+  logout: () => { closeModal(); S.parentOpen = false; fb.signOut(auth); },
+  go(d) { if (d.v === 'parent') return openParent(); S.screen = d.v; sound([660]); render(); window.scrollTo(0, 0); },
+  hint() { S.hint++; sound([700, 900]); render(); },
+  show() { document.body.classList.add('showoff'); },
+  building(d) {
+    const b = building(d.v), lvl = C.lv[b.id], br = b.branch, xp = C.xp[br], next = nextLevelXp(xp);
+    const items = catalog.items.filter(i => i.requires.some(r => r.building === b.id && r.level === lvl + 1));
+    const techs = b.id === 'academy' ? catalog.tech.filter(t => t.academy === lvl + 1) : [];
+    modal(`${buildingPic(b, lvl, 'xxl')}<h1>${b.name} — рівень ${lvl}</h1><p>${BR[br].icon} ${xp} ${next ? `/ ${next}` : '👑'}</p>${next ? bar(xp - LEVELS[lvl - 1], next - LEVELS[lvl - 1]) : ''}
+      ${next ? `<h3>На ${lvl + 1}-му рівні:</h3><div class="grid">${buildingPic(b, lvl + 1, 'lg')}
+        ${techs.map(t => `<div class="card">🔬<b>${esc(alloy(t.name))}</b></div>`).join('')}
+        ${items.map(i => `<div class="card">${itemPic(i, 0, 'lg')}<b>${esc(alloy(i.name))}</b></div>`).join('')}</div>` : ''}`);
+  },
+  async tick(d, el) {
+    const h = { id: d.v, ...S.habits[d.v] }, e = S.log[today()]?.[d.v];
+    const isParent = S.role === 'parent';
+    if (h.needsParent && !isParent) { sound([440, 554]); return toast('👨 Покажи татові — він підтвердить!'); }
+    try {
+      await writeLog(db, today(), h, h.id, !e, isParent ? S.user.uid : null);
+      if (!e) { sound(SND.tick); fly(el, BR[h.branch]?.icon || '⭐', `#r-${h.branch}`); setTimeout(() => fly(el, '🪙', '#r-coins'), 200); confetti(15); }
+      else sound(SND.untick);
+    } catch (err) { toast('⚠️ ' + err.message); }
+  },
+  tech(d) {
+    const t = catalog.tech.find(x => x.id === d.v), open = U.tech.has(t.id);
+    if (!open && t.academy > C.lv.academy + 1) return toast(`❓ Секрет! Потрібна Академія ${t.academy}`);
+    const items = catalog.items.filter(i => i.requires.some(r => r.tech === t.id));
+    modal(`<div class="pic xxl"><i>${catalog.techBranches.find(b => b.id === t.branch).icon}</i></div>
+      <h1>${esc(t.kidNamed && S.kid.alloyName ? S.kid.alloyName : t.name)}</h1><p class="fact">💡 ${esc(t.fact)}</p>
+      ${t.kidNamed && open ? `<label>Як називається твій сплав? <input data-c="alloyName" value="${esc(S.kid.alloyName)}" maxlength="20"></label>` : ''}
+      ${open ? '' : `<p>🔒 Відкриється, коли Академія буде ${t.academy}-го рівня</p>`}
+      ${items.length ? `<h3>${open ? 'Тепер ти можеш побудувати:' : 'Відкриє:'}</h3><div class="grid">${items.map(i => `<div class="card">${itemPic(i, 0, 'lg')}<b>${esc(alloy(i.name))}</b><small>${i.requires.filter(r => !r.tech).map(reqText).join(' ')}</small></div>`).join('')}</div>` : ''}`);
+  },
+  shopTab(d) { S.shopTab = d.v; render(); },
+  item(d) {
+    const it = catalog.items.find(i => i.id === d.v), inv = S.inventory[it.id], open = U.items.has(it.id), up = inv?.upgrade || 0;
+    const nextUp = inv && it.upgrades?.[up];
+    modal(`${itemPic(it, up, 'xxl')}<h1>${esc(itemName(it))} ${'★'.repeat(up)}</h1>
+      ${inv && it.category !== 'outfit' ? `<label>✏️ Назва <input data-c="customName" data-v="${it.id}" value="${esc(inv.customName || '')}" placeholder="${esc(alloy(it.name))}" maxlength="24"></label>` : ''}
+      ${it.upgrades ? `<div class="ups">${it.upgrades.map((u, i) => `<span class="${i < up ? 'on' : ''}">${'★'.repeat(i + 1)} ${esc(alloy(u))}</span>`).join('')}</div>` : ''}
+      ${!owned(it) && open ? `<button class="big go" data-a="buy" data-v="${it.id}">🛒 Купити за ${it.price} 🪙</button>` : ''}
+      ${!open ? `<p>🔒 Потрібно: ${it.requires.filter(r => !U.reqOk(r)).map(reqText).join(' + ')}</p>` : ''}
+      ${nextUp ? `<button class="big go" data-a="upgrade" data-v="${it.id}">⬆️ ${esc(alloy(nextUp))} — ${upgradePrice(catalog, it, up + 1)} 🪙</button>` : ''}
+      ${!owned(it) ? `<button class="big ghost" data-a="goal" data-v="${it.id}">🎯 ${S.kid.goalItem === it.id ? 'Це моя мрія!' : 'Зробити мрією'}</button>` : ''}
+      ${it.category === 'outfit' && owned(it) ? `<button class="big go" data-a="wear" data-v="${it.id}">👕 Одягнути</button>` : ''}`);
+  },
+  buy(d) { buy(catalog.items.find(i => i.id === d.v), 'buy'); },
+  upgrade(d) { buy(catalog.items.find(i => i.id === d.v), 'upgrade'); },
+  goal(d) { kidUpdate({ goalItem: d.v }); closeModal(); toast('🎯 Нова мрія в магазині!'); },
+  wear(d) { kidUpdate({ outfitId: d.v }); closeModal(); sound(SND.buy); },
+  set(d) { kidUpdate({ [d.f]: d.v }); sound([660]); },
+  emblem(d) { kidUpdate({ emblem: { ...S.kid.emblem, [d.f]: d.v } }); sound([660]); },
+  advisor(d) { kidUpdate({ advisors: { ...S.kid.advisors, [d.f]: d.v } }); sound([660]); },
+  dreamLib() {
+    const lib = dreamLib.dreams.filter(x => x.cat === S.dreamCat);
+    modal(`<h2>🌈 Вибери мрію</h2><div class="chips">${dreamLib.categories.map(c => `<button class="${S.dreamCat === c.id ? 'on' : ''}" data-a="dreamCat" data-v="${c.id}">${c.icon}</button>`).join('')}</div>
+      <div class="grid">${lib.map(x => `<button class="card ${x.available === false ? 'locked' : ''}" data-a="addDream" data-v="${x.id}"><span class="pic lg"><i>${x.icon}</i></span><b>${esc(x.title)}</b><small>${'⭐'.repeat(Math.min(DREAM_STARS[x.size], 6))}${x.available === false ? ' · колись' : ''}</small></button>`).join('')}</div>
+      <h3>✏️ Своя мрія</h3><div class="row"><input id="dicon" value="🌟" maxlength="4" size="2"><input id="dtitle" placeholder="Моя мрія…" maxlength="60"><button class="go" data-a="addDream">➕</button></div>`);
+  },
+  dreamCat(d) { S.dreamCat = d.v; A.dreamLib(); },
+  async addDream(d) {
+    const lib = dreamLib.dreams.find(x => x.id === d.v);
+    if (lib?.available === false) return toast('Це мрія на «колись» 🙂');
+    const active = Object.values(S.dreams).filter(x => x.status !== 'done');
+    if (active.length >= 6) return toast('На дошці вже 6 мрій 🙂');
+    const custom = !lib && { title: $('#dtitle').value.trim(), icon: $('#dicon').value.trim() || '🌟' };
+    if (custom && !custom.title) return toast('Напиши, про що мрієш ✏️');
+    await fb.setDoc(fb.doc(db, 'kids', S.kidId, 'dreams', crypto.randomUUID()), {
+      ...(lib ? { dreamId: lib.id } : { custom }), starsNeeded: DREAM_STARS[lib?.size || 'medium'], main: !active.length,
+      status: 'wish', createdAt: iso() }).catch(e => toast('⚠️ ' + e.message));
+    closeModal(); sound(SND.buy); confetti(20); toast('🌈 Мрія на дошці! Тато погодить.');
+  },
+  dream(d) {
+    const x = S.dreams[d.v], info = dreamInfo(x);
+    modal(`<div class="pic xxl"><i>${esc(info.icon)}</i></div><h1>${esc(info.title)}</h1><p>Потрібно ⭐ ${x.starsNeeded}. Одна зірка — один ідеальний тиждень.</p>
+      ${x.main ? '<p>👑 Головна мрія</p>' : `<button class="big go" data-a="mainDream" data-v="${d.v}">👑 Зробити головною</button>`}
+      <button class="big ghost" data-a="ddel" data-v="${d.v}">🗑️ Прибрати з дошки</button>`);
+  },
+  async mainDream(d) {
+    const b = fb.writeBatch(db);
+    for (const [id, x] of Object.entries(S.dreams)) if (x.status !== 'done' && !!x.main !== (id === d.v)) b.set(fb.doc(db, 'kids', S.kidId, 'dreams', id), { main: id === d.v }, { merge: true });
+    await b.commit().catch(e => toast('⚠️ ' + e.message)); closeModal(); sound(SND.buy);
+  },
+  async ddel(d) {
+    if (!confirm('Прибрати мрію з дошки?')) return;
+    const useP = S.screen === 'parent';
+    await fb.deleteDoc(fb.doc(useP ? pdb() : db, 'kids', S.kidId, 'dreams', d.v)).catch(e => toast('⚠️ ' + e.message)); closeModal();
+  },
+  // parent
+  async pin() {
+    if (await sha($('#pin').value) !== localStorage.getItem('pin')) { sound(SND.no); return toast('Не той PIN'); }
+    S.parentOpen = true; closeModal(); A.go({ v: 'parent' });
+  },
+  async plogin() {
+    const pin = $('#pnew').value;
+    if (!/^\d{4,8}$/.test(pin)) return ($('#perr').textContent = 'PIN: 4–8 цифр');
+    try { await fb.signInWithEmailAndPassword(pauth, $('#pem').value.trim(), $('#ppw').value); }
+    catch { return ($('#perr').textContent = 'Не та пошта або пароль'); }
+    localStorage.setItem('pin', await sha(pin)); S.parentOpen = true; closeModal(); A.go({ v: 'parent' });
+  },
+  plogout() { if (S.role !== 'parent') fb.signOut(pauth); localStorage.removeItem('pin'); S.parentOpen = false; S.screen = 'base'; render(); },
+  ptab(d) { S.ptab = d.v; render(); },
+  ptick(d) { const e = S.log[d.d]?.[d.v], h = S.habits[d.v]; writeLog(pdb(), d.d, h, d.v, !(e && (!h.needsParent || e.confirmedBy)), puid()).catch(err => toast('⚠️ ' + err.message)); },
+  starGift() { pupdate(fb.doc(pdb(), 'kids', S.kidId), { starGifts: (S.kid.starGifts || 0) + 1 }); toast('⭐ +1 зірка мрій'); },
+  vacation() {
+    const d = $('#vac').value, v = new Set(S.kid.settings?.vacation || []);
+    if (!d) return;
+    v.has(d) ? v.delete(d) : v.add(d);
+    pupdate(fb.doc(pdb(), 'kids', S.kidId), { settings: { ...S.kid.settings, vacation: [...v].sort() } });
+  },
+  saveHabit(_d, el) {
+    const f = el.form, id = f.dataset.id;
+    const h = { icon: f.icon.value, title: f.title.value, branch: f.branch.value, xp: +f.xp.value || 0, order: +f.order.value || 0,
+      days: [1, 2, 3, 4, 5, 6, 7].filter(i => f['d' + i].checked), needsParent: f.needsParent.checked, weekly: f.weekly.checked, active: f.active.checked };
+    const parentHabits = Object.entries({ ...S.habits, [id]: h }).filter(([, x]) => x.needsParent).map(([k]) => k);
+    const b = fb.writeBatch(pdb());
+    b.set(fb.doc(pdb(), 'kids', S.kidId, 'habits', id), h);
+    b.set(fb.doc(pdb(), 'kids', S.kidId), { parentHabits }, { merge: true }); // firestore.rules reads this list
+    b.commit().then(() => toast('💾 Збережено')).catch(e => toast('⚠️ ' + e.message));
+  },
+  newHabit() {
+    fb.setDoc(fb.doc(pdb(), 'kids', S.kidId, 'habits', 'h' + Date.now().toString(36)), { title: 'Нова місія', icon: '⭐', branch: 'sila', xp: 10,
+      days: [1, 2, 3, 4, 5, 6, 7], needsParent: false, active: false, order: Object.keys(S.habits).length + 1 }).catch(e => toast('⚠️ ' + e.message));
+  },
+  dstatus(d) {
+    const ref = fb.doc(pdb(), 'kids', S.kidId, 'dreams', d.v);
+    const data = d.f === 'planned' ? { status: 'planned', plannedDate: $(`#pd-${d.v}`).value } : d.f === 'done' ? { status: 'done', doneAt: iso() } : { status: d.f };
+    if (d.f === 'planned' && !data.plannedDate) return toast('Вибери дату');
+    pupdate(ref, data);
+  },
+  dphoto(d) {
+    const url = prompt('Посилання на фото (https://…)', S.dreams[d.v].photoUrl || '');
+    if (url !== null && (!url || /^https:\/\//.test(url))) pupdate(fb.doc(pdb(), 'kids', S.kidId, 'dreams', d.v), { photoUrl: url });
+  },
+  async refund(d) {
+    const s = S.spend.find(x => x.id === d.v);
+    if (!confirm('Скасувати цю покупку й повернути монети?')) return;
+    const inv = fb.doc(pdb(), 'kids', S.kidId, 'inventory', s.itemId);
+    try {
+      if (s.kind === 'buy') await fb.deleteDoc(inv);
+      else await fb.updateDoc(inv, { upgrade: Math.max(0, (S.inventory[s.itemId]?.upgrade || 1) - 1) });
+      await fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, 'spend', s.id));
+    } catch (e) { toast('⚠️ ' + e.message); }
+  },
+};
+
+document.addEventListener('click', e => {
+  if (document.body.classList.contains('showoff')) { document.body.classList.remove('showoff'); return; }
+  if (e.target.id === 'modal') return closeModal();
+  const el = e.target.closest('[data-a]');
+  if (!el || el.tagName === 'SELECT') return;
+  e.preventDefault();
+  A[el.dataset.a]?.(el.dataset, el);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.a === 'dstars') return pupdate(fb.doc(pdb(), 'kids', S.kidId, 'dreams', el.dataset.v), { starsNeeded: +el.value });
+  const f = el.dataset.c;
+  if (!f) return;
+  const v = el.value.trim().slice(0, 24);
+  if (f === 'customName') fb.updateDoc(fb.doc(db, 'kids', S.kidId, 'inventory', el.dataset.v), { customName: v }).catch(err => toast('⚠️ ' + err.message));
+  else kidUpdate({ [f]: v });
+  sound([660, 880]); toast('✏️ Збережено');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && $('#pw') && document.activeElement?.closest('.login')) A.login(); });
+setInterval(() => { if (S.kid && S.lastDay !== today()) { S.lastDay = today(); render(); } }, 60000);
+if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('sw.js');
