@@ -73,8 +73,8 @@ body.showoff .basename { font-size: 2.4em; } body.showoff .building { pointer-ev
 
 /* today */
 .missions { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-.mission { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "i t c" "i x c" "i s c"; text-align: left; gap: 2px 16px; padding: 18px; min-height: 140px; border-left: 12px solid; }
-.mission.b-sila { border-color: var(--sila); } .mission.b-rozum { border-color: var(--rozum); } .mission.b-inzh { border-color: var(--inzh); }
+.mission { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "i t c" "i x c" "i s c"; text-align: left; gap: 2px 16px; padding: 18px; min-height: 140px; }
+.mission.b-sila { background: #ffebee; } .mission.b-rozum { background: #e3f2fd; } .mission.b-inzh { background: #fff8e1; }
 .mi { grid-area: i; font-size: 64px; align-self: center; } .mt { grid-area: t; font-size: 1.25em; } .mx { grid-area: x; opacity: .8; } .ms { grid-area: s; font-size: .85em; }
 .check { grid-area: c; font-size: 56px; align-self: center; }
 .mission.done { background: #c8e6c9; } .mission.done .check { animation: pop .4s; }
