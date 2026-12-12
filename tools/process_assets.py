@@ -62,7 +62,7 @@ def repair_mask(rgb: Image.Image, alpha: Image.Image) -> Image.Image:
     dist = np.abs(arr - bg).sum(2)
     sat = arr.max(2) - arr.min(2)
     a = np.asarray(alpha).copy()
-    a[(dist > 60) & (sat > 70)] = 255           # насичене й далеко від фону; синювато-сіра тінь сюди не потрапляє
+    a[(dist > 60) & (sat > 40)] = 255           # кольорове й далеко від фону (затінений край плитки ~64); синювато-сіра тінь ~16 сюди не потрапляє
     # дірки: прозоре, не з'єднане з краєм кадру і не схоже на фон
     solid = Image.fromarray(np.where(a > 128, 255, 0).astype(np.uint8))
     pad = Image.new("L", (solid.width + 2, solid.height + 2), 0)
