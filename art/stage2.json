@@ -1,0 +1,1209 @@
+[
+ {
+  "id": "outfit_sport",
+  "kind": "single",
+  "files": [
+   "outfit_sport"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: a navy-blue zip-up sports tracksuit with bright blue stripes on the sleeves and shoulders, black track pants, white sneakers.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_farmer",
+  "kind": "single",
+  "files": [
+   "outfit_farmer"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: a straw hat, a red-and-blue plaid shirt with rolled sleeves, blue denim dungarees, rubber boots, a small spade in a back pocket.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_scout",
+  "kind": "single",
+  "files": [
+   "outfit_scout"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: a khaki explorer shirt with pockets, khaki shorts, a small backpack, binoculars on a strap round his neck, a wide-brim scout hat.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_night",
+  "kind": "single",
+  "files": [
+   "outfit_night"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: a dark navy hero bodysuit with a short dark-blue cape, a silver belt and the round white-star-on-blue emblem on the chest, no mask.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_tanker",
+  "kind": "single",
+  "files": [
+   "outfit_tanker"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: an olive tank-crew coverall, a padded leather tanker helmet with goggles pushed up on the forehead, brown boots.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_engineer",
+  "kind": "single",
+  "files": [
+   "outfit_engineer"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: orange work overalls with a tool belt (wrench, screwdriver), a yellow hard hat with a small headlamp, work gloves.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_knight",
+  "kind": "single",
+  "files": [
+   "outfit_knight"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: chunky toy knight armour in silver with a blue tabard showing the white-star emblem, an open helmet with a red plume, no weapon.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_pilot",
+  "kind": "single",
+  "files": [
+   "outfit_pilot"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: a brown leather flight jacket with a fleece collar, a leather aviator cap with goggles, a white scarf, cargo trousers.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_sailor",
+  "kind": "single",
+  "files": [
+   "outfit_sailor"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: a navy-blue ship captain's jacket with gold buttons, a white captain's cap, white trousers, a small brass whistle on a cord.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_scientist",
+  "kind": "single",
+  "files": [
+   "outfit_scientist"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: a white lab coat over a blue sweater, safety goggles on the forehead, holding a small flask with harmless green liquid.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_diver",
+  "kind": "single",
+  "files": [
+   "outfit_diver"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: a classic brass-and-canvas deep-sea diving suit, the round brass helmet held under one arm so his face is visible.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_thunder",
+  "kind": "single",
+  "files": [
+   "outfit_thunder"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: an original thunder-hero suit: blue armour plates over a red bodysuit, a short red cape, a lightning-bolt emblem on the chest, no helmet.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_thunder_storm",
+  "kind": "single",
+  "files": [
+   "outfit_thunder_storm"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: an upgraded storm-hero suit: dark blue armour with glowing light-blue lightning lines, a long dark-red cape, small harmless sparks around the gauntlets, no helmet.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_robo",
+  "kind": "single",
+  "files": [
+   "outfit_robo"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: a sleek white-and-blue robotic armour suit with glowing blue joints and a chest light, the helmet off so his face is visible.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_space",
+  "kind": "single",
+  "files": [
+   "outfit_space"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: a white astronaut spacesuit with blue and red details and a life-support backpack, the round helmet held under one arm.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_alloy",
+  "kind": "single",
+  "files": [
+   "outfit_alloy"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: shimmering purple-silver armour made of a mysterious alloy, with faceted plates and soft violet glow lines, a short silver cape.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "outfit_antimatter",
+  "kind": "single",
+  "files": [
+   "outfit_antimatter"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, lighting and palette.\nImage 2: the hero — keep the same face, hair, body proportions and pose exactly; change only the costume.\n\nFull-body game character of an original young superhero commander, a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.\nCostume: glowing white-violet energy armour that seems to be made of light, swirling particle effects around it, a flowing light cape.\nStyle: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.\nPlain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.\nUse case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.\nConstraints: original design, not resembling any existing comic or movie superhero; no hammer or weapon in his hands; no logos except the hero's own emblem (a white star in a blue circle); no text.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ },
+ {
+  "id": "hammer",
+  "kind": "sheet3x2",
+  "files": [
+   "hammer_0",
+   "hammer_1",
+   "hammer_2",
+   "hammer_3",
+   "hammer_4",
+   "hammer_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one hero's hammer, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a chunky toy hammer with a simple wooden head and a wooden handle, standing upright head-down.\nCell 2 (top middle): the same model as cell 1, plus the head is now iron, dark grey with rivets.\nCell 3 (top right): the same model as cell 2, plus the head is now polished steel with a leather-wrapped grip.\nCell 4 (bottom left): the same model as cell 3, plus a thunder hammer: small harmless blue lightning sparks crackle around the steel head.\nCell 5 (bottom middle): the same model as cell 4, plus the head is now shimmering purple-silver alloy with violet glow lines.\nCell 6 (bottom right): the same model as cell 5, plus the whole hammer glows with white-violet antimatter energy and swirling particles.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "motorcycle",
+  "kind": "sheet3x2",
+  "files": [
+   "motorcycle_0",
+   "motorcycle_1",
+   "motorcycle_2",
+   "motorcycle_3",
+   "motorcycle_4",
+   "motorcycle_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one scout motorcycle, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — an olive-green WW2-style scout motorcycle.\nCell 2 (top middle): the same model as cell 1, plus a reinforced thicker frame with extra tubes.\nCell 3 (top right): the same model as cell 2, plus a sidecar attached on the right.\nCell 4 (bottom left): the same model as cell 3, plus an armoured front shield plate.\nCell 5 (bottom middle): the same model as cell 4, plus big round headlights.\nCell 6 (bottom right): the same model as cell 5, plus a small toy machine gun on the sidecar.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "jeep",
+  "kind": "sheet3x2",
+  "files": [
+   "jeep_0",
+   "jeep_1",
+   "jeep_2",
+   "jeep_3",
+   "jeep_4",
+   "jeep_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one scout jeep, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a small open-top olive-green WW2-style scout jeep.\nCell 2 (top middle): the same model as cell 1, plus a bulging bonnet with vents and an exhaust pipe.\nCell 3 (top right): the same model as cell 2, plus big chunky off-road wheels.\nCell 4 (bottom left): the same model as cell 3, plus armour plates on the sides and the windscreen.\nCell 5 (bottom middle): the same model as cell 4, plus a searchlight and a tall radio antenna.\nCell 6 (bottom right): the same model as cell 5, plus a small toy machine gun on a pole mount.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "armored_car",
+  "kind": "sheet3x2",
+  "files": [
+   "armored_car_0",
+   "armored_car_1",
+   "armored_car_2",
+   "armored_car_3",
+   "armored_car_4",
+   "armored_car_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one armoured car, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a four-wheeled olive-green armoured car.\nCell 2 (top middle): the same model as cell 1, plus an engine grille and two exhaust pipes.\nCell 3 (top right): the same model as cell 2, plus six wheels instead of four.\nCell 4 (bottom left): the same model as cell 3, plus thicker riveted armour plates.\nCell 5 (bottom middle): the same model as cell 4, plus a round turret on the roof.\nCell 6 (bottom right): the same model as cell 5, plus a cannon in the turret.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "field_gun",
+  "kind": "sheet3x2",
+  "files": [
+   "field_gun_0",
+   "field_gun_1",
+   "field_gun_2",
+   "field_gun_3",
+   "field_gun_4",
+   "field_gun_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one field gun, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a small field cannon on two wooden spoked wheels.\nCell 2 (top middle): the same model as cell 1, plus a steel gun shield in front.\nCell 3 (top right): the same model as cell 2, plus a new steel carriage with rubber tyres.\nCell 4 (bottom left): the same model as cell 3, plus a longer barrel.\nCell 5 (bottom middle): the same model as cell 4, plus a small tractor hitched in front to tow it.\nCell 6 (bottom right): the same model as cell 5, plus the most powerful long thick barrel with a muzzle brake.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "tank_light",
+  "kind": "sheet3x2",
+  "files": [
+   "tank_light_0",
+   "tank_light_1",
+   "tank_light_2",
+   "tank_light_3",
+   "tank_light_4",
+   "tank_light_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one light tank, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a small light tank with a short gun, olive green.\nCell 2 (top middle): the same model as cell 1, plus two big exhaust pipes and a ribbed engine grille at the rear.\nCell 3 (top right): the same model as cell 2, plus wider tracks.\nCell 4 (bottom left): the same model as cell 3, plus side skirt armour plates covering the tracks.\nCell 5 (bottom middle): the same model as cell 4, plus a bigger, heavier turret.\nCell 6 (bottom right): the same model as cell 5, plus the most powerful long thick gun barrel with a muzzle brake.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "tank_sherman",
+  "kind": "sheet3x2",
+  "files": [
+   "tank_sherman_0",
+   "tank_sherman_1",
+   "tank_sherman_2",
+   "tank_sherman_3",
+   "tank_sherman_4",
+   "tank_sherman_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one medium tank, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a WW2 Sherman-style medium tank with a rounded cast turret, olive green.\nCell 2 (top middle): the same model as cell 1, plus two big exhaust pipes and a ribbed engine grille at the rear.\nCell 3 (top right): the same model as cell 2, plus wider tracks.\nCell 4 (bottom left): the same model as cell 3, plus side skirt armour plates covering the tracks.\nCell 5 (bottom middle): the same model as cell 4, plus a bigger, heavier turret.\nCell 6 (bottom right): the same model as cell 5, plus the most powerful long thick gun barrel with a muzzle brake.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "howitzer",
+  "kind": "sheet3x2",
+  "files": [
+   "howitzer_0",
+   "howitzer_1",
+   "howitzer_2",
+   "howitzer_3",
+   "howitzer_4",
+   "howitzer_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one howitzer, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a WW2-style towed howitzer, olive green.\nCell 2 (top middle): the same model as cell 1, plus big off-road wheels.\nCell 3 (top right): the same model as cell 2, plus a gun shield.\nCell 4 (bottom left): the same model as cell 3, plus a loading tray with a few shells.\nCell 5 (bottom middle): the same model as cell 4, plus a small tractor hitched in front to tow it.\nCell 6 (bottom right): the same model as cell 5, plus the longest barrel.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "tank_t34",
+  "kind": "sheet3x2",
+  "files": [
+   "tank_t34_0",
+   "tank_t34_1",
+   "tank_t34_2",
+   "tank_t34_3",
+   "tank_t34_4",
+   "tank_t34_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one medium tank, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a WW2 T-34-style medium tank with sloped armour, dark green.\nCell 2 (top middle): the same model as cell 1, plus two big exhaust pipes and a ribbed engine grille at the rear.\nCell 3 (top right): the same model as cell 2, plus wider tracks.\nCell 4 (bottom left): the same model as cell 3, plus side skirt armour plates covering the tracks.\nCell 5 (bottom middle): the same model as cell 4, plus a bigger, heavier turret.\nCell 6 (bottom right): the same model as cell 5, plus the most powerful long thick gun barrel with a muzzle brake.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "aa_gun",
+  "kind": "sheet3x2",
+  "files": [
+   "aa_gun_0",
+   "aa_gun_1",
+   "aa_gun_2",
+   "aa_gun_3",
+   "aa_gun_4",
+   "aa_gun_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one anti-aircraft gun, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a WW2-style anti-aircraft gun pointing up at the sky.\nCell 2 (top middle): the same model as cell 1, plus a round rotating platform.\nCell 3 (top right): the same model as cell 2, plus a gun shield.\nCell 4 (bottom left): the same model as cell 3, plus a second barrel, twin guns.\nCell 5 (bottom middle): the same model as cell 4, plus a searchlight.\nCell 6 (bottom right): the same model as cell 5, plus a small radar dish.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "tank_tiger",
+  "kind": "sheet3x2",
+  "files": [
+   "tank_tiger_0",
+   "tank_tiger_1",
+   "tank_tiger_2",
+   "tank_tiger_3",
+   "tank_tiger_4",
+   "tank_tiger_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one heavy tank, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a WW2 Tiger-style heavy tank with a boxy turret, grey.\nCell 2 (top middle): the same model as cell 1, plus two big exhaust pipes and a ribbed engine grille at the rear.\nCell 3 (top right): the same model as cell 2, plus wider tracks.\nCell 4 (bottom left): the same model as cell 3, plus side skirt armour plates covering the tracks.\nCell 5 (bottom middle): the same model as cell 4, plus a bigger, heavier turret.\nCell 6 (bottom right): the same model as cell 5, plus the most powerful long thick gun barrel with a muzzle brake.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "rocket_launcher",
+  "kind": "sheet3x2",
+  "files": [
+   "rocket_launcher_0",
+   "rocket_launcher_1",
+   "rocket_launcher_2",
+   "rocket_launcher_3",
+   "rocket_launcher_4",
+   "rocket_launcher_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one rocket launcher truck, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a truck with a rack of launch rails holding a few toy rockets.\nCell 2 (top middle): the same model as cell 1, plus an armoured cab.\nCell 3 (top right): the same model as cell 2, plus more launch rails.\nCell 4 (bottom left): the same model as cell 3, plus an all-wheel-drive chassis with more wheels.\nCell 5 (bottom middle): the same model as cell 4, plus a camouflage net on the cab.\nCell 6 (bottom right): the same model as cell 5, plus a double pack of toy rockets on the rails.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "tank_maus",
+  "kind": "sheet3x2",
+  "files": [
+   "tank_maus_0",
+   "tank_maus_1",
+   "tank_maus_2",
+   "tank_maus_3",
+   "tank_maus_4",
+   "tank_maus_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one super-heavy tank, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a huge WW2 Maus-style super-heavy tank, very wide and boxy, grey.\nCell 2 (top middle): the same model as cell 1, plus two big exhaust pipes and a ribbed engine grille at the rear.\nCell 3 (top right): the same model as cell 2, plus wider tracks.\nCell 4 (bottom left): the same model as cell 3, plus side skirt armour plates covering the tracks.\nCell 5 (bottom middle): the same model as cell 4, plus a bigger, heavier turret.\nCell 6 (bottom right): the same model as cell 5, plus the most powerful long thick gun barrel with a muzzle brake.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "tank_alloy",
+  "kind": "sheet3x2",
+  "files": [
+   "tank_alloy_0",
+   "tank_alloy_1",
+   "tank_alloy_2",
+   "tank_alloy_3",
+   "tank_alloy_4",
+   "tank_alloy_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one futuristic tank, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a futuristic tank made of shimmering purple-silver alloy.\nCell 2 (top middle): the same model as cell 1, plus a glowing antimatter engine at the rear.\nCell 3 (top right): the same model as cell 2, plus hover pads instead of tracks.\nCell 4 (bottom left): the same model as cell 3, plus thick faceted alloy armour.\nCell 5 (bottom middle): the same model as cell 4, plus a transparent blue energy-shield dome.\nCell 6 (bottom right): the same model as cell 5, plus a glowing lightning cannon.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "biplane",
+  "kind": "sheet3x2",
+  "files": [
+   "biplane_0",
+   "biplane_1",
+   "biplane_2",
+   "biplane_3",
+   "biplane_4",
+   "biplane_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one biplane, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a red WW1-style wooden biplane standing on its wheels.\nCell 2 (top middle): the same model as cell 1, plus a new engine with exhaust stubs.\nCell 3 (top right): the same model as cell 2, plus metal wings instead of fabric.\nCell 4 (bottom left): the same model as cell 3, plus a closed cockpit canopy.\nCell 5 (bottom middle): the same model as cell 4, plus streamlined wheel spats.\nCell 6 (bottom right): the same model as cell 5, plus a toy machine gun on the top wing.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "fighter_spitfire",
+  "kind": "sheet3x2",
+  "files": [
+   "fighter_spitfire_0",
+   "fighter_spitfire_1",
+   "fighter_spitfire_2",
+   "fighter_spitfire_3",
+   "fighter_spitfire_4",
+   "fighter_spitfire_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one fighter plane, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a WW2 Spitfire-style fighter with simple straight wings, green-brown camouflage, standing on its wheels.\nCell 2 (top middle): the same model as cell 1, plus a bigger engine with exhaust stubs.\nCell 3 (top right): the same model as cell 2, plus elegant elliptical wings.\nCell 4 (bottom left): the same model as cell 3, plus an armoured cockpit.\nCell 5 (bottom middle): the same model as cell 4, plus a three-blade propeller.\nCell 6 (bottom right): the same model as cell 5, plus cannons in the wings.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "fighter_bf109",
+  "kind": "sheet3x2",
+  "files": [
+   "fighter_bf109_0",
+   "fighter_bf109_1",
+   "fighter_bf109_2",
+   "fighter_bf109_3",
+   "fighter_bf109_4",
+   "fighter_bf109_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one fighter plane, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a WW2 Bf-109-style fighter, grey-blue, standing on its wheels.\nCell 2 (top middle): the same model as cell 1, plus a bigger engine with exhaust stubs.\nCell 3 (top right): the same model as cell 2, plus armoured cockpit glass.\nCell 4 (bottom left): the same model as cell 3, plus a new framed canopy.\nCell 5 (bottom middle): the same model as cell 4, plus a drop fuel tank under the belly.\nCell 6 (bottom right): the same model as cell 5, plus a cannon in the propeller spinner.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "seaplane",
+  "kind": "sheet3x2",
+  "files": [
+   "seaplane_0",
+   "seaplane_1",
+   "seaplane_2",
+   "seaplane_3",
+   "seaplane_4",
+   "seaplane_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one seaplane, each standing on a small round pad of blue water with a soft thick grass rim, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a small seaplane on two floats.\nCell 2 (top middle): the same model as cell 1, plus a bigger engine.\nCell 3 (top right): the same model as cell 2, plus bigger floats.\nCell 4 (bottom left): the same model as cell 3, plus a closed cockpit.\nCell 5 (bottom middle): the same model as cell 4, plus a searchlight.\nCell 6 (bottom right): the same model as cell 5, plus a gun turret on top.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "fighter_p51",
+  "kind": "sheet3x2",
+  "files": [
+   "fighter_p51_0",
+   "fighter_p51_1",
+   "fighter_p51_2",
+   "fighter_p51_3",
+   "fighter_p51_4",
+   "fighter_p51_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one fighter plane, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a WW2 P-51 Mustang-style fighter, silver, standing on its wheels.\nCell 2 (top middle): the same model as cell 1, plus a bigger engine with exhaust stubs.\nCell 3 (top right): the same model as cell 2, plus a bubble canopy.\nCell 4 (bottom left): the same model as cell 3, plus an armoured cockpit.\nCell 5 (bottom middle): the same model as cell 4, plus drop tanks under the wings.\nCell 6 (bottom right): the same model as cell 5, plus six machine guns in the wings.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "helicopter",
+  "kind": "sheet3x2",
+  "files": [
+   "helicopter_0",
+   "helicopter_1",
+   "helicopter_2",
+   "helicopter_3",
+   "helicopter_4",
+   "helicopter_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one helicopter, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a cute olive-green utility helicopter.\nCell 2 (top middle): the same model as cell 1, plus a bigger engine with exhausts.\nCell 3 (top right): the same model as cell 2, plus a bigger main rotor.\nCell 4 (bottom left): the same model as cell 3, plus an armoured cockpit.\nCell 5 (bottom middle): the same model as cell 4, plus a searchlight and a rescue winch.\nCell 6 (bottom right): the same model as cell 5, plus machine guns on both sides.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "bomber_b17",
+  "kind": "sheet3x2",
+  "files": [
+   "bomber_b17_0",
+   "bomber_b17_1",
+   "bomber_b17_2",
+   "bomber_b17_3",
+   "bomber_b17_4",
+   "bomber_b17_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one four-engine bomber, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a WW2 B-17-style four-engine bomber, silver, standing on its wheels.\nCell 2 (top middle): the same model as cell 1, plus new bigger engines.\nCell 3 (top right): the same model as cell 2, plus armour plates.\nCell 4 (bottom left): the same model as cell 3, plus a nose gun turret.\nCell 5 (bottom middle): the same model as cell 4, plus a top gun turret.\nCell 6 (bottom right): the same model as cell 5, plus gun turrets everywhere.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "jet_fighter",
+  "kind": "sheet3x2",
+  "files": [
+   "jet_fighter_0",
+   "jet_fighter_1",
+   "jet_fighter_2",
+   "jet_fighter_3",
+   "jet_fighter_4",
+   "jet_fighter_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one jet fighter, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — an early jet fighter, silver, standing on its wheels.\nCell 2 (top middle): the same model as cell 1, plus a bigger turbine with a wider exhaust.\nCell 3 (top right): the same model as cell 2, plus swept-back wings.\nCell 4 (bottom left): the same model as cell 3, plus an ejection seat visible in the canopy.\nCell 5 (bottom middle): the same model as cell 4, plus a radar nose cone.\nCell 6 (bottom right): the same model as cell 5, plus toy missiles under the wings.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "boat",
+  "kind": "sheet3x2",
+  "files": [
+   "boat_0",
+   "boat_1",
+   "boat_2",
+   "boat_3",
+   "boat_4",
+   "boat_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one sailboat, each standing on a small round pad of blue water with a soft thick grass rim, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a small wooden sailboat.\nCell 2 (top middle): the same model as cell 1, plus a bigger sail.\nCell 3 (top right): the same model as cell 2, plus a second mast.\nCell 4 (bottom left): the same model as cell 3, plus copper plating on the hull.\nCell 5 (bottom middle): the same model as cell 4, plus a small cannon on deck.\nCell 6 (bottom right): the same model as cell 5, plus an engine with an exhaust at the stern.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "steam_boat",
+  "kind": "sheet3x2",
+  "files": [
+   "steam_boat_0",
+   "steam_boat_1",
+   "steam_boat_2",
+   "steam_boat_3",
+   "steam_boat_4",
+   "steam_boat_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one paddle steamer, each standing on a small round pad of blue water with a soft thick grass rim, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a small paddle steamer with side wheels and one funnel.\nCell 2 (top middle): the same model as cell 1, plus bigger paddle wheels.\nCell 3 (top right): the same model as cell 2, plus a second funnel.\nCell 4 (bottom left): the same model as cell 3, plus an iron hull.\nCell 5 (bottom middle): the same model as cell 4, plus a propeller instead of paddle wheels.\nCell 6 (bottom right): the same model as cell 5, plus a gun on deck.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "torpedo_boat",
+  "kind": "sheet3x2",
+  "files": [
+   "torpedo_boat_0",
+   "torpedo_boat_1",
+   "torpedo_boat_2",
+   "torpedo_boat_3",
+   "torpedo_boat_4",
+   "torpedo_boat_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one torpedo boat, each standing on a small round pad of blue water with a soft thick grass rim, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a small fast WW2-style torpedo boat.\nCell 2 (top middle): the same model as cell 1, plus a bigger engine with exhausts.\nCell 3 (top right): the same model as cell 2, plus an armoured wheelhouse.\nCell 4 (bottom left): the same model as cell 3, plus a toy machine gun.\nCell 5 (bottom middle): the same model as cell 4, plus torpedo tubes on the sides.\nCell 6 (bottom right): the same model as cell 5, plus double torpedo tubes.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "submarine",
+  "kind": "sheet3x2",
+  "files": [
+   "submarine_0",
+   "submarine_1",
+   "submarine_2",
+   "submarine_3",
+   "submarine_4",
+   "submarine_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one submarine, each standing on a small round pad of blue water with a soft thick grass rim, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a WW2-style submarine on the water surface.\nCell 2 (top middle): the same model as cell 1, plus a bigger engine with an exhaust.\nCell 3 (top right): the same model as cell 2, plus a periscope.\nCell 4 (bottom left): the same model as cell 3, plus a snorkel mast.\nCell 5 (bottom middle): the same model as cell 4, plus a deck gun.\nCell 6 (bottom right): the same model as cell 5, plus torpedo tubes at the bow.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ship_hood",
+  "kind": "sheet3x2",
+  "files": [
+   "ship_hood_0",
+   "ship_hood_1",
+   "ship_hood_2",
+   "ship_hood_3",
+   "ship_hood_4",
+   "ship_hood_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one battleship, each standing on a small round pad of blue water with a soft thick grass rim, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a long grey battlecruiser in the style of HMS Hood with two funnels.\nCell 2 (top middle): the same model as cell 1, plus bigger funnels for new turbines.\nCell 3 (top right): the same model as cell 2, plus a thicker armour belt along the hull.\nCell 4 (bottom left): the same model as cell 3, plus anti-aircraft guns on deck.\nCell 5 (bottom middle): the same model as cell 4, plus a radar mast.\nCell 6 (bottom right): the same model as cell 5, plus the biggest gun turrets.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ship_scharnhorst",
+  "kind": "sheet3x2",
+  "files": [
+   "ship_scharnhorst_0",
+   "ship_scharnhorst_1",
+   "ship_scharnhorst_2",
+   "ship_scharnhorst_3",
+   "ship_scharnhorst_4",
+   "ship_scharnhorst_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one battleship, each standing on a small round pad of blue water with a soft thick grass rim, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a grey battleship in the style of Scharnhorst with a raked bow and one funnel.\nCell 2 (top middle): the same model as cell 1, plus a bigger funnel for new turbines.\nCell 3 (top right): the same model as cell 2, plus a thicker armour belt along the hull.\nCell 4 (bottom left): the same model as cell 3, plus anti-aircraft guns on deck.\nCell 5 (bottom middle): the same model as cell 4, plus a radar mast.\nCell 6 (bottom right): the same model as cell 5, plus the biggest gun turrets.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "carrier",
+  "kind": "sheet3x2",
+  "files": [
+   "carrier_0",
+   "carrier_1",
+   "carrier_2",
+   "carrier_3",
+   "carrier_4",
+   "carrier_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one aircraft carrier, each standing on a small round pad of blue water with a soft thick grass rim, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a grey aircraft carrier with a flat deck and an island tower.\nCell 2 (top middle): the same model as cell 1, plus a longer flight deck.\nCell 3 (top right): the same model as cell 2, plus a catapult on the deck.\nCell 4 (bottom left): the same model as cell 3, plus toy planes parked on the deck.\nCell 5 (bottom middle): the same model as cell 4, plus a radar on the island tower.\nCell 6 (bottom right): the same model as cell 5, plus anti-aircraft batteries along the edges.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "robot_helper",
+  "kind": "sheet3x2",
+  "files": [
+   "robot_helper_0",
+   "robot_helper_1",
+   "robot_helper_2",
+   "robot_helper_3",
+   "robot_helper_4",
+   "robot_helper_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one helper robot, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a cute small helper robot on two wheels.\nCell 2 (top middle): the same model as cell 1, plus glowing light-bulb eyes.\nCell 3 (top right): the same model as cell 2, plus a speaker grille on its chest (buzzer voice).\nCell 4 (bottom left): the same model as cell 3, plus tracks instead of wheels.\nCell 5 (bottom middle): the same model as cell 4, plus a gripper arm.\nCell 6 (bottom right): the same model as cell 5, plus a radio antenna on its head.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "robot_dog",
+  "kind": "sheet3x2",
+  "files": [
+   "robot_dog_0",
+   "robot_dog_1",
+   "robot_dog_2",
+   "robot_dog_3",
+   "robot_dog_4",
+   "robot_dog_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one robot dog, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a cute four-legged robot dog.\nCell 2 (top middle): the same model as cell 1, plus antenna ears.\nCell 3 (top right): the same model as cell 2, plus spring legs.\nCell 4 (bottom left): the same model as cell 3, plus a searchlight on its head.\nCell 5 (bottom middle): the same model as cell 4, plus armour plates.\nCell 6 (bottom right): the same model as cell 5, plus a small rocket backpack.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "robot_dino",
+  "kind": "sheet3x2",
+  "files": [
+   "robot_dino_0",
+   "robot_dino_1",
+   "robot_dino_2",
+   "robot_dino_3",
+   "robot_dino_4",
+   "robot_dino_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one robot dinosaur, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a friendly robot T-rex made of metal plates.\nCell 2 (top middle): the same model as cell 1, plus big steel jaws.\nCell 3 (top right): the same model as cell 2, plus an armoured tail.\nCell 4 (bottom left): the same model as cell 3, plus searchlight eyes.\nCell 5 (bottom middle): the same model as cell 4, plus antenna plates along the spine.\nCell 6 (bottom right): the same model as cell 5, plus a siren on its head.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "robot_war",
+  "kind": "sheet3x2",
+  "files": [
+   "robot_war_0",
+   "robot_war_1",
+   "robot_war_2",
+   "robot_war_3",
+   "robot_war_4",
+   "robot_war_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one battle robot, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a big chunky battle robot standing upright.\nCell 2 (top middle): the same model as cell 1, plus two machine guns on its shoulders.\nCell 3 (top right): the same model as cell 2, plus big shells held in both hands.\nCell 4 (bottom left): the same model as cell 3, plus a jet backpack.\nCell 5 (bottom middle): the same model as cell 4, plus a glowing blue energy shield on one arm.\nCell 6 (bottom right): the same model as cell 5, plus armour made of shimmering purple-silver secret alloy.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "mech_giant",
+  "kind": "sheet3x2",
+  "files": [
+   "mech_giant_0",
+   "mech_giant_1",
+   "mech_giant_2",
+   "mech_giant_3",
+   "mech_giant_4",
+   "mech_giant_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "3:2",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 3×2 sprite sheet of six isometric game assets for a kids' base-building game: the upgrade levels of one giant guardian robot, each standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own sixth of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions. Each cell keeps everything from the previous cell and adds one clearly visible upgrade.\nCell 1 (top left): the base model — a giant friendly guardian robot.\nCell 2 (top middle): the same model as cell 1, plus a glowing reactor core in its chest.\nCell 3 (top right): the same model as cell 2, plus cannons on its shoulders.\nCell 4 (bottom left): the same model as cell 3, plus purple-silver alloy armour.\nCell 5 (bottom middle): the same model as cell 4, plus booster wings on its back.\nCell 6 (bottom right): the same model as cell 5, plus a giant hammer in one hand.\nStyle: stylized 3D toy model, chunky and cute proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only.\nOnly emblem allowed: a small round emblem with a white star on a blue circle. Plain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one unit; the six cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no national insignia or flags of real countries, no crew or people, no long shadow; the model, its colours and the camera angle stay identical across all six cells.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ }
+]

@@ -413,12 +413,21 @@ function buy(it, kind) {
 const kidUpdate = data => fb.updateDoc(kref(db), data).catch(e => toast('⚠️ ' + e.message));
 const pupdate = (ref, data) => fb.updateDoc(ref, data).catch(e => toast('⚠️ ' + e.message));
 
+// Wrong email/password reads as such; any other failure shows its code so it can be diagnosed.
+const authError = e => {
+  const c = e?.code || '';
+  if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email', 'auth/missing-password'].includes(c)) return '😕 Не та пошта або пароль';
+  if (c === 'auth/too-many-requests') return '⏳ Забагато спроб — зачекай кілька хвилин';
+  if (c === 'auth/network-request-failed') return '📶 Немає інтернету';
+  return '⚠️ ' + (c || e?.message || 'Помилка входу');
+};
+
 // ---------- actions ----------
 const A = {
   close: closeModal,
   async login() {
     try { await fb.signInWithEmailAndPassword(auth, $('#em').value.trim(), $('#pw').value); }
-    catch { $('#err').textContent = '😕 Не та пошта або пароль'; sound(SND.no); }
+    catch (e) { $('#err').textContent = authError(e); sound(SND.no); }
   },
   logout: () => { closeModal(); S.parentOpen = false; fb.signOut(auth); },
   go(d) { if (d.v === 'parent') return openParent(); S.screen = d.v; sound([660]); render(); window.scrollTo(0, 0); },
@@ -517,7 +526,7 @@ const A = {
     const pin = $('#pnew').value;
     if (!/^\d{4,8}$/.test(pin)) return ($('#perr').textContent = 'PIN: 4–8 цифр');
     try { await fb.signInWithEmailAndPassword(pauth, $('#pem').value.trim(), $('#ppw').value); }
-    catch { return ($('#perr').textContent = 'Не та пошта або пароль'); }
+    catch (e) { return ($('#perr').textContent = authError(e)); }
     localStorage.setItem('pin', await sha(pin)); S.parentOpen = true; closeModal(); A.go({ v: 'parent' });
   },
   plogout() { if (S.role !== 'parent') fb.signOut(pauth); localStorage.removeItem('pin'); S.parentOpen = false; S.screen = 'base'; render(); },
