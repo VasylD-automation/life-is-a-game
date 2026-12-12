@@ -13,12 +13,20 @@ Reject list:        photoreal textures, long cast shadows outside the tile, hars
 
 ## Модель і параметри
 
-- **Nano Banana Pro** · 2k · 1:1. Додатково: GPT Image 2.5 з прозорим фоном для фіналу.
+- **Nano Banana Pro** · 2k · 1:1 для одиночних кадрів; **4k** для аркушів. Додатково: GPT Image 2.5 з прозорим фоном для фіналу.
 - **Референс:** завжди прикріплювати затверджену Казарму. Роль: `Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.`
 - **Фон:** простий світлий `#EEF2F5`, потім прибрати фон. Або одразу прозорий у GPT Image 2.5.
 - **Назва файлу** = id з `catalog.json` (наприклад `tank_t34_2.png`).
 
-## Шаблони
+## ID-блок героя (дослівно в кожному промпті героя)
+
+Герой схожий на Марка. Фото Марка — лише для першого кадру (`outfit_start`); далі референс — затверджений `outfit_start.png`.
+
+```text
+a cheerful 7-year-old boy with a very short dark-brown buzz-cut (slightly longer on top), a round face with full soft cheeks and a light rosy blush, light grey-blue eyes, straight dark eyebrows, a small straight nose, ears that stick out slightly, a gentle closed-mouth smile, fair skin
+```
+
+## Одиночні шаблони
 
 ### Будівля (на плитці)
 
@@ -32,6 +40,8 @@ Plain flat light background #EEF2F5, the asset centered with generous empty spac
 Use case: a building sprite placed on a game map; it must match a series of assets in the same style.
 Constraints: no long cast shadow, no characters, no text, no logos or insignia, nothing outside the single tile.
 ```
+
+Розмір будівлі росте зі стадією: стадія 1 займає приблизно половину плитки, стадія 10 — всю плитку й тягнеться вгору. Плитка завжди та сама. На Казармі **немає прапора** — він окремий спрайт (`flag_up.png` / `flag_down.png`).
 
 ### Техніка / юніт (на маленькому круглому п'єдесталі)
 
@@ -49,18 +59,58 @@ Constraints: no crew or people, no text, no numbers, no national insignia — on
 
 ```text
 Image 1: style reference only — match the rendering, materials, lighting and palette.
-Image 2 (from the 2nd costume on): the hero — keep the same body proportions, face, hair and pose exactly; change only the costume.
+Image 2: the hero (approved outfit_start.png) — keep the same face, hair, body proportions and pose exactly; change only the costume.
 
-Full-body game character of an original young superhero commander, a cheerful 7-year-old boy with short light-brown hair, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.
+Full-body game character of an original young superhero commander, <HERO ID BLOCK>, chunky toy-figure proportions (big head, short sturdy body), confident heroic pose with fists on hips, three-quarter view.
 Costume: <COSTUME DESCRIPTION>.
 Style: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.
 Plain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.
 Use case: a playable hero avatar in a kids' game; costumes will be swapped while the character stays identical.
-Constraints: original design, not resembling any existing comic or movie superhero; no logos except the hero's own emblem (a white star in a blue circle); no text; no weapons that look real — gadgets only.
+Constraints: original design, not resembling any existing comic or movie superhero; no logos except the hero's own emblem (a white star in a blue circle); no text; no weapons that look real — gadgets only; the hammer is a separate sprite, not in his hands.
 ```
+
+### Родина (тато, мама)
+
+```text
+Image 1: style reference only — match the rendering, materials, lighting and palette.
+Image 2: the hero (approved outfit_start.png) — match his toy-figure style, face style and rendering exactly; this is his <father / mother>, the same family look.
+Image 3 (optional): a photo of the real <dad / mom> — use only hair colour, hairstyle, beard and glasses as cues; stylize into the toy figure, not a realistic portrait.
+
+Full-body game character of the hero's <dad / mom>, <AGE, HAIR, FEATURES>, chunky toy-figure proportions in the same style as the hero but adult (head about one quarter of body height), <POSE>, three-quarter view.
+Clothing: <CLOTHING>.
+Style: stylized 3D toy figure, soft rounded forms, matte vinyl surfaces, soft global illumination, warm key light from the upper left, gentle rim light.
+Plain flat light background #EEF2F5, full body visible with empty space around, small soft contact shadow under the feet.
+Use case: a family figure standing next to buildings on the map of a kids' base-building game; must look like part of one consistent series with the hero.
+Constraints: not a superhero costume, no cape, no weapons, no text, no logos.
+```
+
+## Аркуші (кілька картинок за одну генерацію)
+
+Аркуш дає кілька асетів за раз і тримає їх у єдиному стилі. Nano Banana Pro · **4k** · формат під сітку. Кожна клітинка після нарізки має бути не менше ~1000 px.
+
+**Загальний блок для кожного аркуша** (вставляється перед `Style:`):
+
+```text
+Layout: a <COLUMNS>×<ROWS> sprite sheet with wide, even gutters of plain background #EEF2F5 between cells; every asset centered in its own cell at the same scale and the same camera angle; no borders, no frames, no numbers, no captions.
+```
+
+| Що | Сітка · формат | Як |
+|---|---|---|
+| Техніка: база + 5 покращень | 3×2 · 3:2 | клітинка 1 — база, кожна наступна = попередня + одне покращення; модель, кут і п'єдестал однакові |
+| Будівлі: стадії | 3×2 · 3:2 (стадії 2–7), 2×2 · 1:1 (8–10 + запас) | попередня затверджена стадія — Image 2; плитка та сама, будівля росте |
+| Костюми героя | 2×2 · 1:1 | Image 2 — `outfit_start.png`; той самий хлопчик і поза в кожній клітинці, різні костюми |
+| Ферма з рівнями | 2×2 · 1:1 | база + 3 рівні одного товару |
+| Декор, дрібні товари | 3×3 · 1:1 | різні предмети, кожен на своїй плитці чи п'єдесталі |
+
+**Опис клітинок** — пронумерований список зліва направо, згори вниз: `Cell 1 (top left): …`, `Cell 2: …`. Для покращень кожна клітинка називає лише **нове видиме** («+ two exhaust pipes and a ribbed engine grille at the rear»).
+
+**Нарізка:** спершу прибрати фон з усього аркуша, потім різати по сітці на файли з назвами з `catalog.json` (скрипт `tools/split_sheet.py` у репо або Magnific `images_split_grid`).
+
+**Якщо одна клітинка невдала** — правка цієї клітинки (`Change only cell N: …`), а не перегенерація аркуша. Якщо невдалі дві й більше — перегенерувати аркуш.
 
 ## Правила серії
 
 1. Перший затверджений кадр кожної серії (перший костюм, перший танк) стає **другим референсом** для решти серії.
-2. Рівні покращень (`_1`, `_2`, `_3`) робити **правкою** базового кадру: `Same model, same angle and pad. Change only: <що додається>.` Так техніка не «перемальовується».
+2. Рівні покращень робити **одним аркушем** або **правкою** базового кадру: `Same model, same angle and pad. Change only: <що додається>.` Так техніка не «перемальовується».
 3. Що не пройшло — перегенерувати, а не «приймати як є»: різнобій стилю на мапі видно одразу.
+4. Кожне покращення має бути видно на маленькому спрайті: потовщення, нові деталі, більший ствол, а не лише колір.

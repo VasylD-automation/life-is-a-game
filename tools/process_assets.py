@@ -23,6 +23,9 @@ import numpy as np
 from PIL import Image, ImageDraw
 from rembg import new_session, remove
 
+sys.path.insert(0, str(Path(__file__).parent))
+import strip_shadow  # noqa: E402
+
 SESSIONS = {}
 MARGIN = 32
 # isnet краще тримає фігури людей, u2net — плитки й п'єдестали (isnet «з'їдає» траву)
@@ -109,6 +112,8 @@ def place(sprite: Image.Image, kind: str) -> Image.Image:
     x = (cw - sprite.width) // 2
     y = ch - MARGIN - sprite.height
     canvas.alpha_composite(sprite, (x, y))
+    if kind != "figure":                      # у фігур тінь під ногами задумана
+        canvas, _ = strip_shadow.strip_image(canvas)
     return canvas
 
 
