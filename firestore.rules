@@ -84,13 +84,17 @@ service cloud.firestore {
 
       // English flashcards: card state per word side (kid creates/updates), sessions only for today. Deleting is for parents.
       function validCard(d) {
-        return d.keys().hasOnly(['step', 'due', 'ok', 'miss', 'at'])
+        return d.keys().hasOnly(['step', 'best', 'due', 'ok', 'miss', 'at'])
           && d.step is int && d.step >= 0 && d.step <= 7
+          && d.get('best', d.step) is int && d.get('best', d.step) >= d.step && d.get('best', d.step) <= 7
           && d.due is string && d.due.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
           && d.ok is int && d.ok >= 0 && d.miss is int && d.miss >= 0;
       }
       match /words/{id} {
-        allow create, update: if isKid(kidId) && validCard(request.resource.data);
+        allow create: if isKid(kidId) && validCard(request.resource.data);
+        // best (highest step ever reached) never goes down, so learned words and their trophies stay
+        allow update: if isKid(kidId) && validCard(request.resource.data)
+          && request.resource.data.get('best', 0) >= resource.data.get('best', 0);
       }
       match /english/{id} {
         allow create: if isKid(kidId) && isToday(request.resource.data.day)

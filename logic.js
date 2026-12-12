@@ -311,7 +311,8 @@ export function mathState(records, cfg, today = ymd()) {
 export function reviewCard(card, known, today, s) {
   const last = s.intervals.length - 1, step0 = card?.step ?? 0;
   const step = !card ? 0 : known ? Math.min(step0 + 1, last) : Math.max(0, step0 - s.wrongStepsBack);
-  return { step, due: addDays(today, s.intervals[step]), ok: (card?.ok || 0) + (known ? 1 : 0), miss: (card?.miss || 0) + (known ? 0 : 1) };
+  // best = highest step ever reached; never drops, so a learned word stays learned after 🔁
+  return { step, best: Math.max(card?.best ?? step0, step), due: addDays(today, s.intervals[step]), ok: (card?.ok || 0) + (known ? 1 : 0), miss: (card?.miss || 0) + (known ? 0 : 1) };
 }
 // Words introduced today: their 🇺🇦→🇬🇧 card was created for tomorrow and never answered.
 export const newToday = (cards, today) => Object.entries(cards).filter(([id, c]) => id.endsWith('_uk') && c.due === addDays(today, 1) && !c.ok && !c.miss).length;
@@ -325,7 +326,7 @@ export function englishQueue(cards, cfg, today, extraNew = 0) {
   return [...due.map(({ word, dir }) => ({ word, dir })), ...fresh];
 }
 export function englishState(cards, sessions, cfg, today = ymd()) {
-  const s = cfg.settings, ok = c => c && s.intervals[c.step] >= s.learnedInterval;
+  const s = cfg.settings, ok = c => c && s.intervals[c.best ?? c.step] >= s.learnedInterval; // old cards without best: best = step
   const learned = cfg.words.filter(w => ok(cards[w.id + '_en']) && ok(cards[w.id + '_uk'])).map(w => w.id), L = new Set(learned);
   const started = cfg.words.filter(w => cards[w.id + '_en'] || cards[w.id + '_uk']);
   const topics = cfg.topics.map(t => ({ ...t, total: cfg.words.filter(w => w.topic === t.id).length, learned: learned.filter(id => cfg.words.find(w => w.id === id).topic === t.id).length }));

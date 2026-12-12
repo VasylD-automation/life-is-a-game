@@ -131,5 +131,18 @@ console.log('math ok');
   assert.deepEqual(st.hard, [W[0].id]);
   const c3 = compute2({ habits: {}, log: {}, kid: { startDate: T }, today: T, cards: lc, english: [{ day: T, cards: 6 }], englishCfg: eng });
   assert.equal(c3.xp[es.branch], es.xp); assert.equal(c3.coins, es.coins + es.milestoneCoins);
+  // best never drops: known ×5 then 🔁 ×3 keeps the word learned, the milestone trophy and its coins
+  let en = null, uk = null;
+  for (let i = 0; i < 6; i++) { en = reviewCard(en, true, T, es); uk = reviewCard(uk, true, T, es); } // first answer creates step 0, then ×5 known
+  assert.equal(en.step, 5); assert.equal(en.best, 5);
+  const base = Object.fromEntries(W.slice(1, 10).flatMap(w => [[w.id + '_en', { step: lstep, due: T }], [w.id + '_uk', { step: lstep, due: T }]]));
+  const before = englishState({ ...base, [W[0].id + '_en']: en, [W[0].id + '_uk']: uk }, [], eng, T);
+  for (let i = 0; i < 3; i++) { en = reviewCard(en, false, T, es); uk = reviewCard(uk, false, T, es); }
+  assert.equal(en.step, 0); assert.equal(en.best, 5);
+  const after = englishState({ ...base, [W[0].id + '_en']: en, [W[0].id + '_uk']: uk }, [], eng, T);
+  assert.equal(after.learned.length, 10); assert.deepEqual(after.milestones, [10]); assert.equal(after.coins, before.coins);
+  assert.ok(after.learned.includes(W[0].id));
+  // old cards without best use step
+  assert.equal(reviewCard({ step: 3, ok: 0, miss: 0 }, false, T, es).best, 3);
   console.log('english ok');
 }

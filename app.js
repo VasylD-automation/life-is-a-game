@@ -425,7 +425,7 @@ function answerCard(known) {
   };
   if (!it.repeat) { // repeats in the same session are practice only
     set(id, reviewCard(S.words[id], known, t, engCfg.settings));
-    if (it.check) set(it.word + '_uk', { step: 0, due: addDays(t, 1), ok: 0, miss: 0 }); // the 🇺🇦→🇬🇧 card starts tomorrow
+    if (it.check) set(it.word + '_uk', { step: 0, best: 0, due: addDays(t, 1), ok: 0, miss: 0 }); // the 🇺🇦→🇬🇧 card starts tomorrow
     es.cards++; if (known) es.known++;
   }
   if (!known) es.queue.push({ word: it.word, dir: it.dir, repeat: true });
