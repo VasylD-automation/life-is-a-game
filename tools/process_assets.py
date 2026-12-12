@@ -19,7 +19,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageDraw
 from rembg import new_session, remove
 
 SESSIONS = {}
@@ -51,14 +52,36 @@ def folder_of(name: str) -> str:
     return "vehicles"
 
 
+def repair_mask(rgb: Image.Image, alpha: Image.Image) -> Image.Image:
+    """Модель інколи «з'їдає» частину плитки. Фон у нас завжди рівний #EEF2F5,
+    тож явно кольорові пікселі далеко від фону — точно об'єкт; і заповнюємо дірки
+    всередині силуету (каміння, доріжки), яких не торкається зовнішній фон."""
+    arr = np.asarray(rgb).astype(np.int16)
+    edge = np.concatenate([arr[:4].reshape(-1, 3), arr[-4:].reshape(-1, 3), arr[:, :4].reshape(-1, 3), arr[:, -4:].reshape(-1, 3)])
+    bg = np.median(edge, 0)
+    dist = np.abs(arr - bg).sum(2)
+    sat = arr.max(2) - arr.min(2)
+    a = np.asarray(alpha).copy()
+    a[(dist > 60) & (sat > 45)] = 255           # кольорове й далеко від фону; сіра тінь сюди не потрапляє
+    # дірки: прозоре, не з'єднане з краєм кадру і не схоже на фон
+    solid = Image.fromarray(np.where(a > 128, 255, 0).astype(np.uint8))
+    pad = Image.new("L", (solid.width + 2, solid.height + 2), 0)
+    pad.paste(solid, (1, 1))
+    ImageDraw.floodfill(pad, (0, 0), 128)
+    outside = np.asarray(pad)[1:-1, 1:-1] == 128
+    a[(~outside) & (a < 128) & (dist > 25)] = 255
+    return Image.fromarray(a.astype(np.uint8))
+
+
 def cut(img: Image.Image, kind: str) -> Image.Image:
     model = MODEL[kind]
     if model not in SESSIONS:
         SESSIONS[model] = new_session(model)
-    out = remove(img.convert("RGB"), session=SESSIONS[model], post_process_mask=True)
+    rgb = img.convert("RGB")
+    out = remove(rgb, session=SESSIONS[model], post_process_mask=True)
     # прибрати напівпрозорий «туман» тіні: дуже слабку альфу обнуляємо
     a = out.getchannel("A").point(lambda v: 0 if v < 24 else v)
-    out.putalpha(a)
+    out.putalpha(repair_mask(rgb, a))
     bbox = a.point(lambda v: 255 if v > 8 else 0).getbbox()
     return out.crop(bbox)
 
