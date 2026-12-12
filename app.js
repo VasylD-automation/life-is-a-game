@@ -32,7 +32,7 @@ const TROPHY_HOW = { first: 'перша галочка', morning7: '7 днів �
   perfect: 'усі місії тижня', legend: 'будівля 10-го рівня' };
 const SHAPES = ['shield', 'circle', 'star', 'hex', 'diamond'];
 const COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#212121', '#00acc1'];
-const SYMBOLS = ['⚡', '🔨', '⭐', '🦁', '🐺', '🦅', '🐉', '⚓', '🚀', '🔥', '❄️', '👑'];
+const SYMBOLS = ['⚡', '🔨', '⭐', '🦁', '🐺', '🦅', '🐉', '⚓', '🚀', '🔥', '❄️', '👑', '☢️', '⚠️'];
 const ADVISORS = ['Тьома', 'Матвій', 'Давид'];
 
 // ---------- pictures: PNG when it exists, emoji placeholder otherwise ----------
