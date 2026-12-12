@@ -30,7 +30,6 @@ const FOLDER = { outfit: 'outfits', gadget: 'outfits', vehicle: 'vehicles', farm
 const TROPHY_HOW = { first: 'перша галочка', morning7: '7 днів зарядки поспіль', iron: '30 днів зарядки поспіль', scholar: 'школа й домашка весь тиждень',
   engineer: 'перша місія з електроніки', builder: 'будівля 3-го рівня', commander: 'усі будівлі 3-го рівня', hundred: '100 галочок',
   perfect: 'усі місії тижня', legend: 'будівля 10-го рівня' };
-const BIOMES = { forest: ['🌲', 'Ліс'], mountains: ['🏔️', 'Гори'], island: ['🏝️', 'Острів'], desert: ['🏜️', 'Пустеля'] };
 const SHAPES = ['shield', 'circle', 'star', 'hex', 'diamond'];
 const COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#212121', '#00acc1'];
 const SYMBOLS = ['⚡', '🔨', '⭐', '🦁', '🐺', '🦅', '🐉', '⚓', '🚀', '🔥', '❄️', '👑'];
@@ -44,8 +43,12 @@ function pic(path, emoji, cls = '') {
   const img = noImg.has(url) ? '' : `<img src="${url}" alt="" onload="okImg.add(this.src);this.parentNode.classList.add('ok')" onerror="noImg.add(this.src);this.remove()">`;
   return `<span class="pic ${cls} ${okImg.has(url) ? 'ok' : ''}">${img}<i>${emoji}</i></span>`;
 }
-const stageOf = (b, lvl) => Object.keys(b.stages).map(Number).filter(n => n <= lvl).pop() || 1;
-const buildingPic = (b, lvl, cls) => { const st = stageOf(b, lvl); return pic(`buildings/${b.stages[st]}`, b.stageIcons?.[st] || '🏠', cls); };
+// Each level has its own stage picture; the branch emoji stands in until the PNG exists.
+const buildingPic = (b, lvl, cls) => pic(`buildings/${b.stages[lvl] ?? Object.values(b.stages).at(-1)}`, BR[b.branch]?.icon || '🏠', cls);
+const stageName = (b, lvl) => b.stageNames?.[lvl - 1] ?? b.name;
+const flagPic = down => pic(`buildings/${catalog.flag[down ? 'down' : 'up']}`, catalog.flag.icon, `md flag ${down ? 'down' : ''}`);
+// Too far ahead (a building level beyond current + 2): show as a silhouette without price to keep the shop light.
+const farAhead = it => it.requires.some(r => r.building && r.level > (C.lv[r.building] || 0) + 2);
 const itemPic = (it, up = 0, cls) => pic(`${FOLDER[it.category] || 'decor'}/${it.images[Math.min(up, it.images.length - 1)]}`, it.icon || '📦', cls);
 const alloy = s => S.kid?.alloyName ? String(s).replace(/секретн(ий|ого) сплав(у)?/gi, S.kid.alloyName) : s;
 const itemName = it => alloy(S.inventory[it.id]?.customName || it.name);
@@ -159,6 +162,9 @@ function draw() {
   U = unlocks(catalog, C.lv);
   if (!$('#main')) $('#app').innerHTML = `<header id="top"></header><main id="main"></main><nav id="nav"></nav>`;
   document.body.dataset.biome = S.kid.biome || 'forest';
+  // Biome picture over the gradient; a missing PNG simply leaves the gradient visible.
+  const bg = catalog.biomes.find(b => b.id === document.body.dataset.biome)?.image;
+  document.body.style.setProperty('--bg', bg ? `url("assets/backgrounds/${bg}")` : 'none');
   const silaId = Object.keys(C.streaks).find(id => S.habits[id].branch === 'sila'), sila = C.streaks[silaId];
   $('#top').innerHTML = `
     <span class="res" id="r-sila">⚔️ ${C.xp.sila}</span><span class="res" id="r-rozum">📜 ${C.xp.rozum}</span><span class="res" id="r-inzh">⚙️ ${C.xp.inzh}</span>
@@ -178,7 +184,7 @@ const SCREENS = {
     const k = S.kid, hints = advice();
     const [who, text] = hints[S.hint % hints.length];
     const outfit = catalog.items.find(i => i.id === k.outfitId) || catalog.items[0];
-    const hammer = catalog.items.find(i => i.id === 'hammer');
+    const gadgets = catalog.items.filter(i => i.category === 'gadget' && S.inventory[i.id]);
     const parked = catalog.items.filter(i => S.inventory[i.id] && i.category !== 'outfit' && i.category !== 'gadget');
     const goal = catalog.items.find(i => i.id === k.goalItem);
     return `<section class="base">
@@ -186,7 +192,7 @@ const SCREENS = {
       <div class="advisor" data-a="hint"><b>🧑 ${esc(who)}:</b> ${esc(text)}</div>
       <div class="map">
         ${catalog.buildings.map(b => buildingCard(b)).join('')}
-        <div class="hero" data-a="go" data-v="hero">${itemPic(outfit, 0, 'xl')}${S.inventory.hammer ? itemPic(hammer, S.inventory.hammer.upgrade, 'sm') : ''}
+        <div class="hero" data-a="go" data-v="hero"><span class="herorow">${itemPic(outfit, 0, 'xl')}${gadgets.map(g => itemPic(g, S.inventory[g.id].upgrade, 'lg')).join('')}</span>
           <b>${esc(k.heroName || 'Герой')}</b><span class="family">${catalog.family.map(f => pic(`decor/${f.images[0]}`, f.icon, 'sm')).join('')}</span></div>
       </div>
       ${goal && !owned(goal) ? `<div class="goal" data-a="item" data-v="${goal.id}">🎯 ${itemPic(goal, 0, 'sm')} <b>${esc(itemName(goal))}</b> ${bar(C.coins, goal.price)} 🪙 ${Math.max(0, C.coins)}/${goal.price}</div>` : ''}
@@ -223,8 +229,10 @@ const SCREENS = {
   },
   shop() {
     const [, , cats] = SHOP_TABS[S.shopTab];
+    const rank = i => U.items.has(i.id) ? 0 : farAhead(i) ? 2 : 1; // available, then locked with a condition, then silhouettes
+    const list = catalog.items.filter(i => cats.includes(i.category)).map((i, n) => [i, n]).sort(([a, x], [b, y]) => rank(a) - rank(b) || x - y);
     return `<div class="tabs">${Object.entries(SHOP_TABS).map(([id, [i, t]]) => `<button class="${S.shopTab === id ? 'on' : ''}" data-a="shopTab" data-v="${id}">${i} ${t}</button>`).join('')}</div>
-      <div class="grid">${catalog.items.filter(i => cats.includes(i.category)).map(shopCard).join('')}</div>`;
+      <div class="grid">${list.map(([i]) => shopCard(i)).join('')}</div>`;
   },
   hero() {
     const k = S.kid, outfits = catalog.items.filter(i => i.category === 'outfit' && owned(i));
@@ -234,7 +242,7 @@ const SCREENS = {
       <label>🏰 Назва бази <input data-c="baseName" value="${esc(k.baseName)}" maxlength="24"></label></div>
       <h3>👕 Костюм</h3><div class="grid">${outfits.map(o => `<button class="card ${k.outfitId === o.id ? 'sel' : ''}" data-a="wear" data-v="${o.id}">${itemPic(o, 0, 'lg')}<b>${esc(alloy(o.name))}</b></button>`).join('')}
         <button class="card" data-a="go" data-v="shop">🛒<b>Ще костюми</b></button></div>
-      <h3>🗺️ Місцевість</h3><div class="chips">${Object.entries(BIOMES).map(([id, [i, t]]) => `<button class="${k.biome === id ? 'on' : ''}" data-a="set" data-f="biome" data-v="${id}">${i} ${t}</button>`).join('')}</div>
+      <h3>🗺️ Місцевість</h3><div class="chips">${catalog.biomes.map(b => `<button class="${k.biome === b.id ? 'on' : ''}" data-a="set" data-f="biome" data-v="${b.id}">${b.icon} ${esc(b.name)}</button>`).join('')}</div>
       <h3>${emblem(e)} Емблема</h3>
       <div class="chips">${SHAPES.map(s => `<button class="${e.shape === s ? 'on' : ''}" data-a="emblem" data-f="shape" data-v="${s}">${emblem({ ...e, shape: s })}</button>`).join('')}</div>
       <div class="chips">${COLORS.map(c => `<button class="${e.color === c ? 'on' : ''}" data-a="emblem" data-f="color" data-v="${c}"><span class="dot" style="background:${c}"></span></button>`).join('')}</div>
@@ -264,13 +272,14 @@ function emblem(e = {}) {
 function buildingCard(b) {
   const branch = b.branch;
   const lvl = C.lv[b.id], xp = C.xp[branch], next = nextLevelXp(xp), prev = LEVELS[lvl - 1];
-  const flag = b.id === 'barracks' ? `<span class="flag ${C.flagDown ? 'down' : ''}">🚩</span>` : '';
+  const flag = b.id === 'barracks' ? flagPic(C.flagDown) : '';
   return `<button class="building b-${branch}" data-a="building" data-v="${b.id}">${flag}${buildingPic(b, lvl, 'xl')}
-    <b>${b.name}</b><span>Рівень ${lvl}</span>${next ? bar(xp - prev, next - prev) : '<span>👑 MAX</span>'}</button>`;
+    <b>${b.name}</b><small>${esc(stageName(b, lvl))}</small><span>Рівень ${lvl}</span>${next ? bar(xp - prev, next - prev) : '<span>👑 MAX</span>'}</button>`;
 }
 function shopCard(it) {
   const have = owned(it), open = U.items.has(it.id), inv = S.inventory[it.id];
   const need = it.price - C.coins;
+  if (!open && farAhead(it)) return `<button class="card locked far" data-a="item" data-v="${it.id}">${itemPic(it, 0, 'lg')}<b>???</b></button>`;
   return `<button class="card ${open ? '' : 'locked'} ${it.id === S.kid.goalItem ? 'goal-card' : ''}" data-a="item" data-v="${it.id}">
     ${it.id === S.kid.goalItem ? '<span class="tag">🎯 мрія</span>' : ''}${itemPic(it, inv?.upgrade || 0, 'lg')}<b>${esc(itemName(it))}</b>
     ${have ? `<small>✅ Є ${'★'.repeat(inv?.upgrade || 0)}</small>` : !open ? `<small>🔒 ${it.requires.filter(r => !U.reqOk(r)).map(reqText).join(' + ')}</small>`
@@ -319,7 +328,7 @@ function checkCelebrations() {
   const newTech = catalog.tech.filter(t => U.tech.has(t.id) && !before.tech.has(t.id));
   sound(SND.fanfare); confetti(60);
   modal(`<div class="celebrate">
-    ${up.map(b => `${buildingPic(b, C.lv[b.id], 'xxl')}<h1>${b.name} — рівень ${C.lv[b.id]}! 🎉</h1>`).join('')}
+    ${up.map(b => `${buildingPic(b, C.lv[b.id], 'xxl')}<h1>${b.name} — рівень ${C.lv[b.id]}! 🎉</h1><p>${esc(stageName(b, C.lv[b.id]))}</p>`).join('')}
     ${newT.map(id => { const t = TROPHIES.find(x => x.id === id); return `<div class="pic xxl"><i>${t.icon}</i></div><h1>Новий кубок: ${t.name}! 🏆</h1><p>+20 🪙</p>`; }).join('')}
     ${newTech.length ? `<h3>🔬 Нові технології</h3><div class="chips">${newTech.map(t => `<span class="chip">${esc(alloy(t.name))}</span>`).join('')}</div>` : ''}
     ${newItems.length ? `<h3>🛒 Відкрилося в магазині</h3><div class="grid">${newItems.map(i => `<div class="card">${itemPic(i, 0, 'lg')}<b>${esc(alloy(i.name))}</b></div>`).join('')}</div>` : ''}
@@ -437,8 +446,8 @@ const A = {
     const b = building(d.v), lvl = C.lv[b.id], br = b.branch, xp = C.xp[br], next = nextLevelXp(xp);
     const items = catalog.items.filter(i => i.requires.some(r => r.building === b.id && r.level === lvl + 1));
     const techs = b.id === 'academy' ? catalog.tech.filter(t => t.academy === lvl + 1) : [];
-    modal(`${buildingPic(b, lvl, 'xxl')}<h1>${b.name} — рівень ${lvl}</h1><p>${BR[br].icon} ${xp} ${next ? `/ ${next}` : '👑'}</p>${next ? bar(xp - LEVELS[lvl - 1], next - LEVELS[lvl - 1]) : ''}
-      ${next ? `<h3>На ${lvl + 1}-му рівні:</h3><div class="grid">${buildingPic(b, lvl + 1, 'lg')}
+    modal(`${buildingPic(b, lvl, 'xxl')}<h1>${b.name} — рівень ${lvl}</h1><p>${esc(stageName(b, lvl))}</p><p>${BR[br].icon} ${xp} ${next ? `/ ${next}` : '👑'}</p>${next ? bar(xp - LEVELS[lvl - 1], next - LEVELS[lvl - 1]) : ''}
+      ${next ? `<h3>На ${lvl + 1}-му рівні:</h3><div class="grid"><div class="card">${buildingPic(b, lvl + 1, 'lg')}<b>${esc(stageName(b, lvl + 1))}</b></div>
         ${techs.map(t => `<div class="card">🔬<b>${esc(alloy(t.name))}</b></div>`).join('')}
         ${items.map(i => `<div class="card">${itemPic(i, 0, 'lg')}<b>${esc(alloy(i.name))}</b></div>`).join('')}</div>` : ''}`);
   },
@@ -465,6 +474,7 @@ const A = {
   shopTab(d) { S.shopTab = d.v; render(); },
   item(d) {
     const it = catalog.items.find(i => i.id === d.v), inv = S.inventory[it.id], open = U.items.has(it.id), up = inv?.upgrade || 0;
+    if (!open && farAhead(it)) { sound([440, 554]); return toast('❓ Секрет! Розвивай базу — і дізнаєшся'); }
     const nextUp = inv && it.upgrades?.[up];
     modal(`${itemPic(it, up, 'xxl')}<h1>${esc(itemName(it))} ${'★'.repeat(up)}</h1>
       ${inv && it.category !== 'outfit' ? `<label>✏️ Назва <input data-c="customName" data-v="${it.id}" value="${esc(inv.customName || '')}" placeholder="${esc(alloy(it.name))}" maxlength="24"></label>` : ''}

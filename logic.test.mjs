@@ -43,7 +43,14 @@ const r2 = compute({ habits, log: { '2026-12-07': { morning: e } }, kid, today: 
 assert.equal(r2.streaks.morning.cur, 0); assert.equal(r2.flagDown, true);
 
 const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url)));
-const u = unlocks(catalog, { barracks: 3, academy: 3, workshop: 1 });
+const u = unlocks(catalog, { barracks: 4, academy: 3, workshop: 1 });
 assert.ok(u.items.has('tank_sherman') && !u.items.has('tank_maus') && u.tech.has('tracks'));
-assert.equal(upgradePrice(catalog, { price: 300 }, 3), 900);
+assert.deepEqual([1, 2, 3, 4, 5].map(l => upgradePrice(catalog, { price: 300 }, l)), [150, 150, 300, 300, 450]);
+assert.equal(upgradePrice(catalog, { price: 75 }, 1), 38, 'int price for rules');
+
+// Flag: a vacation day between the miss and today does not hide the miss; doing today's mission raises it
+const vk = { startDate: '2026-12-07', settings: { vacation: ['2026-12-09'] } };
+const fl = { '2026-12-07': { morning: e } }; // Tue 8 missed, Wed 9 vacation, today Thu 10
+assert.equal(compute({ habits, log: fl, kid: vk, today: '2026-12-10' }).flagDown, true);
+assert.equal(compute({ habits, log: { ...fl, '2026-12-10': { morning: e } }, kid: vk, today: '2026-12-10' }).flagDown, false);
 console.log('logic ok');

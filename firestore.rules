@@ -54,7 +54,7 @@ service cloud.firestore {
           && request.resource.data.upgrade == 0;
         allow update: if isKid(kidId) && changed().hasOnly(['upgrade', 'customName'])
           && request.resource.data.upgrade is int && request.resource.data.upgrade >= resource.data.upgrade
-          && request.resource.data.upgrade <= 3;
+          && request.resource.data.upgrade <= 5;
       }
 
       // Purchases: kid only adds; the balance itself is checked in the app (rules cannot sum a collection). Parent can cancel.

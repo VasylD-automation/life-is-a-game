@@ -105,9 +105,9 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd() }) {
   const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophies.length * COINS.trophy;
   const spent = spend.reduce((a, s) => a + (s.price || 0), 0);
 
-  // Visual-only morale flag: down if the morning mission was missed yesterday and not done yet today
-  const y = addDays(today, -1);
-  const flagDown = sila.some(h => isActive(h, y) && !done(h, y) && !done(h, today));
+  // Visual-only morale flag: down if the last active morning mission before today was missed, up again once done
+  const lastActive = h => { for (let s = addDays(today, -1); s >= start && s >= addDays(today, -31); s = addDays(s, -1)) if (isActive(h, s)) return s; };
+  const flagDown = sila.some(h => { const s = lastActive(h); return s && !done(h, s) && !done(h, today); });
 
   return {
     xp, lv, heroLevel: lvls.reduce((a, b) => a + b, 0), total, streaks,
@@ -126,4 +126,5 @@ export function unlocks(catalog, lv) {
   return { tech, items, reqOk };
 }
 
-export const upgradePrice = (catalog, item, toLevel) => item.price * (catalog.upgradeMultiplier[toLevel - 1] || toLevel);
+// Price of upgrade level 1..n = price × upgradeMultiplier[level-1]; rounded because Firestore rules want an int price.
+export const upgradePrice = (catalog, item, toLevel) => Math.round(item.price * (catalog.upgradeMultiplier[toLevel - 1] ?? 1));
