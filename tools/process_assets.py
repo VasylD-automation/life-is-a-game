@@ -81,6 +81,7 @@ def cut(img: Image.Image, kind: str) -> Image.Image:
     out = remove(rgb, session=SESSIONS[model], post_process_mask=True)
     # прибрати напівпрозорий «туман» тіні: дуже слабку альфу обнуляємо
     a = out.getchannel("A").point(lambda v: 0 if v < 24 else v)
+    out = rgb.convert("RGBA")   # колір — з оригіналу: rembg обнуляє RGB там, де вважав фоном
     out.putalpha(repair_mask(rgb, a))
     bbox = a.point(lambda v: 255 if v > 8 else 0).getbbox()
     return out.crop(bbox)
