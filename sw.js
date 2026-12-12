@@ -1,6 +1,6 @@
 // Network-first for the app shell so updates arrive at once; cache is the offline fallback.
 const CACHE = 'liag-v1';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'logic.js', 'firebase-config.js', 'catalog.json', 'dreams.json', 'honor.json', 'manifest.json'];
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'logic.js', 'firebase-config.js', 'catalog.json', 'dreams.json', 'honor.json', 'math.json', 'manifest.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

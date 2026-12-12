@@ -30,7 +30,7 @@ export const TROPHIES = [
 ];
 
 // habits: {id: habit}, log: {date: {habitId: entry}}, spend: [{price}], kid: {startDate, settings, starGifts}
-export function compute({ habits, log, spend = [], kid = {}, today = ymd() }) {
+export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null }) {
   const start = kid.startDate || today;
   const vacation = new Set(kid.settings?.vacation || []);
   const list = Object.entries(habits).map(([id, h]) => ({ id, ...h }));
@@ -49,6 +49,10 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd() }) {
     total++;
     if (h.branch === 'inzh') inzhDone++;
   }
+
+  // Math training adds Academy XP and coins, computed from kids/{kidId}/math records
+  const mathS = mathCfg ? mathState(math, mathCfg, today) : null;
+  if (mathS) xp[mathCfg.session.branch] = (xp[mathCfg.session.branch] || 0) + mathS.xp;
 
   // Streaks with a weekly shield: one missed active day per week does not break the streak
   const streaks = {};
@@ -102,7 +106,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd() }) {
   };
   const trophies = TROPHIES.filter(t => trophyOk[t.id]).map(t => t.id);
 
-  const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophies.length * COINS.trophy;
+  const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophies.length * COINS.trophy + (mathS?.coins || 0);
   const spent = spend.reduce((a, s) => a + (s.price || 0), 0);
 
   // Visual-only morale flag: down if the last active morning mission before today was missed, up again once done
@@ -112,7 +116,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd() }) {
   return {
     xp, lv, heroLevel: lvls.reduce((a, b) => a + b, 0), total, streaks,
     perfectWeeks, trophies, coins: earned - spent, earned, spent, flagDown,
-    stars: perfectWeeks + (kid.starGifts || 0),
+    stars: perfectWeeks + (kid.starGifts || 0), math: mathS,
     todayHabits: list.filter(h => h.active !== false && (h.weekly
       ? (h.days || []).includes(weekday(today)) && ![...Array(weekday(today) - 1)].some((_, i) => done(h, addDays(weekStart(today), i)))
       : isActive(h, today))).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
@@ -128,3 +132,174 @@ export function unlocks(catalog, lv) {
 
 // Price of upgrade level 1..n = price × upgradeMultiplier[level-1]; rounded because Firestore rules want an int price.
 export const upgradePrice = (catalog, item, toLevel) => Math.round(item.price * (catalog.upgradeMultiplier[toLevel - 1] ?? 1));
+
+// ---------- math training (math.json): generated problems, answers are integers or one of < = > ----------
+const rnd = (r, lo, hi, step = 1) => lo + step * Math.floor(r() * (Math.floor((hi - lo) / step) + 1));
+const pick = (r, a) => a[Math.floor(r() * a.length)];
+const N = n => n < 0 ? `−${-n}` : `${n}`;
+const P = n => n < 0 ? `(${N(n)})` : N(n);
+const SYM = { '+': '+', '-': '−', '×': '×', ':': ':' };
+const calc = (op, a, b) => op === '+' ? a + b : op === '-' ? a - b : op === '×' ? a * b : a / b;
+// [lo, hi] is a range, a longer list is a set of values. easy = lower half; grow = the top end stretched.
+function val(r, v, o, step = 1) {
+  if (!Array.isArray(v)) return v;
+  if (v.length !== 2) return pick(r, o.easy ? v.slice(0, Math.ceil(v.length / 2)) : v);
+  let [lo, hi] = v;
+  if (o.grow) hi = Math.round(hi * o.grow);
+  if (o.easy) [lo, hi] = lo < 0 ? [Math.ceil(lo / 2), Math.floor(hi / 2)] : [lo, lo + Math.floor((hi - lo) / 2)]; // around zero: smaller numbers, not just negatives
+  return rnd(r, lo, hi, step);
+}
+const capOf = (g, o, def = 100) => Math.floor((g.max ?? def) * (o.grow || 1) * (o.easy ? 0.5 : 1));
+
+export function nounForm(n, noun) {
+  const m = Math.abs(n) % 100, d = m % 10;
+  return m >= 11 && m <= 14 ? noun.many : d === 1 ? noun.one : d >= 2 && d <= 4 ? noun.few : noun.many;
+}
+
+function addHint(op, x, y) {
+  if (x < 0 || y < 0) return 'Уяви лінійку чисел: «+» — крок праворуч, «−» — ліворуч.';
+  const u = y % 10;
+  if (y >= 10 && u) return `${x} ${SYM[op]} ${y} = ${x} ${SYM[op]} ${y - u} ${SYM[op]} ${u}`;
+  const split = op === '+' ? 10 - x % 10 : x % 10; // reach the round ten first
+  if (y < 10 && split > 0 && split < y && (op === '+' ? x % 10 + y > 10 : x % 10 < y)) return `${x} ${SYM[op]} ${y} = ${x} ${SYM[op]} ${split} ${SYM[op]} ${y - split}`;
+  return null;
+}
+function mulHint(x, y) {
+  const big = Math.max(x, y), small = Math.min(x, y), u = big % 10;
+  if (big > 10 && u) return `${big} × ${small} = ${big - u} × ${small} + ${u} × ${small}`;
+  return `${x} × ${y} — це ${x} разів по ${y}`;
+}
+
+function genOp(g, r, o) {
+  const op = g.op === '+-' ? pick(r, ['+', '-']) : g.op;
+  const a = val(r, g.a, o, g.step), b = val(r, g.b ?? g.a, o, g.step);
+  if (op === '²') return { q: `${a}²`, answer: a * a, hint: `${a}² = ${a} × ${a}` };
+  if (op === '×') { const [x, y] = r() < 0.5 ? [a, b] : [b, a]; return { q: `${x} × ${y}`, answer: a * b, hint: mulHint(x, y) }; }
+  if (op === ':') return { q: `${a * b} : ${b}`, answer: a, hint: `${a * b} : ${b} = ${a}, бо ${a} × ${b} = ${a * b}` };
+  let [x, y] = [a, b];
+  if (op === '-' && !g.negative && x < y) [x, y] = [y, x];
+  const ans = calc(op, x, y);
+  if (g.borrow && x % 10 >= y % 10) return null; // must cross the ten
+  if ((g.max != null && ans > capOf(g, { grow: o.grow })) || (g.min != null && ans < g.min) || (!g.negative && ans < 0)) return null;
+  return { q: `${N(x)} ${SYM[op]} ${P(y)}`, answer: ans, hint: addHint(op, x, y) };
+}
+function genMissing(g, r, o) {
+  const cap = capOf(g, o), op = pick(r, g.ops);
+  if (op === '+') {
+    const a = rnd(r, 1, cap - 1), b = rnd(r, 1, cap - a), c = a + b;
+    return r() < 0.5 ? { q: `? + ${b} = ${c}`, answer: a, hint: `${c} − ${b} = ${a}` } : { q: `${a} + ? = ${c}`, answer: b, hint: `${c} − ${a} = ${b}` };
+  }
+  const a = rnd(r, 2, cap), b = rnd(r, 1, a - 1), c = a - b;
+  return r() < 0.5 ? { q: `? − ${b} = ${c}`, answer: a, hint: `${c} + ${b} = ${a}` } : { q: `${a} − ? = ${c}`, answer: b, hint: `${a} − ${c} = ${b}` };
+}
+function genCompare(g, r, o) {
+  const cap = capOf(g, o), op = pick(r, ['+', '-']);
+  let a = rnd(r, 1, cap), b = rnd(r, 1, cap);
+  if (op === '-' && a < b) [a, b] = [b, a];
+  const v = calc(op, a, b);
+  if (v > cap) return null;
+  const w = Math.max(0, v + rnd(r, -3, 3)), c = rnd(r, 0, w);
+  const right = r() < 0.5 ? `${w}` : `${c} + ${w - c}`;
+  return { q: `${a} ${SYM[op]} ${b} ? ${right}`, answer: v < w ? '<' : v > w ? '>' : '=', hint: `${a} ${SYM[op]} ${b} = ${v}, а праворуч ${w}`, cmp: true };
+}
+function genExpr(g, r, o) {
+  const cap = capOf(g, o), hi = o.easy ? 10 : 20, a = rnd(r, 1, hi), b = rnd(r, 1, hi), c = rnd(r, 2, 9);
+  const [q, answer, hint] = pick(r, [
+    [`${a} + ${b} × ${c}`, a + b * c, `Спершу множення: ${b} × ${c} = ${b * c}`],
+    [`${a} × ${c} + ${b}`, a * c + b, `Спершу множення: ${a} × ${c} = ${a * c}`],
+    [`(${a} + ${b}) × ${c}`, (a + b) * c, `Спершу дужки: ${a} + ${b} = ${a + b}`],
+    [`${a} × ${c} − ${b}`, a * c - b, `Спершу множення: ${a} × ${c} = ${a * c}`],
+    [`(${a} − ${b}) × ${c}`, (a - b) * c, `Спершу дужки: ${a} − ${b} = ${a - b}`],
+  ]);
+  return answer < 0 || answer > cap ? null : { q, answer, hint };
+}
+// Two numbers for one action within cap; for ":" a is the dividend
+function nums(op, cap, r) {
+  if (op === '+') { if (cap < 4) return null; const a = rnd(r, 2, cap - 2), b = rnd(r, 2, cap - a); return [a, b, a + b]; }
+  if (op === '-') { const a = rnd(r, 4, Math.max(4, cap)), b = rnd(r, 2, a - 1); return [a, b, a - b]; }
+  if (op === '×') { const a = rnd(r, 2, 9), top = Math.min(12, Math.floor(cap / a)); if (top < 2) return null; const b = rnd(r, 2, top); return [a, b, a * b]; }
+  const b = rnd(r, 2, 9), top = Math.min(12, Math.floor(cap / b)); if (top < 2) return null; const q = rnd(r, 2, top); return [b * q, b, q];
+}
+function second(op, x, cap, r) {
+  if (op === '+') return cap - x >= 2 ? (c => [c, x + c])(rnd(r, 2, cap - x)) : null;
+  if (op === '-') return x >= 3 ? (c => [c, x - c])(rnd(r, 1, x - 1)) : null;
+  if (op === '×') return Math.floor(cap / x) >= 2 ? (c => [c, x * c])(rnd(r, 2, Math.floor(cap / x))) : null;
+  const ds = [2, 3, 4, 5, 6, 7, 8, 9].filter(d => x % d === 0 && x / d >= 2);
+  return ds.length ? (c => [c, x / c])(pick(r, ds)) : null;
+}
+function genWord(g, r, o, ctx) {
+  const w = ctx.cfg.word, cap = capOf(g, o), noun = pick(r, w.nouns);
+  const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : k === 'hero' ? (ctx.hero || 'Герой') : k === 'nm' ? noun.many
+    : k[0] === 'n' && k[1] in v ? nounForm(v[k[1]], noun) : m);
+  if (g.steps === 2) {
+    const t = pick(r, w.templates2.filter(t => t.ops.every(op => g.ops.includes(op))));
+    const first = nums(t.ops[0], cap, r), next = first && second(t.ops[1], first[2], cap, r);
+    if (!next) return null;
+    const [a, b, x] = first, [c, answer] = next;
+    return { q: fill(t.t, { a, b, c }), answer, hint: `${a} ${SYM[t.ops[0]]} ${b} = ${x}, ${x} ${SYM[t.ops[1]]} ${c} = ${answer}`, word: true };
+  }
+  const bank = g.theme === 'money' ? w.money : w.templates, op = pick(r, g.ops.filter(op => bank[op]?.length));
+  const n = nums(op, cap, r);
+  if (!n) return null;
+  const [a, b, answer] = n;
+  return { q: fill(pick(r, bank[op]), { a, b }), answer, hint: `${a} ${SYM[op]} ${b} = ${answer}`, word: true };
+}
+function genFrac(g, r, o) {
+  const den = val(r, g.den, o), k = rnd(r, 1, den - 1), top = Math.floor(capOf(g, o) / den);
+  if (top < 1) return null;
+  const m = rnd(r, 1, top);
+  return { q: `${k}/${den} від ${den * m}`, answer: k * m, hint: `${den * m} : ${den} = ${m}, ${m} × ${k} = ${k * m}` };
+}
+function genEq(g, r, o) {
+  const cap = capOf(g, o), op = pick(r, g.ops);
+  if (op === '+') { const x = rnd(r, 1, cap - 1), b = rnd(r, 1, cap - x); return { q: `x + ${b} = ${x + b}`, answer: x, hint: `x = ${x + b} − ${b}` }; }
+  if (op === '-') { const x = rnd(r, 2, cap), b = rnd(r, 1, x - 1); return { q: `x − ${b} = ${x - b}`, answer: x, hint: `x = ${x - b} + ${b}` }; }
+  const a = rnd(r, 2, 9), top = Math.floor(cap / a);
+  if (top < 2) return null;
+  const x = rnd(r, 2, top);
+  return { q: `${a} · x = ${a * x}`, answer: x, hint: `x = ${a * x} : ${a}` };
+}
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function genPercent(g, r, o) {
+  const p = val(r, g.pct, o), d = gcd(p, 100), unit = 100 / d, top = Math.floor(capOf(g, o, 1000) / unit);
+  if (top < 1) return null;
+  const base = unit * rnd(r, 1, top), answer = base * p / 100;
+  return { q: `${p}% від ${base}`, answer, hint: `${p}% — це ${p / d}/${unit}: ${base} : ${unit} × ${p / d} = ${answer}` };
+}
+const GEN = { op: genOp, missing: genMissing, compare: genCompare, expr: genExpr, word: genWord, frac: genFrac, eq: genEq, percent: genPercent };
+
+// ctx: { cfg: math.json, rng, easy, grow, mastered: Set, hero }
+export function makeProblem(skill, ctx) {
+  const r = ctx.rng || Math.random;
+  let s = skill;
+  if (skill.gen.type === 'mix') {
+    const pool = ctx.cfg.skills.filter(x => x.gen.type !== 'mix' && ctx.mastered?.has(x.id));
+    s = pool.length ? pick(r, pool) : ctx.cfg.skills[0];
+  }
+  const grow = skill.gen.grow ? ctx.grow || 1 : 0;
+  for (const easy of ctx.easy ? [true, false] : [false]) for (let i = 0; i < 300; i++) {
+    const p = GEN[s.gen.type](s.gen, r, { easy, grow }, ctx);
+    if (p) return { ...p, skill: s.id };
+  }
+  throw new Error('no problem for ' + s.id);
+}
+
+// Everything about math comes from the records: rewards for the first N trainings a day, mastery, placement.
+export function mathState(records, cfg, today = ymd()) {
+  const ss = cfg.session, byId = Object.fromEntries(cfg.skills.map(s => [s.id, s]));
+  const passed = new Set(), trained = [], perDay = {}, runs = {};
+  let current = null, placementDone = false, coins = 0, xp = 0, rewardedToday = 0;
+  for (const m of [...records].sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
+    if (m.placement) { placementDone = true; m.correct >= m.total ? passed.add(m.skill) : (current = m.skill); continue; }
+    perDay[m.day] = (perDay[m.day] || 0) + 1;
+    runs[m.skill] = (runs[m.skill] || 0) + 1;
+    if (perDay[m.day] <= ss.rewardedPerDay) { coins += ss.coins; xp += ss.xp; if (m.day === today) rewardedToday++; }
+    if (m.correct >= ss.masteryCorrect && !trained.includes(m.skill)) { trained.push(m.skill); coins += ss.masteryCoins; }
+  }
+  // A skill passed by placement also passes every skill it builds on
+  for (const id of [...passed]) for (let q = byId[id]?.requires; q && !passed.has(q); q = byId[q]?.requires) passed.add(q);
+  const mastered = new Set([...passed, ...trained]);
+  if (mastered.has(current)) current = null;
+  const open = new Set(cfg.skills.filter(s => !s.requires || mastered.has(s.requires) || s.id === current).map(s => s.id));
+  return { placementDone, passed, trained, mastered, open, current, coins, xp, rewardedToday, runs };
+}

@@ -2,7 +2,7 @@ rules_version = '2';
 // «Життя — це гра»: SPEC.md §9.
 // Батько — повний доступ. Мама: створи в консолі users/{її UID} = { role: "parent", kidId: "mark" }.
 // Дитина: читає свою базу; пише лише log за СЬОГОДНІ (по одній місії без needsParent), inventory, spend (тільки нові),
-// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи) та імена/костюм/емблему в kids/{kidId}.
+// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні) та імена/костюм/емблему в kids/{kidId}.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -69,6 +69,17 @@ service cloud.firestore {
         allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['itemId', 'kind', 'price', 'at'])
           && request.resource.data.kind in ['buy', 'upgrade'] && request.resource.data.price is int
           && request.resource.data.price >= 0;
+      }
+
+      // Math training: kid only adds today's results; coins, XP and mastery are computed from them. Changing or deleting is for parents.
+      match /math/{id} {
+        allow create: if isKid(kidId) && isToday(request.resource.data.day)
+          && request.resource.data.keys().hasOnly(['day', 'skill', 'correct', 'total', 'placement', 'at'])
+          && request.resource.data.skill is string && request.resource.data.total is int
+          && request.resource.data.total >= 1 && request.resource.data.total <= 12
+          && request.resource.data.correct is int && request.resource.data.correct >= 0
+          && request.resource.data.correct <= request.resource.data.total
+          && request.resource.data.get('placement', true) == true;
       }
 
       // Honor code: kid marks ⭐ and adds own principles (title/icon/explain, each up to 200 chars). Deleting is for parents.

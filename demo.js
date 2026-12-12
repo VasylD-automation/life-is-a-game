@@ -29,7 +29,7 @@ export const setDoc = async (r, data, opt) => {
 export const updateDoc = (r, data) => setDoc(r, data, { merge: true });
 export const deleteDoc = async r => { store.delete(r.path); notify(); };
 export const addDoc = async (c, data) => { const r = doc(0, c.path, Math.random().toString(36).slice(2)); await setDoc(r, data); return r; };
-export const writeBatch = () => { const ops = []; return { set: (r, d, o) => ops.push(() => setDoc(r, d, o)), commit: async () => { for (const op of ops) await op(); } }; };
+export const writeBatch = () => { const ops = []; return { set: (r, d, o) => ops.push(() => setDoc(r, d, o)), delete: r => ops.push(() => deleteDoc(r)), commit: async () => { for (const op of ops) await op(); } }; };
 export const onSnapshot = (r, cb) => {
   const l = () => cb(r.coll ? { docs: children(r.path).map(snap) } : snap(r.path));
   listeners.add(l); l();
