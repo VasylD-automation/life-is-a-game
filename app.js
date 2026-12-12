@@ -8,9 +8,9 @@ const auth = fb.getAuth(app), db = fb.getFirestore(app);
 // Second app instance = parent session on the kid's tablet (kid stays logged in), opened behind a PIN.
 const papp = DEMO ? app : fb.initializeApp(firebaseConfig, 'parent');
 const pauth = fb.getAuth(papp), pdbSecondary = fb.getFirestore(papp);
-const [catalog, dreamLib] = await Promise.all(['catalog.json', 'dreams.json'].map(u => fetch(u).then(r => r.json())));
+const [catalog, dreamLib, honorLib] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json'].map(u => fetch(u).then(r => r.json())));
 
-const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, role: null, user: null,
+const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), role: null, user: null,
   kidId: KID_ID, parentUser: null, parentOpen: false, shopTab: 'hero', dreamCat: 'transport', hint: 0, ptab: 'today' };
 let C = null, U = null; // computed state + unlocks
 const $ = s => document.querySelector(s);
@@ -117,6 +117,7 @@ fb.onAuthStateChanged(auth, async user => {
     fb.onSnapshot(kcol(db, 'log'), asMap('log')),
     fb.onSnapshot(kcol(db, 'inventory'), asMap('inventory')),
     fb.onSnapshot(kcol(db, 'dreams'), asMap('dreams')),
+    fb.onSnapshot(kcol(db, 'honor'), asMap('honor')),
     fb.onSnapshot(kcol(db, 'spend'), s => { S.spend = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }),
   ];
 });
@@ -171,7 +172,7 @@ function draw() {
     <span class="res coin" id="r-coins">🪙 ${C.coins}</span><span class="res">🦸 ${C.heroLevel}</span>
     ${sila ? `<span class="res">🔥 ${sila.cur}${sila.shield ? ' 🛡️' : ''}</span>` : ''}<span class="res">⭐ ${C.stars}</span>`;
   const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['trophies', '🏆', 'Кубки'], ['tech', '🔬', 'Технології'],
-    ['shop', '🛒', 'Магазин'], ['hero', '🦸', 'Герой'], ['dreams', '🌈', 'Мрії'], ['parent', '👨', 'Тато']];
+    ['shop', '🛒', 'Магазин'], ['hero', '🦸', 'Герой'], ['dreams', '🌈', 'Мрії'], ['honor', '🛡️', 'Кодекс'], ['parent', '👨', 'Тато']];
   const left = C.todayHabits.filter(h => !h.needsParent && !S.log[today()]?.[h.id]).length;
   $('#nav').innerHTML = nav.map(([id, i, t]) => `<button class="${S.screen === id ? 'on' : ''}" data-a="go" data-v="${id}">${i}<small>${t}</small>${id === 'today' && left ? `<b class="badge">${left}</b>` : ''}</button>`).join('');
   if (S.screen === 'parent' && !S.parentOpen) S.screen = 'base';
@@ -190,6 +191,7 @@ const SCREENS = {
     return `<section class="base">
       <h1 class="basename">${emblem(k.emblem)} ${esc(k.baseName || 'Моя база')}</h1>
       <div class="advisor" data-a="hint"><b>🧑 ${esc(who)}:</b> ${esc(text)}</div>
+      ${weekHonor()}
       <div class="map">
         ${catalog.buildings.map(b => buildingCard(b)).join('')}
         <div class="hero" data-a="go" data-v="hero"><span class="herorow">${itemPic(outfit, 0, 'xl')}${gadgets.map(g => itemPic(g, S.inventory[g.id].upgrade, 'lg')).join('')}</span>
@@ -262,8 +264,40 @@ const SCREENS = {
         ${active.length < 6 ? `<button class="dream add" data-a="dreamLib">➕<b>Додати мрію</b></button>` : ''}</div>
       ${done.length ? `<h3>✅ Здійснені мрії</h3><div class="grid">${done.map(d => `<div class="card done">${d.photoUrl ? `<img class="photo" src="${esc(d.photoUrl)}" alt="">` : `<span class="pic lg"><i>${esc(d.icon)}</i></span>`}<b>${esc(d.title)}</b><small>${esc((d.doneAt || '').slice(0, 10))}</small></div>`).join('')}</div>` : ''}`;
   },
+  honor() {
+    return `<h2>🛡️ Кодекс честі</h2><button class="big go" data-a="honorAdd">➕ Свій принцип</button>
+      <div class="honor-list">${honorList().map(honorCard).join('')}</div>`;
+  },
   parent: parentScreen,
 };
+
+// ---------- honor code: principles from honor.json + the kid's own; no XP or coins here ----------
+const HONOR_ICONS = ['🛡️', '🔥', '⭐', '💪', '🦁', '🐺', '🦅', '⚓', '🎖️', '❤️', '🤝', '🧠', '⚡', '🌟', '🏔️', '🌱', '🔨', '👑', '🎯', '🕊️'];
+const whoAdded = uid => uid === KID_UID ? 'Марк' : uid === PARENT_UID ? 'тато' : 'мама'; // shortcut: any other parent is mom, extend when more parents join
+function honorList() {
+  const mine = Object.entries(S.honor).filter(([, h]) => h.custom).map(([id, h]) => ({ id, ...h.custom, fav: !!h.fav, addedBy: h.addedBy, at: h.at, custom: true }))
+    .sort((a, b) => String(a.at).localeCompare(b.at));
+  const lib = honorLib.principles.map(p => ({ ...p, fav: !!S.honor[p.id]?.fav }));
+  return [...mine, ...lib.filter(p => p.fav), ...lib.filter(p => !p.fav)];
+}
+function honorCard(p) {
+  return `<div class="honor ${S.honorOpen.has(p.id) ? 'open' : ''} ${p.fav ? 'fav' : ''}" id="h-${esc(p.id)}" data-a="honorToggle" data-v="${esc(p.id)}">
+    <div class="hhead"><span class="hicon">${esc(p.icon)}</span><b>${esc(p.title)}</b>
+      <button class="star" data-a="honorFav" data-v="${esc(p.id)}" aria-label="Мій принцип">${p.fav ? '⭐' : '☆'}</button></div>
+    <div class="hbody"><div>
+      ${p.custom ? `<p class="hint">✍️ Додав: ${whoAdded(p.addedBy)}</p>` : ''}
+      ${p.explain ? `<p>${esc(p.explain)}</p>` : ''}
+      ${p.life ? `<p><b>Як це в житті:</b> ${esc(p.life)}</p>` : ''}
+      ${p.who ? `<p class="hint">Слова: ${esc(p.who)}</p>` : ''}
+    </div></div></div>`;
+}
+function weekHonor() {
+  const list = honorList(), rot = [...list.filter(p => p.fav), ...list.filter(p => !p.fav)];
+  if (!rot.length) return '';
+  const week = Math.round(Date.parse(weekStart(today()) + 'T12:00Z') / (7 * 864e5)); // same principle all week
+  const p = rot[week % rot.length], adv = Object.values(S.kid.advisors || {});
+  return `<div class="advisor" data-a="honorShow" data-v="${esc(p.id)}"><b>🛡️ ${esc(adv[week % adv.length] || ADVISORS[0])}:</b> Принцип тижня — ${esc(p.icon)} «${esc(p.title)}»</div>`;
+}
 
 const bar = (v, max) => `<span class="bar"><span style="width:${Math.max(0, Math.min(100, v / max * 100))}%"></span></span>`;
 function emblem(e = {}) {
@@ -337,7 +371,7 @@ function checkCelebrations() {
 
 // ---------- parent panel ----------
 function parentScreen() {
-  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', spend: '🛒 Покупки' };
+  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', spend: '🛒 Покупки' };
   const body = {
     today() {
       const t = today();
@@ -382,6 +416,11 @@ function parentScreen() {
         ${d.status !== 'done' ? `<input type="date" id="pd-${d.id}" value="${esc(d.plannedDate || '')}"><button data-a="dstatus" data-f="planned" data-v="${d.id}">🗓️ Запланувати</button>
           <button class="go" data-a="dstatus" data-f="done" data-v="${d.id}">🎉 Здійснено</button>` : `<button data-a="dphoto" data-v="${d.id}">🖼️ Фото</button>`}
         <button class="ghost" data-a="ddel" data-v="${d.id}">🗑️</button></div>`).join('') || '<p>Мрій ще немає</p>';
+    },
+    honor() {
+      const mine = honorList().filter(p => p.custom);
+      return mine.map(p => `<div class="prow">${esc(p.icon)} <b>${esc(p.title)}</b> · ${whoAdded(p.addedBy)}
+        <button class="ghost" data-a="honorDel" data-v="${esc(p.id)}">🗑️ Видалити</button></div>`).join('') || '<p>Своїх принципів ще немає</p>';
     },
     spend() {
       return `<p>Зароблено ${C.earned} 🪙 · витрачено ${C.spent} 🪙 · баланс ${C.coins} 🪙</p>` + S.spend.slice().sort((a, b) => String(b.at).localeCompare(a.at)).map(s => {
@@ -526,6 +565,38 @@ const A = {
     if (!confirm('Прибрати мрію з дошки?')) return;
     const useP = S.screen === 'parent';
     await fb.deleteDoc(fb.doc(useP ? pdb() : db, 'kids', S.kidId, 'dreams', d.v)).catch(e => toast('⚠️ ' + e.message)); closeModal();
+  },
+  honorToggle(d, el) {
+    S.honorOpen.has(d.v) ? S.honorOpen.delete(d.v) : S.honorOpen.add(d.v);
+    el.classList.toggle('open', S.honorOpen.has(d.v)); // toggle in place so the CSS transition plays
+    sound([620]);
+  },
+  honorFav(d) {
+    const fav = !S.honor[d.v]?.fav;
+    fb.setDoc(fb.doc(db, 'kids', S.kidId, 'honor', d.v), { fav, at: iso() }, { merge: true }).catch(e => toast('⚠️ ' + e.message));
+    sound(fav ? SND.tick : SND.untick);
+    if (fav) toast('⭐ Це мій принцип!');
+  },
+  honorShow(d) {
+    S.honorOpen.add(d.v); S.screen = 'honor'; sound([660]); render();
+    setTimeout(() => document.getElementById('h-' + d.v)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+  },
+  honorAdd() {
+    modal(`<h2>➕ Свій принцип</h2><input id="htitle" placeholder="Девіз: Я…" maxlength="80">
+      <div class="chips">${HONOR_ICONS.map((i, n) => `<button class="${n ? '' : 'on'}" data-a="honorIcon" data-v="${i}">${i}</button>`).join('')}</div>
+      <textarea id="hexplain" placeholder="Що це означає?" maxlength="200" rows="3"></textarea>
+      <button class="big go" data-a="honorSave">💾 Зберегти</button>`);
+  },
+  honorIcon(d, el) { el.parentNode.querySelectorAll('.on').forEach(b => b.classList.remove('on')); el.classList.add('on'); },
+  async honorSave() {
+    const title = $('#htitle').value.trim(), explain = $('#hexplain').value.trim(), icon = $('#modal .chips .on')?.dataset.v || '🛡️';
+    if (!title) return toast('Напиши девіз ✏️');
+    await fb.setDoc(fb.doc(db, 'kids', S.kidId, 'honor', crypto.randomUUID()),
+      { custom: { title, icon, explain }, fav: true, addedBy: S.user.uid, at: iso() }).catch(e => toast('⚠️ ' + e.message));
+    closeModal(); sound(SND.buy); confetti(20); toast('🛡️ Новий принцип у Кодексі!');
+  },
+  honorDel(d) {
+    if (confirm('Видалити цей принцип?')) fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, 'honor', d.v)).catch(e => toast('⚠️ ' + e.message));
   },
   // parent
   async pin() {

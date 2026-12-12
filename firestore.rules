@@ -2,7 +2,7 @@ rules_version = '2';
 // «Життя — це гра»: SPEC.md §9.
 // Батько — повний доступ. Мама: створи в консолі users/{її UID} = { role: "parent", kidId: "mark" }.
 // Дитина: читає свою базу; пише лише log за СЬОГОДНІ (по одній місії без needsParent), inventory, spend (тільки нові),
-// dreams (без статусів, які ставлять батьки) та імена/костюм/емблему в kids/{kidId}.
+// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи) та імена/костюм/емблему в kids/{kidId}.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -26,6 +26,13 @@ service cloud.firestore {
     // Missions the kid may not tick (needsParent) are listed in kids/{kidId}.parentHabits; the app keeps that list in sync.
     function validTick(kidId, keys) {
       return !keys.hasAny(get(/databases/$(database)/documents/kids/$(kidId)).data.get('parentHabits', []));
+    }
+
+    function shortStr(v) { return v is string && v.size() <= 200; }
+    function validHonor(d) {
+      return d.keys().hasOnly(['fav', 'custom', 'addedBy', 'at']) && (!('fav' in d) || d.fav is bool)
+        && (!('custom' in d) || (d.custom is map && d.custom.keys().hasOnly(['title', 'icon', 'explain'])
+          && shortStr(d.custom.title) && shortStr(d.custom.icon) && shortStr(d.custom.get('explain', ''))));
     }
 
     match /users/{uid} {
@@ -62,6 +69,14 @@ service cloud.firestore {
         allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['itemId', 'kind', 'price', 'at'])
           && request.resource.data.kind in ['buy', 'upgrade'] && request.resource.data.price is int
           && request.resource.data.price >= 0;
+      }
+
+      // Honor code: kid marks ⭐ and adds own principles (title/icon/explain, each up to 200 chars). Deleting is for parents.
+      match /honor/{id} {
+        allow create: if isKid(kidId) && validHonor(request.resource.data)
+          && (!('addedBy' in request.resource.data) || request.resource.data.addedBy == request.auth.uid);
+        // ⭐ on a principle dad or mom added must work too, so addedBy may stay as it was but not change
+        allow update: if isKid(kidId) && validHonor(request.resource.data) && !changed().hasAny(['addedBy']);
       }
 
       // Dreams: kid adds wishes and picks the main one; approval, date, done and photo are for parents.
