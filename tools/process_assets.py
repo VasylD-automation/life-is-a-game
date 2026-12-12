@@ -16,6 +16,7 @@
 """
 import shutil
 import subprocess
+import os
 import sys
 from pathlib import Path
 
@@ -66,6 +67,8 @@ def repair_mask(rgb: Image.Image, alpha: Image.Image) -> Image.Image:
     sat = arr.max(2) - arr.min(2)
     a = np.asarray(alpha).copy()
     a[(dist > 60) & (sat > 40)] = 255           # кольорове й далеко від фону (затінений край плитки ~64); синювато-сіра тінь ~16 сюди не потрапляє
+    g = arr[:, :, 1]
+    a[(dist > 60) & (g > arr[:, :, 0] + 15) & (g > arr[:, :, 2] + 15)] = 255   # трава в тіні техніки: зелена, але бліда (sat ~35)
     # дірки: прозоре, не з'єднане з краєм кадру і не схоже на фон
     solid = Image.fromarray(np.where(a > 128, 255, 0).astype(np.uint8))
     pad = Image.new("L", (solid.width + 2, solid.height + 2), 0)
@@ -77,10 +80,11 @@ def repair_mask(rgb: Image.Image, alpha: Image.Image) -> Image.Image:
 
 
 def cut(img: Image.Image, kind: str) -> Image.Image:
-    model = MODEL[kind]
+    model = os.environ.get("REMBG_MODEL") or MODEL[kind]   # перевизначити для проблемних аркушів
     if model not in SESSIONS:
         SESSIONS[model] = new_session(model)
     rgb = img.convert("RGB")
+    rgb.thumbnail((1100, 1100))   # швидше прибирання фону; на виході однаково ≤ 768 px
     out = remove(rgb, session=SESSIONS[model], post_process_mask=True)
     # прибрати напівпрозорий «туман» тіні: дуже слабку альфу обнуляємо
     a = out.getchannel("A").point(lambda v: 0 if v < 24 else v)
