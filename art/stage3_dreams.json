@@ -1,0 +1,324 @@
+{
+ "note": "Етап 3: картки мрій. 13 аркушів 3x2 (4k) + 1 одиночна. chunks[i] = id мрій у клітинках аркуша i зліва направо, згори вниз.",
+ "chunks": [
+  [
+   "intercity",
+   "aviation_museum",
+   "dream_plane",
+   "airshow",
+   "airport_watch",
+   "fly_plane"
+  ],
+  [
+   "cockpit",
+   "kids_railway",
+   "steam_train",
+   "ship_trip",
+   "real_tank",
+   "tank_ride"
+  ],
+  [
+   "drive_tractor",
+   "helicopter",
+   "ww2_museum",
+   "castle",
+   "castle_night",
+   "knight_fest"
+  ],
+  [
+   "cannon_shot",
+   "tank_museum_uk",
+   "duxford",
+   "battleship_visit",
+   "mountains",
+   "hoverla"
+  ],
+  [
+   "cave",
+   "waterfall",
+   "sea",
+   "pyramids",
+   "great_wall",
+   "colosseum"
+  ],
+  [
+   "volcano",
+   "northern_lights",
+   "planetarium",
+   "telescope",
+   "science_museum",
+   "lab_day"
+  ],
+  [
+   "rocket_launch",
+   "space_launch",
+   "factory_tour",
+   "dino_park",
+   "dino_skeleton",
+   "fossil_dig"
+  ],
+  [
+   "oceanarium",
+   "zoo",
+   "horse_ride",
+   "real_farm",
+   "own_chickens",
+   "buzzer"
+  ],
+  [
+   "solder",
+   "rc_car",
+   "robot_build",
+   "tank_model",
+   "plane_model",
+   "treehouse"
+  ],
+  [
+   "lego_fortress",
+   "plant_tree",
+   "garden_bed",
+   "camping",
+   "campfire",
+   "night_hike"
+  ],
+  [
+   "fishing",
+   "rope_park",
+   "quest_room",
+   "treasure_hunt",
+   "kayak",
+   "pushups_20"
+  ],
+  [
+   "rope_100",
+   "pullup",
+   "bike",
+   "swim",
+   "climbing",
+   "martial_arts"
+  ],
+  [
+   "talk_evening",
+   "board_games",
+   "cook_with_mom",
+   "dad_day",
+   "movie_night",
+   "family_trip"
+  ],
+  [
+   "friends_party"
+  ]
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): a sleek modern high-speed passenger train speeding along rails through green fields.\nPanel 2: a bright museum hangar with several vintage propeller planes on display stands.\nPanel 3: a shiny propeller fighter plane parked on a grass airfield at sunrise, seen close up.\nPanel 4: three small aerobatic planes looping in a blue sky leaving colourful smoke trails.\nPanel 5: an airport runway seen through a big terminal window, a passenger jet taking off.\nPanel 6: view from an airplane window: the wing above fluffy white clouds and blue sky.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 1,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): the cockpit of a vintage propeller plane: round gauges, a control stick and a leather seat.\nPanel 2: a small narrow-gauge children's railway train with open carriages in a leafy park.\nPanel 3: a chunky steam locomotive puffing white steam as it crosses a stone bridge.\nPanel 4: a white passenger ship sailing on a blue sea with seagulls.\nPanel 5: a WWII-style tank on display on a park pedestal with a small ladder leaning against it.\nPanel 6: a tank driving through a muddy field splashing mud, open hatch.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 2,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): a red farm tractor with an empty driver's seat standing in a golden field.\nPanel 2: a helicopter flying over green hills and a winding river.\nPanel 3: an open-air museum: tanks, cannons and a propeller plane lined up on grass.\nPanel 4: a stone fortress with round towers and battlements on a green hill.\nPanel 5: a castle at night with warm lit windows, torches and a big full moon.\nPanel 6: a knight tournament field: striped tents, plain-coloured banners, a suit of armour on a stand and lances.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 3,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): an old bronze cannon on a wooden carriage firing a big round puff of smoke.\nPanel 2: a museum hall with a row of historic tanks, the first one an early rhomboid WWI tank.\nPanel 3: a silver WWII four-engine bomber on a grass airfield, only a small white star in a blue circle as marking.\nPanel 4: a big grey warship moored at a pier with a gangway leading on board.\nPanel 5: a rocky mountain peak with a small flag on top and a winding trail up to it.\nPanel 6: a green Carpathian mountain summit with a stone marker and a small blue-and-yellow flag.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 4,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): a cave entrance with a glowing lantern and stalactites inside.\nPanel 2: a tall waterfall falling into a turquoise pool with a rainbow in the mist.\nPanel 3: a sandy beach with gentle waves, a bucket and spade and a beach ball.\nPanel 4: the Egyptian pyramids in the desert at golden hour.\nPanel 5: the Great Wall of China winding over green mountains.\nPanel 6: the Roman Colosseum under a blue sky.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 5,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): a volcano with a soft orange lava glow and a smoke plume, seen from a safe distance.\nPanel 2: green northern lights over snowy mountains and a small wooden cabin.\nPanel 3: inside a planetarium dome: stars and planets projected above rows of seats and a projector in the middle.\nPanel 4: a telescope on a balcony pointed at a big crescent moon in a starry sky.\nPanel 5: a science museum: a Tesla coil with a spark, big gears and a glowing plasma globe.\nPanel 6: a kitchen-table experiment: a baking-soda volcano bubbling over, test tubes and a magnifying glass.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 6,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): a small model rocket launching from a pad on grass with a trail of smoke.\nPanel 2: a big space rocket lifting off its launch tower with fire and clouds of smoke.\nPanel 3: a factory floor with conveyor belts, robotic arms and big gears.\nPanel 4: a dinosaur park: big T-rex and long-necked dinosaur statues among palm trees.\nPanel 5: a dinosaur skeleton in a museum hall.\nPanel 6: a dig site: a brush, a small hammer and an ammonite fossil in a rock.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 7,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): an aquarium tunnel with sharks and fish swimming overhead.\nPanel 2: a zoo scene with a giraffe, an elephant and a lion.\nPanel 3: a brown horse with a saddle in a green meadow.\nPanel 4: a farm with a red barn, cows and chickens.\nPanel 5: a chicken coop with hens and a basket of fresh eggs.\nPanel 6: a breadboard circuit with a battery, a buzzer and a glowing LED.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 8,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): a soldering iron on its stand next to a small circuit board with a wisp of smoke.\nPanel 2: a remote-control car with its remote on a table.\nPanel 3: a small DIY robot being assembled, with a screwdriver and parts around it.\nPanel 4: a plastic model tank kit on a workbench with glue and small paint pots.\nPanel 5: a half-built plastic model airplane kit with parts on sprues.\nPanel 6: a wooden treehouse in a big oak tree with a rope ladder.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 9,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): a big fortress built from colourful toy bricks.\nPanel 2: a young sapling freshly planted in soil, a watering can and a small shovel.\nPanel 3: a garden bed with tall corn plants and ripe cobs.\nPanel 4: a tent in the forest at night glowing from a lantern inside.\nPanel 5: a campfire with foil-wrapped potatoes baking in the coals.\nPanel 6: a forest trail at night lit by flashlight beams under a starry sky.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 10,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): a small wooden boat on a calm lake with two fishing rods.\nPanel 2: a ropes course between tall trees with wobbly bridges and nets.\nPanel 3: an escape room: a locked chest, an old map, keys and puzzle boxes.\nPanel 4: a treasure map with a red X, a compass and an open treasure chest.\nPanel 5: a kayak with paddles on a calm river.\nPanel 6: a gym mat with push-up handles, a stopwatch and a gold medal.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 11,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): a skipping rope caught mid-swing in a loop above a gym floor, with a gold medal.\nPanel 2: an outdoor pull-up bar in a park with a chalk bag.\nPanel 3: a kid's bicycle on a winding country road through fields.\nPanel 4: a swimming pool with lane ropes, goggles and a swim ring.\nPanel 5: a colourful climbing wall with holds and a rope.\nPanel 6: a wrestling mat with a folded belt and training gloves.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 12,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "3:2",
+    "resolution": "4k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nIllustration cards for a kids' dream board in a game. Layout: a 3×2 grid of six SQUARE illustration panels of equal size with sharp square corners, separated by wide, even gutters of plain background #EEF2F5; each panel is a full-bleed little scene filling its square; no borders, no frames, no numbers, no captions, no text anywhere.\nPanel 1 (top left): two mugs of cocoa on a porch table at sunset, two chairs and a lantern.\nPanel 2: a board game on a table with dice, cards and a bowl of popcorn.\nPanel 3: a kitchen table with dough, a rolling pin, vegetables and a big pot.\nPanel 4: a big backpack and a small backpack side by side at a trailhead in the woods.\nPanel 5: a cosy sofa with blankets, a popcorn bucket and the glow of a screen.\nPanel 6: a plain family car with luggage on the roof on a road towards mountains.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  },
+  {
+   "index": 13,
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "1:1",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Image 1: style reference only — match the rendering, materials, soft bevels, lighting and colour palette; do not copy the building.\n\nA square full-bleed illustration card for a kids' dream board in a game: a party table with balloons, a cake, a garland and party hats.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, bright cheerful colours.\nConstraints: no people, no faces, no text, no letters, no numbers, no logos, no national flags or insignia on vehicles; every panel the same scale and style."
+   }
+  }
+ ]
+}
