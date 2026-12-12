@@ -62,7 +62,7 @@ def repair_mask(rgb: Image.Image, alpha: Image.Image) -> Image.Image:
     dist = np.abs(arr - bg).sum(2)
     sat = arr.max(2) - arr.min(2)
     a = np.asarray(alpha).copy()
-    a[(dist > 60) & (sat > 45)] = 255           # кольорове й далеко від фону; сіра тінь сюди не потрапляє
+    a[(dist > 60) & (sat > 70)] = 255           # насичене й далеко від фону; синювато-сіра тінь сюди не потрапляє
     # дірки: прозоре, не з'єднане з краєм кадру і не схоже на фон
     solid = Image.fromarray(np.where(a > 128, 255, 0).astype(np.uint8))
     pad = Image.new("L", (solid.width + 2, solid.height + 2), 0)
@@ -82,8 +82,9 @@ def cut(img: Image.Image, kind: str) -> Image.Image:
     # прибрати напівпрозорий «туман» тіні: дуже слабку альфу обнуляємо
     a = out.getchannel("A").point(lambda v: 0 if v < 24 else v)
     out = rgb.convert("RGBA")   # колір — з оригіналу: rembg обнуляє RGB там, де вважав фоном
-    out.putalpha(repair_mask(rgb, a))
-    bbox = a.point(lambda v: 255 if v > 8 else 0).getbbox()
+    a = repair_mask(rgb, a)
+    out.putalpha(a)
+    bbox = a.point(lambda v: 255 if v > 8 else 0).getbbox()   # межі — за виправленою маскою
     return out.crop(bbox)
 
 
