@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState } from './logic.js';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 const fb = DEMO ? await import('./demo.js') : await loadSdk();
@@ -8,9 +8,9 @@ const auth = fb.getAuth(app), db = fb.getFirestore(app);
 // Second app instance = parent session on the kid's tablet (kid stays logged in), opened behind a PIN.
 const papp = DEMO ? app : fb.initializeApp(firebaseConfig, 'parent');
 const pauth = fb.getAuth(papp), pdbSecondary = fb.getFirestore(papp);
-const [catalog, dreamLib, honorLib] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json'].map(u => fetch(u).then(r => r.json())));
+const [catalog, dreamLib, honorLib, mathCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json'].map(u => fetch(u).then(r => r.json())));
 
-const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), role: null, user: null,
+const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, role: null, user: null,
   kidId: KID_ID, parentUser: null, parentOpen: false, shopTab: 'hero', dreamCat: 'transport', hint: 0, ptab: 'today' };
 let C = null, U = null; // computed state + unlocks
 const $ = s => document.querySelector(s);
@@ -118,6 +118,7 @@ fb.onAuthStateChanged(auth, async user => {
     fb.onSnapshot(kcol(db, 'inventory'), asMap('inventory')),
     fb.onSnapshot(kcol(db, 'dreams'), asMap('dreams')),
     fb.onSnapshot(kcol(db, 'honor'), asMap('honor')),
+    fb.onSnapshot(kcol(db, 'math'), asMap('math')),
     fb.onSnapshot(kcol(db, 'spend'), s => { S.spend = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }),
   ];
 });
@@ -159,7 +160,7 @@ function render() {
 }
 function draw() {
   if (!S.kid) return;
-  C = compute({ habits: S.habits, log: S.log, spend: S.spend, kid: S.kid, today: today() });
+  C = compute({ habits: S.habits, log: S.log, spend: S.spend, kid: S.kid, today: today(), math: Object.values(S.math), mathCfg });
   U = unlocks(catalog, C.lv);
   if (!$('#main')) $('#app').innerHTML = `<header id="top"></header><main id="main"></main><nav id="nav"></nav>`;
   document.body.dataset.biome = S.kid.biome || 'forest';
@@ -171,7 +172,7 @@ function draw() {
     <span class="res" id="r-sila">⚔️ ${C.xp.sila}</span><span class="res" id="r-rozum">📜 ${C.xp.rozum}</span><span class="res" id="r-inzh">⚙️ ${C.xp.inzh}</span>
     <span class="res coin" id="r-coins">🪙 ${C.coins}</span><span class="res">🦸 ${C.heroLevel}</span>
     ${sila ? `<span class="res">🔥 ${sila.cur}${sila.shield ? ' 🛡️' : ''}</span>` : ''}<span class="res">⭐ ${C.stars}</span>`;
-  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['trophies', '🏆', 'Кубки'], ['tech', '🔬', 'Технології'],
+  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['math', '🧮', 'Тренування'], ['trophies', '🏆', 'Кубки'], ['tech', '🔬', 'Технології'],
     ['shop', '🛒', 'Магазин'], ['hero', '🦸', 'Герой'], ['dreams', '🌈', 'Мрії'], ['honor', '🛡️', 'Кодекс'], ['parent', '👨', 'Тато']];
   const left = C.todayHabits.filter(h => !h.needsParent && !S.log[today()]?.[h.id]).length;
   $('#nav').innerHTML = nav.map(([id, i, t]) => `<button class="${S.screen === id ? 'on' : ''}" data-a="go" data-v="${id}">${i}<small>${t}</small>${id === 'today' && left ? `<b class="badge">${left}</b>` : ''}</button>`).join('');
@@ -200,6 +201,7 @@ const SCREENS = {
       ${goal && !owned(goal) ? `<div class="goal" data-a="item" data-v="${goal.id}">🎯 ${itemPic(goal, 0, 'sm')} <b>${esc(itemName(goal))}</b> ${bar(C.coins, goal.price)} 🪙 ${Math.max(0, C.coins)}/${goal.price}</div>` : ''}
       <div class="parking">${parked.map(i => `<button class="slot" data-a="item" data-v="${i.id}">${itemPic(i, S.inventory[i.id].upgrade, 'md')}<small>${esc(itemName(i))} ${'★'.repeat(S.inventory[i.id].upgrade || 0)}</small></button>`).join('')
         || '<p class="hint">Тут стоятиме твоя техніка, ферма й декор 🛒</p>'}</div>
+      <button class="big go" data-a="go" data-v="math">🧮 Тренування</button>
       <button class="big ghost" data-a="show">📸 Показати друзям</button>
     </section>`;
   },
@@ -220,7 +222,7 @@ const SCREENS = {
     return `<h2>🏆 Шафа з кубками</h2><div class="grid">${TROPHIES.map(t => {
       const on = C.trophies.includes(t.id);
       return `<div class="card trophy ${on ? '' : 'locked'}"><span class="pic xl"><i>${t.icon}</i></span><b>${t.name}</b><small>${TROPHY_HOW[t.id]}</small></div>`;
-    }).join('')}</div>`;
+    }).join('')}${C.math.trained.map(id => { const k = skillOf(id); return `<div class="card trophy"><span class="pic xl"><i>🏅</i></span><b>Майстер: ${esc(k.name)}</b><small>${k.icon} 🧮</small></div>`; }).join('')}</div>`;
   },
   tech() {
     return `<h2>🔬 Технології <small>Академія ${C.lv.academy}</small></h2><div class="tree">${catalog.techBranches.map(br => `
@@ -264,12 +266,96 @@ const SCREENS = {
         ${active.length < 6 ? `<button class="dream add" data-a="dreamLib">➕<b>Додати мрію</b></button>` : ''}</div>
       ${done.length ? `<h3>✅ Здійснені мрії</h3><div class="grid">${done.map(d => `<div class="card done">${d.photoUrl ? `<img class="photo" src="${esc(d.photoUrl)}" alt="">` : dreamPic(d, 'lg')}<b>${esc(d.title)}</b><small>${esc((d.doneAt || '').slice(0, 10))}</small></div>`).join('')}</div>` : ''}`;
   },
+  math: mathScreen,
   honor() {
     return `<h2>🛡️ Кодекс честі</h2><button class="big go" data-a="honorAdd">➕ Свій принцип</button>
       <div class="honor-list">${honorList().map(honorCard).join('')}</div>`;
   },
   parent: parentScreen,
 };
+
+// ---------- math training (math.json): placement, skill tree, 10-problem drills ----------
+const skillOf = id => mathCfg.skills.find(k => k.id === id);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function mathScreen() {
+  const M = C.math, ms = S.ms, ss = mathCfg.session;
+  if (ms?.summary) return ms.summary;
+  if (ms) {
+    const p = ms.problem, shown = ms.fb ? String(ms.fb.given) : ms.input || '?';
+    const q = p.cmp ? esc(p.q).replace('?', `<span class="ans">${esc(ms.fb ? ms.fb.given : ms.input || '?')}</span>`)
+      : p.word ? `${esc(p.q)}<div class="ansline">= <span class="ans">${esc(shown)}</span></div>` : `${esc(p.q)} = <span class="ans">${esc(shown)}</span>`;
+    const keys = p.cmp ? ['<', '=', '>'] : ['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', '⌫'];
+    return `<div class="drill"><div class="dots">${ms.queue.map((_, i) => `<span>${i < ms.results.length ? (ms.results[i] ? '✅' : '❌') : i === ms.results.length ? '🔵' : '⚪'}</span>`).join('')}</div>
+      <p class="hint">${ms.mode === 'place' ? '🎯 Перевірка рівня' : `${skillOf(ms.skill).icon} ${esc(skillOf(ms.skill).name)}`}${ms.easy ? ' · 🌱 легше' : ''}</p>
+      <div class="q ${p.word ? 'word' : ''}">${q}</div>
+      ${ms.fb ? (ms.fb.ok ? '<div class="fb ok">✅ Правильно!</div>'
+        : `<div class="fb no">Правильна відповідь: <b>${esc(String(p.answer).replace('-', '−'))}</b>${p.hint ? `<br>💡 ${esc(p.hint)}` : ''}</div><button class="big go" data-a="mnext">Далі ▶</button>`)
+      : `<div class="keypad ${p.cmp ? 'cmp' : ''}">${keys.map(k => `<button data-a="key" data-v="${k}">${k}</button>`).join('')}${p.cmp ? '' : '<button class="go wide" data-a="key" data-v="✓">✓</button>'}</div>`}
+      <button class="ghost" data-a="mquit">✖️ Вийти</button></div>`;
+  }
+  if (!M.placementDone) return `<div class="center"><div class="logo">🧮</div><h2>Перевірка рівня</h2>
+    <p class="msg">Кілька прикладів від простих до складних — щоб знайти, з чого тобі почати. Можна помилятися!</p>
+    <button class="big go" data-a="mplace">▶️ Почати</button></div>`;
+  const left = ss.rewardedPerDay - M.rewardedToday;
+  return `<h2>🧮 Тренування <small>освоєно ${M.mastered.size} з ${mathCfg.skills.length}</small></h2>
+    <p class="hint">${left > 0 ? `🪙 Ще ${left} ${plural(left, 'тренування', 'тренування', 'тренувань')} сьогодні дадуть по ${ss.coins} 🪙` : 'Монети на сьогодні вже зібрано, тренуйся для сили 💪'}</p>
+    <div class="tree">${mathCfg.branches.map(br => `<div class="branch"><h3>${br.icon} ${esc(br.name)}</h3>${mathCfg.skills.filter(k => k.branch === br.id).map(k => {
+      const st = M.mastered.has(k.id) ? 'open' : M.open.has(k.id) ? 'avail' : 'far';
+      return `<button class="node ${st} ${k.id === M.current ? 'cur' : ''}" data-a="mtrain" data-v="${k.id}">${st === 'far' ? '🔒' : k.icon}<b>${esc(k.name)}</b>
+        <small>${st === 'open' ? '✅ освоєно' : k.id === M.current ? '⭐ почни тут' : esc(k.example)}</small></button>`;
+    }).join('')}</div>`).join('')}</div>`;
+}
+function mathCtx() {
+  const k = skillOf(S.ms.queue[S.ms.results.length]);
+  return { cfg: mathCfg, easy: S.ms.easy, grow: 1.1 ** (C.math.runs[k.id] || 0), mastered: C.math.mastered, hero: S.kid.heroName };
+}
+const nextProblem = () => { S.ms.problem = makeProblem(skillOf(S.ms.queue[S.ms.results.length]), mathCtx()); S.ms.input = ''; S.ms.fb = null; };
+function startMath(mode, skill) {
+  const ss = mathCfg.session;
+  let queue = mathCfg.placement.slice();
+  if (mode === 'train') {
+    const pool = [...C.math.mastered].filter(id => id !== skill && skillOf(id)?.gen.type !== 'mix');
+    const review = pool.length ? Array.from({ length: ss.review }, () => pool[Math.floor(Math.random() * pool.length)]) : [];
+    queue = shuffle([...Array(ss.size - review.length).fill(skill), ...review]);
+  }
+  S.ms = { mode, skill, queue, results: [], wrongRow: 0, easy: false };
+  nextProblem(); S.screen = 'math'; render();
+}
+function checkAnswer(given) {
+  const ms = S.ms, p = ms.problem, ok = String(given) === String(p.answer);
+  ms.results.push(ok); ms.fb = { ok, given };
+  ms.wrongRow = ok ? 0 : ms.wrongRow + 1;
+  if (ms.wrongRow >= 3) ms.easy = true; // the rest of this drill gets easier
+  if (ok) { sound(SND.tick); confetti(8); setTimeout(() => S.ms === ms && ms.fb && A.mnext(), 800); } else sound(SND.untick);
+  render();
+}
+async function finishMath() {
+  const ms = S.ms, ss = mathCfg.session, before = C.math, day = today();
+  const b = fb.writeBatch(db), rec = data => b.set(fb.doc(db, 'kids', S.kidId, 'math', crypto.randomUUID()), { day, at: iso(), ...data });
+  let html;
+  if (ms.mode === 'place') {
+    const firstWrong = ms.results.indexOf(false);
+    ms.results.forEach((ok, i) => { if (firstWrong < 0 || i <= firstWrong) rec({ skill: ms.queue[i], correct: ok ? 1 : 0, total: 1, placement: true }); });
+    const cur = firstWrong >= 0 ? skillOf(ms.queue[firstWrong]) : null;
+    html = `<div class="center"><div class="logo">🎯</div><h1>Перевірку пройдено!</h1>
+      <p class="msg">${cur ? `Почнемо з навички ${cur.icon} «${esc(cur.name)}».` : 'Усе правильно — вибирай будь-яку навичку!'}</p>
+      <button class="big go" data-a="mdone">🌳 До дерева навичок</button></div>`;
+  } else {
+    const mine = ms.queue.map((id, i) => id === ms.skill && ms.results[i]), total = ms.queue.filter(id => id === ms.skill).length, correct = mine.filter(Boolean).length;
+    rec({ skill: ms.skill, correct, total });
+    const paid = before.rewardedToday < ss.rewardedPerDay, mastered = correct >= ss.masteryCorrect && !before.trained.includes(ms.skill);
+    const opened = mastered ? mathCfg.skills.filter(k => k.requires === ms.skill && !before.open.has(k.id)) : [];
+    const k = skillOf(ms.skill);
+    html = `<div class="center summary"><div class="logo">${mastered ? '🏅' : '🧮'}</div><h1>${ms.results.filter(Boolean).length} з ${ms.results.length}</h1>
+      <p class="msg">${paid ? `+${ss.coins} 🪙 · +${ss.xp} 📜` : 'Монети на сьогодні вже зібрано — тренуйся для сили 💪'}</p>
+      ${mastered ? `<h1>Освоєно! ${k.icon} ${esc(k.name)}</h1><p class="msg">+${ss.masteryCoins} 🪙 · кубок «Майстер: ${esc(k.name)}»</p>` : ''}
+      ${opened.length ? `<h3>🔓 Відкрилось</h3><div class="chips">${opened.map(o => `<span class="chip">${o.icon} ${esc(o.name)}</span>`).join('')}</div>` : ''}
+      <div class="row"><button class="big go" data-a="mtrain" data-v="${ms.skill}">🔁 Ще раз</button><button class="big ghost" data-a="mdone">🌳 До дерева</button></div></div>`;
+    if (mastered) { sound(SND.fanfare); confetti(60); } else sound(SND.buy);
+  }
+  try { await b.commit(); } catch (e) { toast('⚠️ ' + e.message); }
+  ms.summary = html; render();
+}
 
 // ---------- honor code: principles from honor.json + the kid's own; no XP or coins here ----------
 const HONOR_ICONS = ['🛡️', '🔥', '⭐', '💪', '🦁', '🐺', '🦅', '⚓', '🎖️', '❤️', '🤝', '🧠', '⚡', '🌟', '🏔️', '🌱', '🔨', '👑', '🎯', '🕊️'];
@@ -383,6 +469,8 @@ function parentScreen() {
         return `<div class="prow">${esc(h.icon)} <b>${esc(h.title)}</b> ${doneWeek ? `✅ ${doneWeek}` : `<button class="go" data-a="ptick" data-d="${t}" data-v="${id}">✅ Виконано сьогодні</button>`}</div>`;
       }).join('') || '<p>Немає</p>'}
       <h3>⭐ Зірка мрій за особливий вчинок</h3><div class="prow">Подаровано: ${S.kid.starGifts || 0} <button class="go" data-a="starGift">⭐ +1 зірка</button></div>
+      <h3>🧮 Математика</h3><div class="prow">Освоєно навичок: ${C.math.mastered.size} з ${mathCfg.skills.length}
+        <button data-a="mathReset">🔁 Перезапустити перевірку рівня</button></div>
       <h3>🏖️ Канікули / вихідний</h3><div class="prow"><input type="date" id="vac" value="${t}"><button data-a="vacation">🏖️ Додати / прибрати день</button></div>
       <p class="hint">${(S.kid.settings?.vacation || []).slice().sort().reverse().slice(0, 14).join(' · ') || 'Днів канікул немає'}</p>
       <button class="ghost" data-a="logout">🚪 Вийти з акаунта на цьому пристрої</button>${S.role !== 'parent' ? ' <button class="ghost" data-a="plogout">🔒 Закрити панель</button>' : ''}`;
@@ -567,6 +655,36 @@ const A = {
     if (!confirm('Прибрати мрію з дошки?')) return;
     const useP = S.screen === 'parent';
     await fb.deleteDoc(fb.doc(useP ? pdb() : db, 'kids', S.kidId, 'dreams', d.v)).catch(e => toast('⚠️ ' + e.message)); closeModal();
+  },
+  mplace() { startMath('place'); },
+  mtrain(d) {
+    if (!C.math.open.has(d.v)) { sound([440, 554]); return toast(`🔒 Спершу освой «${skillOf(skillOf(d.v).requires)?.name}»`); }
+    startMath('train', d.v);
+  },
+  key(d) {
+    const ms = S.ms;
+    if (!ms || ms.fb) return;
+    if (ms.problem.cmp) return checkAnswer(d.v);
+    if (d.v === '⌫') ms.input = ms.input.slice(0, -1);
+    else if (d.v === '−') ms.input = ms.input.startsWith('−') ? ms.input.slice(1) : '−' + ms.input;
+    else if (d.v === '✓') { if (/\d/.test(ms.input)) checkAnswer(Number(ms.input.replace('−', '-'))); return; }
+    else if (ms.input.replace('−', '').length < 7) ms.input += d.v;
+    sound([700]); render();
+  },
+  mnext() {
+    const ms = S.ms;
+    if (!ms || ms.summary) return;
+    const stop = ms.mode === 'place' && ms.results.filter(x => !x).length >= 2; // placement ends at the second mistake
+    if (stop || ms.results.length >= ms.queue.length) return finishMath();
+    nextProblem(); render();
+  },
+  mquit() { if (confirm('Вийти з тренування? Результат не збережеться.')) { S.ms = null; render(); } },
+  mdone() { S.ms = null; render(); },
+  mathReset() {
+    if (!confirm('Перезапустити перевірку рівня? Освоєне тренуваннями лишиться.')) return;
+    const b = fb.writeBatch(pdb());
+    Object.entries(S.math).filter(([, m]) => m.placement).forEach(([id]) => b.delete(fb.doc(pdb(), 'kids', S.kidId, 'math', id)));
+    b.commit().then(() => toast('🔁 Перевірка почнеться при наступному вході в Тренування')).catch(e => toast('⚠️ ' + e.message));
   },
   honorToggle(d, el) {
     S.honorOpen.has(d.v) ? S.honorOpen.delete(d.v) : S.honorOpen.add(d.v);
