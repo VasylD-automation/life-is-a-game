@@ -258,11 +258,11 @@ const SCREENS = {
     const fill = starFill(active);
     return `<h2>🌈 Мої мрії <small>⭐ ${C.stars} ${plural(C.stars, 'зірка', 'зірки', 'зірок')} мрій</small></h2>
       <div class="board">${active.map(d => `<button class="dream ${d.main ? 'main' : ''}" data-a="dream" data-v="${d.id}">
-        <span class="pic ${d.main ? 'xl' : 'lg'}"><i>${esc(d.icon)}</i></span><b>${esc(d.title)}</b>
+        ${dreamPic(d, d.main ? 'xl' : 'lg')}<b>${esc(d.title)}</b>
         <span class="stars">${'⭐'.repeat(fill[d.id] || 0)}${'☆'.repeat(d.starsNeeded - (fill[d.id] || 0))}</span>
         <small>${d.status === 'wish' ? '⏳ чекає, поки тато погодить' : d.status === 'planned' ? `🗓️ ${esc(d.plannedDate)}` : ''}</small></button>`).join('')}
         ${active.length < 6 ? `<button class="dream add" data-a="dreamLib">➕<b>Додати мрію</b></button>` : ''}</div>
-      ${done.length ? `<h3>✅ Здійснені мрії</h3><div class="grid">${done.map(d => `<div class="card done">${d.photoUrl ? `<img class="photo" src="${esc(d.photoUrl)}" alt="">` : `<span class="pic lg"><i>${esc(d.icon)}</i></span>`}<b>${esc(d.title)}</b><small>${esc((d.doneAt || '').slice(0, 10))}</small></div>`).join('')}</div>` : ''}`;
+      ${done.length ? `<h3>✅ Здійснені мрії</h3><div class="grid">${done.map(d => `<div class="card done">${d.photoUrl ? `<img class="photo" src="${esc(d.photoUrl)}" alt="">` : dreamPic(d, 'lg')}<b>${esc(d.title)}</b><small>${esc((d.doneAt || '').slice(0, 10))}</small></div>`).join('')}</div>` : ''}`;
   },
   honor() {
     return `<h2>🛡️ Кодекс честі</h2><button class="big go" data-a="honorAdd">➕ Свій принцип</button>
@@ -337,9 +337,11 @@ function advice() {
   if (goal && !owned(goal)) out.push([a.workshop || ADVISORS[2], C.coins >= goal.price ? `Вистачає на ${alloy(goal.name)}! Біжи в магазин 🛒` : `До мрії «${alloy(goal.name)}» ще ${goal.price - C.coins} 🪙 — це десь ${Math.ceil((goal.price - C.coins) / COINS_PER_DAY)} дн.`]);
   return out;
 }
+// Library dreams have a picture card (assets/dreams/dream_<id>.png); own dreams keep their emoji.
+const dreamPic = (d, cls) => d.lib ? pic(`dreams/dream_${d.lib}.png`, esc(d.icon), `${cls} card-pic`) : `<span class="pic ${cls}"><i>${esc(d.icon)}</i></span>`;
 function dreamInfo(d) {
   const lib = dreamLib.dreams.find(x => x.id === d.dreamId);
-  return { title: d.custom?.title || lib?.title || 'Мрія', icon: d.custom?.icon || lib?.icon || '🌈' };
+  return { title: d.custom?.title || lib?.title || 'Мрія', icon: d.custom?.icon || lib?.icon || '🌈', lib: d.custom ? null : lib?.id };
 }
 function starFill(active) {
   let pool = C.stars - Object.values(S.dreams).filter(d => d.status === 'done').reduce((a, d) => a + (d.starsNeeded || 0), 0);
@@ -534,7 +536,7 @@ const A = {
   dreamLib() {
     const lib = dreamLib.dreams.filter(x => x.cat === S.dreamCat);
     modal(`<h2>🌈 Вибери мрію</h2><div class="chips">${dreamLib.categories.map(c => `<button class="${S.dreamCat === c.id ? 'on' : ''}" data-a="dreamCat" data-v="${c.id}">${c.icon}</button>`).join('')}</div>
-      <div class="grid">${lib.map(x => `<button class="card ${x.available === false ? 'locked' : ''}" data-a="addDream" data-v="${x.id}"><span class="pic lg"><i>${x.icon}</i></span><b>${esc(x.title)}</b><small>${'⭐'.repeat(Math.min(DREAM_STARS[x.size], 6))}${x.available === false ? ' · колись' : ''}</small></button>`).join('')}</div>
+      <div class="grid">${lib.map(x => `<button class="card ${x.available === false ? 'locked' : ''}" data-a="addDream" data-v="${x.id}">${dreamPic({ lib: x.id, icon: x.icon }, 'lg')}<b>${esc(x.title)}</b><small>${'⭐'.repeat(Math.min(DREAM_STARS[x.size], 6))}${x.available === false ? ' · колись' : ''}</small></button>`).join('')}</div>
       <h3>✏️ Своя мрія</h3><div class="row"><input id="dicon" value="🌟" maxlength="4" size="2"><input id="dtitle" placeholder="Моя мрія…" maxlength="60"><button class="go" data-a="addDream">➕</button></div>`);
   },
   dreamCat(d) { S.dreamCat = d.v; A.dreamLib(); },
