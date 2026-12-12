@@ -1,0 +1,3201 @@
+{
+ "version": 1,
+ "notes": "Англійська: картки з інтервальним повторенням (як Duocards). Слова йдуть по порядку тем; нове слово = рядок у words, код не міняється. Правила — SPEC.md, розділ «Англійська: картки».",
+ "settings": {
+  "intervals": [
+   1,
+   2,
+   3,
+   5,
+   10,
+   20,
+   30,
+   60
+  ],
+  "wrongStepsBack": 2,
+  "newPerDay": 7,
+  "maxCards": 25,
+  "minCardsForReward": 5,
+  "coins": 15,
+  "xp": 5,
+  "branch": "rozum",
+  "learnedInterval": 10,
+  "milestones": [
+   10,
+   25,
+   50,
+   100,
+   150,
+   200,
+   300,
+   400,
+   500,
+   750,
+   1000
+  ],
+  "milestoneCoins": 30,
+  "voice": {
+   "lang": "en-GB",
+   "fallbackLang": "en-US",
+   "rate": 0.8
+  }
+ },
+ "topics": [
+  {
+   "id": "hello",
+   "icon": "👋",
+   "name": "Привіт і я"
+  },
+  {
+   "id": "family",
+   "icon": "👨‍👩‍👦",
+   "name": "Родина"
+  },
+  {
+   "id": "numbers",
+   "icon": "🔢",
+   "name": "Числа"
+  },
+  {
+   "id": "colors",
+   "icon": "🎨",
+   "name": "Кольори"
+  },
+  {
+   "id": "animals",
+   "icon": "🐾",
+   "name": "Тварини"
+  },
+  {
+   "id": "army",
+   "icon": "🪖",
+   "name": "Техніка й армія"
+  },
+  {
+   "id": "food",
+   "icon": "🍎",
+   "name": "Їжа"
+  },
+  {
+   "id": "body",
+   "icon": "🙂",
+   "name": "Тіло"
+  },
+  {
+   "id": "home",
+   "icon": "🏠",
+   "name": "Дім"
+  },
+  {
+   "id": "school",
+   "icon": "🏫",
+   "name": "Школа"
+  },
+  {
+   "id": "clothes",
+   "icon": "👕",
+   "name": "Одяг"
+  },
+  {
+   "id": "nature",
+   "icon": "🌳",
+   "name": "Природа й погода"
+  },
+  {
+   "id": "actions",
+   "icon": "🏃",
+   "name": "Дії"
+  },
+  {
+   "id": "describe",
+   "icon": "📏",
+   "name": "Який?"
+  },
+  {
+   "id": "places",
+   "icon": "🏙️",
+   "name": "Місця"
+  },
+  {
+   "id": "time",
+   "icon": "⏰",
+   "name": "Час"
+  },
+  {
+   "id": "small",
+   "icon": "🧩",
+   "name": "Маленькі слова"
+  },
+  {
+   "id": "play",
+   "icon": "⚽",
+   "name": "Гра й спорт"
+  }
+ ],
+ "words": [
+  {
+   "id": "hello",
+   "en": "hello",
+   "uk": "привіт",
+   "icon": "👋",
+   "pron": "хелоу",
+   "topic": "hello"
+  },
+  {
+   "id": "yes",
+   "en": "yes",
+   "uk": "так",
+   "icon": "👍",
+   "pron": "єс",
+   "topic": "hello"
+  },
+  {
+   "id": "no",
+   "en": "no",
+   "uk": "ні",
+   "icon": "👎",
+   "pron": "ноу",
+   "topic": "hello"
+  },
+  {
+   "id": "please",
+   "en": "please",
+   "uk": "будь ласка",
+   "icon": "🙏",
+   "pron": "пліз",
+   "topic": "hello"
+  },
+  {
+   "id": "thank_you",
+   "en": "thank you",
+   "uk": "дякую",
+   "icon": "😊",
+   "pron": "сенк ю",
+   "topic": "hello"
+  },
+  {
+   "id": "goodbye",
+   "en": "goodbye",
+   "uk": "до побачення",
+   "icon": "👋",
+   "pron": "гудбай",
+   "topic": "hello"
+  },
+  {
+   "id": "i",
+   "en": "I",
+   "uk": "я",
+   "icon": "🙋",
+   "pron": "ай",
+   "topic": "hello"
+  },
+  {
+   "id": "you",
+   "en": "you",
+   "uk": "ти",
+   "icon": "👉",
+   "pron": "ю",
+   "topic": "hello"
+  },
+  {
+   "id": "he",
+   "en": "he",
+   "uk": "він",
+   "icon": "👦",
+   "pron": "хі",
+   "topic": "hello"
+  },
+  {
+   "id": "she",
+   "en": "she",
+   "uk": "вона",
+   "icon": "👧",
+   "pron": "ші",
+   "topic": "hello"
+  },
+  {
+   "id": "we",
+   "en": "we",
+   "uk": "ми",
+   "icon": "👨‍👩‍👦",
+   "pron": "ві",
+   "topic": "hello"
+  },
+  {
+   "id": "they",
+   "en": "they",
+   "uk": "вони",
+   "icon": "👥",
+   "pron": "зей",
+   "topic": "hello"
+  },
+  {
+   "id": "my",
+   "en": "my",
+   "uk": "мій",
+   "icon": "☝️",
+   "pron": "май",
+   "topic": "hello"
+  },
+  {
+   "id": "your",
+   "en": "your",
+   "uk": "твій",
+   "icon": "👉",
+   "pron": "йор",
+   "topic": "hello"
+  },
+  {
+   "id": "name",
+   "en": "name",
+   "uk": "ім'я",
+   "icon": "📛",
+   "pron": "нейм",
+   "topic": "hello"
+  },
+  {
+   "id": "boy",
+   "en": "boy",
+   "uk": "хлопчик",
+   "icon": "👦",
+   "pron": "бой",
+   "topic": "family"
+  },
+  {
+   "id": "girl",
+   "en": "girl",
+   "uk": "дівчинка",
+   "icon": "👧",
+   "pron": "герл",
+   "topic": "family"
+  },
+  {
+   "id": "mom",
+   "en": "mom",
+   "uk": "мама",
+   "icon": "👩",
+   "pron": "мом",
+   "topic": "family"
+  },
+  {
+   "id": "dad",
+   "en": "dad",
+   "uk": "тато",
+   "icon": "👨",
+   "pron": "дед",
+   "topic": "family"
+  },
+  {
+   "id": "brother",
+   "en": "brother",
+   "uk": "брат",
+   "icon": "👦",
+   "pron": "бразер",
+   "topic": "family"
+  },
+  {
+   "id": "sister",
+   "en": "sister",
+   "uk": "сестра",
+   "icon": "👧",
+   "pron": "сістер",
+   "topic": "family"
+  },
+  {
+   "id": "family",
+   "en": "family",
+   "uk": "родина",
+   "icon": "👨‍👩‍👦",
+   "pron": "фемілі",
+   "topic": "family"
+  },
+  {
+   "id": "friend",
+   "en": "friend",
+   "uk": "друг",
+   "icon": "🤝",
+   "pron": "френд",
+   "topic": "family"
+  },
+  {
+   "id": "baby",
+   "en": "baby",
+   "uk": "малюк",
+   "icon": "👶",
+   "pron": "бейбі",
+   "topic": "family"
+  },
+  {
+   "id": "grandma",
+   "en": "grandma",
+   "uk": "бабуся",
+   "icon": "👵",
+   "pron": "гренма",
+   "topic": "family"
+  },
+  {
+   "id": "grandpa",
+   "en": "grandpa",
+   "uk": "дідусь",
+   "icon": "👴",
+   "pron": "гренпа",
+   "topic": "family"
+  },
+  {
+   "id": "man",
+   "en": "man",
+   "uk": "чоловік",
+   "icon": "👨",
+   "pron": "мен",
+   "topic": "family"
+  },
+  {
+   "id": "woman",
+   "en": "woman",
+   "uk": "жінка",
+   "icon": "👩",
+   "pron": "вумен",
+   "topic": "family"
+  },
+  {
+   "id": "child",
+   "en": "child",
+   "uk": "дитина",
+   "icon": "🧒",
+   "pron": "чайлд",
+   "topic": "family"
+  },
+  {
+   "id": "one",
+   "en": "one",
+   "uk": "один",
+   "icon": "1️⃣",
+   "pron": "ван",
+   "topic": "numbers"
+  },
+  {
+   "id": "two",
+   "en": "two",
+   "uk": "два",
+   "icon": "2️⃣",
+   "pron": "ту",
+   "topic": "numbers"
+  },
+  {
+   "id": "three",
+   "en": "three",
+   "uk": "три",
+   "icon": "3️⃣",
+   "pron": "срі",
+   "topic": "numbers"
+  },
+  {
+   "id": "four",
+   "en": "four",
+   "uk": "чотири",
+   "icon": "4️⃣",
+   "pron": "фор",
+   "topic": "numbers"
+  },
+  {
+   "id": "five",
+   "en": "five",
+   "uk": "п'ять",
+   "icon": "5️⃣",
+   "pron": "файв",
+   "topic": "numbers"
+  },
+  {
+   "id": "six",
+   "en": "six",
+   "uk": "шість",
+   "icon": "6️⃣",
+   "pron": "сікс",
+   "topic": "numbers"
+  },
+  {
+   "id": "seven",
+   "en": "seven",
+   "uk": "сім",
+   "icon": "7️⃣",
+   "pron": "севен",
+   "topic": "numbers"
+  },
+  {
+   "id": "eight",
+   "en": "eight",
+   "uk": "вісім",
+   "icon": "8️⃣",
+   "pron": "ейт",
+   "topic": "numbers"
+  },
+  {
+   "id": "nine",
+   "en": "nine",
+   "uk": "дев'ять",
+   "icon": "9️⃣",
+   "pron": "найн",
+   "topic": "numbers"
+  },
+  {
+   "id": "ten",
+   "en": "ten",
+   "uk": "десять",
+   "icon": "🔟",
+   "pron": "тен",
+   "topic": "numbers"
+  },
+  {
+   "id": "eleven",
+   "en": "eleven",
+   "uk": "одинадцять",
+   "icon": "11",
+   "pron": "ілевен",
+   "topic": "numbers"
+  },
+  {
+   "id": "twelve",
+   "en": "twelve",
+   "uk": "дванадцять",
+   "icon": "12",
+   "pron": "твелв",
+   "topic": "numbers"
+  },
+  {
+   "id": "thirteen",
+   "en": "thirteen",
+   "uk": "тринадцять",
+   "icon": "13",
+   "pron": "сьортін",
+   "topic": "numbers"
+  },
+  {
+   "id": "fourteen",
+   "en": "fourteen",
+   "uk": "чотирнадцять",
+   "icon": "14",
+   "pron": "фортін",
+   "topic": "numbers"
+  },
+  {
+   "id": "fifteen",
+   "en": "fifteen",
+   "uk": "п'ятнадцять",
+   "icon": "15",
+   "pron": "фіфтін",
+   "topic": "numbers"
+  },
+  {
+   "id": "twenty",
+   "en": "twenty",
+   "uk": "двадцять",
+   "icon": "20",
+   "pron": "твенті",
+   "topic": "numbers"
+  },
+  {
+   "id": "thirty",
+   "en": "thirty",
+   "uk": "тридцять",
+   "icon": "30",
+   "pron": "сьорті",
+   "topic": "numbers"
+  },
+  {
+   "id": "forty",
+   "en": "forty",
+   "uk": "сорок",
+   "icon": "40",
+   "pron": "форті",
+   "topic": "numbers"
+  },
+  {
+   "id": "fifty",
+   "en": "fifty",
+   "uk": "п'ятдесят",
+   "icon": "50",
+   "pron": "фіфті",
+   "topic": "numbers"
+  },
+  {
+   "id": "hundred",
+   "en": "hundred",
+   "uk": "сто",
+   "icon": "💯",
+   "pron": "гандред",
+   "topic": "numbers"
+  },
+  {
+   "id": "thousand",
+   "en": "thousand",
+   "uk": "тисяча",
+   "icon": "1000",
+   "pron": "саузенд",
+   "topic": "numbers"
+  },
+  {
+   "id": "red",
+   "en": "red",
+   "uk": "червоний",
+   "icon": "🔴",
+   "pron": "ред",
+   "topic": "colors"
+  },
+  {
+   "id": "blue",
+   "en": "blue",
+   "uk": "синій",
+   "icon": "🔵",
+   "pron": "блу",
+   "topic": "colors"
+  },
+  {
+   "id": "green",
+   "en": "green",
+   "uk": "зелений",
+   "icon": "🟢",
+   "pron": "грін",
+   "topic": "colors"
+  },
+  {
+   "id": "yellow",
+   "en": "yellow",
+   "uk": "жовтий",
+   "icon": "🟡",
+   "pron": "єлоу",
+   "topic": "colors"
+  },
+  {
+   "id": "black",
+   "en": "black",
+   "uk": "чорний",
+   "icon": "⚫",
+   "pron": "блек",
+   "topic": "colors"
+  },
+  {
+   "id": "white",
+   "en": "white",
+   "uk": "білий",
+   "icon": "⚪",
+   "pron": "вайт",
+   "topic": "colors"
+  },
+  {
+   "id": "orange",
+   "en": "orange",
+   "uk": "помаранчевий",
+   "icon": "🟠",
+   "pron": "орендж",
+   "topic": "colors"
+  },
+  {
+   "id": "pink",
+   "en": "pink",
+   "uk": "рожевий",
+   "icon": "🩷",
+   "pron": "пінк",
+   "topic": "colors"
+  },
+  {
+   "id": "purple",
+   "en": "purple",
+   "uk": "фіолетовий",
+   "icon": "🟣",
+   "pron": "перпл",
+   "topic": "colors"
+  },
+  {
+   "id": "brown",
+   "en": "brown",
+   "uk": "коричневий",
+   "icon": "🟤",
+   "pron": "браун",
+   "topic": "colors"
+  },
+  {
+   "id": "grey",
+   "en": "grey",
+   "uk": "сірий",
+   "icon": "🩶",
+   "pron": "грей",
+   "topic": "colors"
+  },
+  {
+   "id": "gold",
+   "en": "gold",
+   "uk": "золотий",
+   "icon": "🥇",
+   "pron": "голд",
+   "topic": "colors"
+  },
+  {
+   "id": "color",
+   "en": "color",
+   "uk": "колір",
+   "icon": "🎨",
+   "pron": "калер",
+   "topic": "colors"
+  },
+  {
+   "id": "cat",
+   "en": "cat",
+   "uk": "кіт",
+   "icon": "🐱",
+   "pron": "кет",
+   "topic": "animals"
+  },
+  {
+   "id": "dog",
+   "en": "dog",
+   "uk": "собака",
+   "icon": "🐶",
+   "pron": "дог",
+   "topic": "animals"
+  },
+  {
+   "id": "horse",
+   "en": "horse",
+   "uk": "кінь",
+   "icon": "🐴",
+   "pron": "хорс",
+   "topic": "animals"
+  },
+  {
+   "id": "cow",
+   "en": "cow",
+   "uk": "корова",
+   "icon": "🐮",
+   "pron": "кау",
+   "topic": "animals"
+  },
+  {
+   "id": "pig",
+   "en": "pig",
+   "uk": "свиня",
+   "icon": "🐷",
+   "pron": "піг",
+   "topic": "animals"
+  },
+  {
+   "id": "chicken",
+   "en": "chicken",
+   "uk": "курка",
+   "icon": "🐔",
+   "pron": "чікен",
+   "topic": "animals"
+  },
+  {
+   "id": "duck",
+   "en": "duck",
+   "uk": "качка",
+   "icon": "🦆",
+   "pron": "дак",
+   "topic": "animals"
+  },
+  {
+   "id": "rabbit",
+   "en": "rabbit",
+   "uk": "кролик",
+   "icon": "🐰",
+   "pron": "ребіт",
+   "topic": "animals"
+  },
+  {
+   "id": "goat",
+   "en": "goat",
+   "uk": "коза",
+   "icon": "🐐",
+   "pron": "гоут",
+   "topic": "animals"
+  },
+  {
+   "id": "sheep",
+   "en": "sheep",
+   "uk": "вівця",
+   "icon": "🐑",
+   "pron": "шіп",
+   "topic": "animals"
+  },
+  {
+   "id": "bird",
+   "en": "bird",
+   "uk": "птах",
+   "icon": "🐦",
+   "pron": "берд",
+   "topic": "animals"
+  },
+  {
+   "id": "fish",
+   "en": "fish",
+   "uk": "риба",
+   "icon": "🐟",
+   "pron": "фіш",
+   "topic": "animals"
+  },
+  {
+   "id": "frog",
+   "en": "frog",
+   "uk": "жаба",
+   "icon": "🐸",
+   "pron": "фрог",
+   "topic": "animals"
+  },
+  {
+   "id": "mouse",
+   "en": "mouse",
+   "uk": "миша",
+   "icon": "🐭",
+   "pron": "маус",
+   "topic": "animals"
+  },
+  {
+   "id": "lion",
+   "en": "lion",
+   "uk": "лев",
+   "icon": "🦁",
+   "pron": "лайон",
+   "topic": "animals"
+  },
+  {
+   "id": "tiger",
+   "en": "tiger",
+   "uk": "тигр",
+   "icon": "🐯",
+   "pron": "тайгер",
+   "topic": "animals"
+  },
+  {
+   "id": "bear",
+   "en": "bear",
+   "uk": "ведмідь",
+   "icon": "🐻",
+   "pron": "бер",
+   "topic": "animals"
+  },
+  {
+   "id": "wolf",
+   "en": "wolf",
+   "uk": "вовк",
+   "icon": "🐺",
+   "pron": "вулф",
+   "topic": "animals"
+  },
+  {
+   "id": "fox",
+   "en": "fox",
+   "uk": "лисиця",
+   "icon": "🦊",
+   "pron": "фокс",
+   "topic": "animals"
+  },
+  {
+   "id": "elephant",
+   "en": "elephant",
+   "uk": "слон",
+   "icon": "🐘",
+   "pron": "елефант",
+   "topic": "animals"
+  },
+  {
+   "id": "monkey",
+   "en": "monkey",
+   "uk": "мавпа",
+   "icon": "🐵",
+   "pron": "манкі",
+   "topic": "animals"
+  },
+  {
+   "id": "giraffe",
+   "en": "giraffe",
+   "uk": "жираф",
+   "icon": "🦒",
+   "pron": "джираф",
+   "topic": "animals"
+  },
+  {
+   "id": "zebra",
+   "en": "zebra",
+   "uk": "зебра",
+   "icon": "🦓",
+   "pron": "зібра",
+   "topic": "animals"
+  },
+  {
+   "id": "snake",
+   "en": "snake",
+   "uk": "змія",
+   "icon": "🐍",
+   "pron": "снейк",
+   "topic": "animals"
+  },
+  {
+   "id": "shark",
+   "en": "shark",
+   "uk": "акула",
+   "icon": "🦈",
+   "pron": "шарк",
+   "topic": "animals"
+  },
+  {
+   "id": "whale",
+   "en": "whale",
+   "uk": "кит",
+   "icon": "🐋",
+   "pron": "вейл",
+   "topic": "animals"
+  },
+  {
+   "id": "dolphin",
+   "en": "dolphin",
+   "uk": "дельфін",
+   "icon": "🐬",
+   "pron": "долфін",
+   "topic": "animals"
+  },
+  {
+   "id": "turtle",
+   "en": "turtle",
+   "uk": "черепаха",
+   "icon": "🐢",
+   "pron": "тертл",
+   "topic": "animals"
+  },
+  {
+   "id": "bee",
+   "en": "bee",
+   "uk": "бджола",
+   "icon": "🐝",
+   "pron": "бі",
+   "topic": "animals"
+  },
+  {
+   "id": "butterfly",
+   "en": "butterfly",
+   "uk": "метелик",
+   "icon": "🦋",
+   "pron": "батерфлай",
+   "topic": "animals"
+  },
+  {
+   "id": "spider",
+   "en": "spider",
+   "uk": "павук",
+   "icon": "🕷️",
+   "pron": "спайдер",
+   "topic": "animals"
+  },
+  {
+   "id": "owl",
+   "en": "owl",
+   "uk": "сова",
+   "icon": "🦉",
+   "pron": "аул",
+   "topic": "animals"
+  },
+  {
+   "id": "eagle",
+   "en": "eagle",
+   "uk": "орел",
+   "icon": "🦅",
+   "pron": "ігл",
+   "topic": "animals"
+  },
+  {
+   "id": "dinosaur",
+   "en": "dinosaur",
+   "uk": "динозавр",
+   "icon": "🦖",
+   "pron": "дайнозор",
+   "topic": "animals"
+  },
+  {
+   "id": "dragon",
+   "en": "dragon",
+   "uk": "дракон",
+   "icon": "🐉",
+   "pron": "дрегон",
+   "topic": "animals"
+  },
+  {
+   "id": "animal",
+   "en": "animal",
+   "uk": "тварина",
+   "icon": "🐾",
+   "pron": "енімал",
+   "topic": "animals"
+  },
+  {
+   "id": "tank",
+   "en": "tank",
+   "uk": "танк",
+   "icon": "🪖",
+   "pron": "тенк",
+   "topic": "army"
+  },
+  {
+   "id": "plane",
+   "en": "plane",
+   "uk": "літак",
+   "icon": "✈️",
+   "pron": "плейн",
+   "topic": "army"
+  },
+  {
+   "id": "ship",
+   "en": "ship",
+   "uk": "корабель",
+   "icon": "🚢",
+   "pron": "шіп",
+   "topic": "army"
+  },
+  {
+   "id": "boat",
+   "en": "boat",
+   "uk": "човен",
+   "icon": "⛵",
+   "pron": "боут",
+   "topic": "army"
+  },
+  {
+   "id": "car",
+   "en": "car",
+   "uk": "машина",
+   "icon": "🚗",
+   "pron": "кар",
+   "topic": "army"
+  },
+  {
+   "id": "bus",
+   "en": "bus",
+   "uk": "автобус",
+   "icon": "🚌",
+   "pron": "бас",
+   "topic": "army"
+  },
+  {
+   "id": "train",
+   "en": "train",
+   "uk": "потяг",
+   "icon": "🚆",
+   "pron": "трейн",
+   "topic": "army"
+  },
+  {
+   "id": "truck",
+   "en": "truck",
+   "uk": "вантажівка",
+   "icon": "🚚",
+   "pron": "трак",
+   "topic": "army"
+  },
+  {
+   "id": "bike",
+   "en": "bike",
+   "uk": "велосипед",
+   "icon": "🚲",
+   "pron": "байк",
+   "topic": "army"
+  },
+  {
+   "id": "helicopter",
+   "en": "helicopter",
+   "uk": "гелікоптер",
+   "icon": "🚁",
+   "pron": "гелікоптер",
+   "topic": "army"
+  },
+  {
+   "id": "rocket",
+   "en": "rocket",
+   "uk": "ракета",
+   "icon": "🚀",
+   "pron": "ракет",
+   "topic": "army"
+  },
+  {
+   "id": "robot",
+   "en": "robot",
+   "uk": "робот",
+   "icon": "🤖",
+   "pron": "робот",
+   "topic": "army"
+  },
+  {
+   "id": "tractor",
+   "en": "tractor",
+   "uk": "трактор",
+   "icon": "🚜",
+   "pron": "трактор",
+   "topic": "army"
+  },
+  {
+   "id": "submarine",
+   "en": "submarine",
+   "uk": "підводний човен",
+   "icon": "🛳️",
+   "pron": "сабмарін",
+   "topic": "army"
+  },
+  {
+   "id": "soldier",
+   "en": "soldier",
+   "uk": "солдат",
+   "icon": "💂",
+   "pron": "соулджер",
+   "topic": "army"
+  },
+  {
+   "id": "army",
+   "en": "army",
+   "uk": "армія",
+   "icon": "🪖",
+   "pron": "армі",
+   "topic": "army"
+  },
+  {
+   "id": "captain",
+   "en": "captain",
+   "uk": "капітан",
+   "icon": "🎖️",
+   "pron": "кептен",
+   "topic": "army"
+  },
+  {
+   "id": "hero",
+   "en": "hero",
+   "uk": "герой",
+   "icon": "🦸",
+   "pron": "хіроу",
+   "topic": "army"
+  },
+  {
+   "id": "king",
+   "en": "king",
+   "uk": "король",
+   "icon": "👑",
+   "pron": "кінг",
+   "topic": "army"
+  },
+  {
+   "id": "castle",
+   "en": "castle",
+   "uk": "замок",
+   "icon": "🏰",
+   "pron": "касл",
+   "topic": "army"
+  },
+  {
+   "id": "sword",
+   "en": "sword",
+   "uk": "меч",
+   "icon": "🗡️",
+   "pron": "сорд",
+   "topic": "army"
+  },
+  {
+   "id": "shield",
+   "en": "shield",
+   "uk": "щит",
+   "icon": "🛡️",
+   "pron": "шілд",
+   "topic": "army"
+  },
+  {
+   "id": "hammer",
+   "en": "hammer",
+   "uk": "молот",
+   "icon": "🔨",
+   "pron": "хемер",
+   "topic": "army"
+  },
+  {
+   "id": "flag",
+   "en": "flag",
+   "uk": "прапор",
+   "icon": "🚩",
+   "pron": "флег",
+   "topic": "army"
+  },
+  {
+   "id": "map",
+   "en": "map",
+   "uk": "карта",
+   "icon": "🗺️",
+   "pron": "меп",
+   "topic": "army"
+  },
+  {
+   "id": "cannon",
+   "en": "cannon",
+   "uk": "гармата",
+   "icon": "💣",
+   "pron": "кенон",
+   "topic": "army"
+  },
+  {
+   "id": "wheel",
+   "en": "wheel",
+   "uk": "колесо",
+   "icon": "🛞",
+   "pron": "віл",
+   "topic": "army"
+  },
+  {
+   "id": "engine",
+   "en": "engine",
+   "uk": "двигун",
+   "icon": "⚙️",
+   "pron": "енджин",
+   "topic": "army"
+  },
+  {
+   "id": "battery",
+   "en": "battery",
+   "uk": "батарейка",
+   "icon": "🔋",
+   "pron": "бетері",
+   "topic": "army"
+  },
+  {
+   "id": "lamp",
+   "en": "lamp",
+   "uk": "лампа",
+   "icon": "💡",
+   "pron": "лемп",
+   "topic": "army"
+  },
+  {
+   "id": "computer",
+   "en": "computer",
+   "uk": "комп'ютер",
+   "icon": "💻",
+   "pron": "компʼютер",
+   "topic": "army"
+  },
+  {
+   "id": "phone",
+   "en": "phone",
+   "uk": "телефон",
+   "icon": "📱",
+   "pron": "фоун",
+   "topic": "army"
+  },
+  {
+   "id": "apple",
+   "en": "apple",
+   "uk": "яблуко",
+   "icon": "🍎",
+   "pron": "епл",
+   "topic": "food"
+  },
+  {
+   "id": "banana",
+   "en": "banana",
+   "uk": "банан",
+   "icon": "🍌",
+   "pron": "банана",
+   "topic": "food"
+  },
+  {
+   "id": "bread",
+   "en": "bread",
+   "uk": "хліб",
+   "icon": "🍞",
+   "pron": "бред",
+   "topic": "food"
+  },
+  {
+   "id": "milk",
+   "en": "milk",
+   "uk": "молоко",
+   "icon": "🥛",
+   "pron": "мілк",
+   "topic": "food"
+  },
+  {
+   "id": "water",
+   "en": "water",
+   "uk": "вода",
+   "icon": "💧",
+   "pron": "вотер",
+   "topic": "food"
+  },
+  {
+   "id": "juice",
+   "en": "juice",
+   "uk": "сік",
+   "icon": "🧃",
+   "pron": "джус",
+   "topic": "food"
+  },
+  {
+   "id": "tea",
+   "en": "tea",
+   "uk": "чай",
+   "icon": "🍵",
+   "pron": "ті",
+   "topic": "food"
+  },
+  {
+   "id": "egg",
+   "en": "egg",
+   "uk": "яйце",
+   "icon": "🥚",
+   "pron": "ег",
+   "topic": "food"
+  },
+  {
+   "id": "cheese",
+   "en": "cheese",
+   "uk": "сир",
+   "icon": "🧀",
+   "pron": "чіз",
+   "topic": "food"
+  },
+  {
+   "id": "meat",
+   "en": "meat",
+   "uk": "м'ясо",
+   "icon": "🥩",
+   "pron": "міт",
+   "topic": "food"
+  },
+  {
+   "id": "soup",
+   "en": "soup",
+   "uk": "суп",
+   "icon": "🍲",
+   "pron": "суп",
+   "topic": "food"
+  },
+  {
+   "id": "cake",
+   "en": "cake",
+   "uk": "торт",
+   "icon": "🎂",
+   "pron": "кейк",
+   "topic": "food"
+  },
+  {
+   "id": "candy",
+   "en": "candy",
+   "uk": "цукерка",
+   "icon": "🍬",
+   "pron": "кенді",
+   "topic": "food"
+  },
+  {
+   "id": "ice_cream",
+   "en": "ice cream",
+   "uk": "морозиво",
+   "icon": "🍦",
+   "pron": "айс крім",
+   "topic": "food"
+  },
+  {
+   "id": "pizza",
+   "en": "pizza",
+   "uk": "піца",
+   "icon": "🍕",
+   "pron": "піца",
+   "topic": "food"
+  },
+  {
+   "id": "sandwich",
+   "en": "sandwich",
+   "uk": "бутерброд",
+   "icon": "🥪",
+   "pron": "сендвіч",
+   "topic": "food"
+  },
+  {
+   "id": "potato",
+   "en": "potato",
+   "uk": "картопля",
+   "icon": "🥔",
+   "pron": "потейтоу",
+   "topic": "food"
+  },
+  {
+   "id": "tomato",
+   "en": "tomato",
+   "uk": "помідор",
+   "icon": "🍅",
+   "pron": "томейтоу",
+   "topic": "food"
+  },
+  {
+   "id": "carrot",
+   "en": "carrot",
+   "uk": "морква",
+   "icon": "🥕",
+   "pron": "керот",
+   "topic": "food"
+  },
+  {
+   "id": "corn",
+   "en": "corn",
+   "uk": "кукурудза",
+   "icon": "🌽",
+   "pron": "корн",
+   "topic": "food"
+  },
+  {
+   "id": "rice",
+   "en": "rice",
+   "uk": "рис",
+   "icon": "🍚",
+   "pron": "райс",
+   "topic": "food"
+  },
+  {
+   "id": "chocolate",
+   "en": "chocolate",
+   "uk": "шоколад",
+   "icon": "🍫",
+   "pron": "чоклет",
+   "topic": "food"
+  },
+  {
+   "id": "cookie",
+   "en": "cookie",
+   "uk": "печиво",
+   "icon": "🍪",
+   "pron": "кукі",
+   "topic": "food"
+  },
+  {
+   "id": "breakfast",
+   "en": "breakfast",
+   "uk": "сніданок",
+   "icon": "🍳",
+   "pron": "брекфаст",
+   "topic": "food"
+  },
+  {
+   "id": "lunch",
+   "en": "lunch",
+   "uk": "обід",
+   "icon": "🍱",
+   "pron": "ланч",
+   "topic": "food"
+  },
+  {
+   "id": "dinner",
+   "en": "dinner",
+   "uk": "вечеря",
+   "icon": "🍽️",
+   "pron": "дінер",
+   "topic": "food"
+  },
+  {
+   "id": "food",
+   "en": "food",
+   "uk": "їжа",
+   "icon": "🍴",
+   "pron": "фуд",
+   "topic": "food"
+  },
+  {
+   "id": "head",
+   "en": "head",
+   "uk": "голова",
+   "icon": "🗣️",
+   "pron": "хед",
+   "topic": "body"
+  },
+  {
+   "id": "eye",
+   "en": "eye",
+   "uk": "око",
+   "icon": "👁️",
+   "pron": "ай",
+   "topic": "body"
+  },
+  {
+   "id": "ear",
+   "en": "ear",
+   "uk": "вухо",
+   "icon": "👂",
+   "pron": "ір",
+   "topic": "body"
+  },
+  {
+   "id": "nose",
+   "en": "nose",
+   "uk": "ніс",
+   "icon": "👃",
+   "pron": "ноуз",
+   "topic": "body"
+  },
+  {
+   "id": "mouth",
+   "en": "mouth",
+   "uk": "рот",
+   "icon": "👄",
+   "pron": "маус",
+   "topic": "body"
+  },
+  {
+   "id": "hair",
+   "en": "hair",
+   "uk": "волосся",
+   "icon": "💇",
+   "pron": "хер",
+   "topic": "body"
+  },
+  {
+   "id": "hand",
+   "en": "hand",
+   "uk": "рука, долоня",
+   "icon": "✋",
+   "pron": "хенд",
+   "topic": "body"
+  },
+  {
+   "id": "arm",
+   "en": "arm",
+   "uk": "рука",
+   "icon": "💪",
+   "pron": "арм",
+   "topic": "body"
+  },
+  {
+   "id": "leg",
+   "en": "leg",
+   "uk": "нога",
+   "icon": "🦵",
+   "pron": "лег",
+   "topic": "body"
+  },
+  {
+   "id": "foot",
+   "en": "foot",
+   "uk": "ступня",
+   "icon": "🦶",
+   "pron": "фут",
+   "topic": "body"
+  },
+  {
+   "id": "finger",
+   "en": "finger",
+   "uk": "палець",
+   "icon": "☝️",
+   "pron": "фінгер",
+   "topic": "body"
+  },
+  {
+   "id": "tooth",
+   "en": "tooth",
+   "uk": "зуб",
+   "icon": "🦷",
+   "pron": "тус",
+   "topic": "body"
+  },
+  {
+   "id": "face",
+   "en": "face",
+   "uk": "обличчя",
+   "icon": "🙂",
+   "pron": "фейс",
+   "topic": "body"
+  },
+  {
+   "id": "house",
+   "en": "house",
+   "uk": "будинок",
+   "icon": "🏠",
+   "pron": "хаус",
+   "topic": "home"
+  },
+  {
+   "id": "room",
+   "en": "room",
+   "uk": "кімната",
+   "icon": "🚪",
+   "pron": "рум",
+   "topic": "home"
+  },
+  {
+   "id": "door",
+   "en": "door",
+   "uk": "двері",
+   "icon": "🚪",
+   "pron": "дор",
+   "topic": "home"
+  },
+  {
+   "id": "window",
+   "en": "window",
+   "uk": "вікно",
+   "icon": "🪟",
+   "pron": "віндоу",
+   "topic": "home"
+  },
+  {
+   "id": "table",
+   "en": "table",
+   "uk": "стіл",
+   "icon": "🪑",
+   "pron": "тейбл",
+   "topic": "home"
+  },
+  {
+   "id": "chair",
+   "en": "chair",
+   "uk": "стілець",
+   "icon": "🪑",
+   "pron": "чер",
+   "topic": "home"
+  },
+  {
+   "id": "bed",
+   "en": "bed",
+   "uk": "ліжко",
+   "icon": "🛏️",
+   "pron": "бед",
+   "topic": "home"
+  },
+  {
+   "id": "kitchen",
+   "en": "kitchen",
+   "uk": "кухня",
+   "icon": "🍳",
+   "pron": "кічен",
+   "topic": "home"
+  },
+  {
+   "id": "toy",
+   "en": "toy",
+   "uk": "іграшка",
+   "icon": "🧸",
+   "pron": "той",
+   "topic": "home"
+  },
+  {
+   "id": "ball",
+   "en": "ball",
+   "uk": "м'яч",
+   "icon": "⚽",
+   "pron": "бол",
+   "topic": "home"
+  },
+  {
+   "id": "book",
+   "en": "book",
+   "uk": "книга",
+   "icon": "📕",
+   "pron": "бук",
+   "topic": "home"
+  },
+  {
+   "id": "pen",
+   "en": "pen",
+   "uk": "ручка",
+   "icon": "🖊️",
+   "pron": "пен",
+   "topic": "home"
+  },
+  {
+   "id": "pencil",
+   "en": "pencil",
+   "uk": "олівець",
+   "icon": "✏️",
+   "pron": "пенсл",
+   "topic": "home"
+  },
+  {
+   "id": "bag",
+   "en": "bag",
+   "uk": "сумка, рюкзак",
+   "icon": "🎒",
+   "pron": "бег",
+   "topic": "home"
+  },
+  {
+   "id": "box",
+   "en": "box",
+   "uk": "коробка",
+   "icon": "📦",
+   "pron": "бокс",
+   "topic": "home"
+  },
+  {
+   "id": "key",
+   "en": "key",
+   "uk": "ключ",
+   "icon": "🔑",
+   "pron": "кі",
+   "topic": "home"
+  },
+  {
+   "id": "clock",
+   "en": "clock",
+   "uk": "годинник",
+   "icon": "🕰️",
+   "pron": "клок",
+   "topic": "home"
+  },
+  {
+   "id": "picture",
+   "en": "picture",
+   "uk": "картинка",
+   "icon": "🖼️",
+   "pron": "пікчер",
+   "topic": "home"
+  },
+  {
+   "id": "cup",
+   "en": "cup",
+   "uk": "чашка",
+   "icon": "☕",
+   "pron": "кап",
+   "topic": "home"
+  },
+  {
+   "id": "spoon",
+   "en": "spoon",
+   "uk": "ложка",
+   "icon": "🥄",
+   "pron": "спун",
+   "topic": "home"
+  },
+  {
+   "id": "tv",
+   "en": "TV",
+   "uk": "телевізор",
+   "icon": "📺",
+   "pron": "ті ві",
+   "topic": "home"
+  },
+  {
+   "id": "school",
+   "en": "school",
+   "uk": "школа",
+   "icon": "🏫",
+   "pron": "скул",
+   "topic": "school"
+  },
+  {
+   "id": "teacher",
+   "en": "teacher",
+   "uk": "вчитель",
+   "icon": "👩‍🏫",
+   "pron": "тічер",
+   "topic": "school"
+  },
+  {
+   "id": "lesson",
+   "en": "lesson",
+   "uk": "урок",
+   "icon": "📖",
+   "pron": "лесн",
+   "topic": "school"
+  },
+  {
+   "id": "desk",
+   "en": "desk",
+   "uk": "парта",
+   "icon": "🪑",
+   "pron": "деск",
+   "topic": "school"
+  },
+  {
+   "id": "paper",
+   "en": "paper",
+   "uk": "папір",
+   "icon": "📄",
+   "pron": "пейпер",
+   "topic": "school"
+  },
+  {
+   "id": "word",
+   "en": "word",
+   "uk": "слово",
+   "icon": "🔤",
+   "pron": "ворд",
+   "topic": "school"
+  },
+  {
+   "id": "letter",
+   "en": "letter",
+   "uk": "буква, лист",
+   "icon": "✉️",
+   "pron": "летер",
+   "topic": "school"
+  },
+  {
+   "id": "number",
+   "en": "number",
+   "uk": "число",
+   "icon": "🔢",
+   "pron": "намбер",
+   "topic": "school"
+  },
+  {
+   "id": "question",
+   "en": "question",
+   "uk": "питання",
+   "icon": "❓",
+   "pron": "квесчн",
+   "topic": "school"
+  },
+  {
+   "id": "answer",
+   "en": "answer",
+   "uk": "відповідь",
+   "icon": "💬",
+   "pron": "ансер",
+   "topic": "school"
+  },
+  {
+   "id": "homework",
+   "en": "homework",
+   "uk": "домашнє завдання",
+   "icon": "📚",
+   "pron": "хоумворк",
+   "topic": "school"
+  },
+  {
+   "id": "english",
+   "en": "English",
+   "uk": "англійська",
+   "icon": "🇬🇧",
+   "pron": "інгліш",
+   "topic": "school"
+  },
+  {
+   "id": "t_shirt",
+   "en": "T-shirt",
+   "uk": "футболка",
+   "icon": "👕",
+   "pron": "ті-шьорт",
+   "topic": "clothes"
+  },
+  {
+   "id": "pants",
+   "en": "pants",
+   "uk": "штани",
+   "icon": "👖",
+   "pron": "пентс",
+   "topic": "clothes"
+  },
+  {
+   "id": "shoes",
+   "en": "shoes",
+   "uk": "взуття",
+   "icon": "👟",
+   "pron": "шуз",
+   "topic": "clothes"
+  },
+  {
+   "id": "socks",
+   "en": "socks",
+   "uk": "шкарпетки",
+   "icon": "🧦",
+   "pron": "сокс",
+   "topic": "clothes"
+  },
+  {
+   "id": "hat",
+   "en": "hat",
+   "uk": "капелюх",
+   "icon": "🎩",
+   "pron": "хет",
+   "topic": "clothes"
+  },
+  {
+   "id": "cap",
+   "en": "cap",
+   "uk": "кепка",
+   "icon": "🧢",
+   "pron": "кеп",
+   "topic": "clothes"
+  },
+  {
+   "id": "jacket",
+   "en": "jacket",
+   "uk": "куртка",
+   "icon": "🧥",
+   "pron": "джекет",
+   "topic": "clothes"
+  },
+  {
+   "id": "boots",
+   "en": "boots",
+   "uk": "чоботи",
+   "icon": "🥾",
+   "pron": "бутс",
+   "topic": "clothes"
+  },
+  {
+   "id": "gloves",
+   "en": "gloves",
+   "uk": "рукавиці",
+   "icon": "🧤",
+   "pron": "главз",
+   "topic": "clothes"
+  },
+  {
+   "id": "glasses",
+   "en": "glasses",
+   "uk": "окуляри",
+   "icon": "👓",
+   "pron": "гласіз",
+   "topic": "clothes"
+  },
+  {
+   "id": "helmet",
+   "en": "helmet",
+   "uk": "шолом",
+   "icon": "⛑️",
+   "pron": "хелмет",
+   "topic": "clothes"
+  },
+  {
+   "id": "sun",
+   "en": "sun",
+   "uk": "сонце",
+   "icon": "☀️",
+   "pron": "сан",
+   "topic": "nature"
+  },
+  {
+   "id": "moon",
+   "en": "moon",
+   "uk": "місяць",
+   "icon": "🌙",
+   "pron": "мун",
+   "topic": "nature"
+  },
+  {
+   "id": "star",
+   "en": "star",
+   "uk": "зірка",
+   "icon": "⭐",
+   "pron": "стар",
+   "topic": "nature"
+  },
+  {
+   "id": "sky",
+   "en": "sky",
+   "uk": "небо",
+   "icon": "🌌",
+   "pron": "скай",
+   "topic": "nature"
+  },
+  {
+   "id": "cloud",
+   "en": "cloud",
+   "uk": "хмара",
+   "icon": "☁️",
+   "pron": "клауд",
+   "topic": "nature"
+  },
+  {
+   "id": "rain",
+   "en": "rain",
+   "uk": "дощ",
+   "icon": "🌧️",
+   "pron": "рейн",
+   "topic": "nature"
+  },
+  {
+   "id": "snow",
+   "en": "snow",
+   "uk": "сніг",
+   "icon": "❄️",
+   "pron": "сноу",
+   "topic": "nature"
+  },
+  {
+   "id": "wind",
+   "en": "wind",
+   "uk": "вітер",
+   "icon": "🌬️",
+   "pron": "вінд",
+   "topic": "nature"
+  },
+  {
+   "id": "tree",
+   "en": "tree",
+   "uk": "дерево",
+   "icon": "🌳",
+   "pron": "трі",
+   "topic": "nature"
+  },
+  {
+   "id": "flower",
+   "en": "flower",
+   "uk": "квітка",
+   "icon": "🌸",
+   "pron": "флауер",
+   "topic": "nature"
+  },
+  {
+   "id": "grass",
+   "en": "grass",
+   "uk": "трава",
+   "icon": "🌱",
+   "pron": "грас",
+   "topic": "nature"
+  },
+  {
+   "id": "sea",
+   "en": "sea",
+   "uk": "море",
+   "icon": "🌊",
+   "pron": "сі",
+   "topic": "nature"
+  },
+  {
+   "id": "river",
+   "en": "river",
+   "uk": "річка",
+   "icon": "🏞️",
+   "pron": "рівер",
+   "topic": "nature"
+  },
+  {
+   "id": "lake",
+   "en": "lake",
+   "uk": "озеро",
+   "icon": "🏞️",
+   "pron": "лейк",
+   "topic": "nature"
+  },
+  {
+   "id": "mountain",
+   "en": "mountain",
+   "uk": "гора",
+   "icon": "⛰️",
+   "pron": "маунтін",
+   "topic": "nature"
+  },
+  {
+   "id": "forest",
+   "en": "forest",
+   "uk": "ліс",
+   "icon": "🌲",
+   "pron": "форест",
+   "topic": "nature"
+  },
+  {
+   "id": "island",
+   "en": "island",
+   "uk": "острів",
+   "icon": "🏝️",
+   "pron": "айленд",
+   "topic": "nature"
+  },
+  {
+   "id": "sand",
+   "en": "sand",
+   "uk": "пісок",
+   "icon": "🏖️",
+   "pron": "сенд",
+   "topic": "nature"
+  },
+  {
+   "id": "stone",
+   "en": "stone",
+   "uk": "камінь",
+   "icon": "🪨",
+   "pron": "стоун",
+   "topic": "nature"
+  },
+  {
+   "id": "fire",
+   "en": "fire",
+   "uk": "вогонь",
+   "icon": "🔥",
+   "pron": "файєр",
+   "topic": "nature"
+  },
+  {
+   "id": "ice",
+   "en": "ice",
+   "uk": "лід",
+   "icon": "🧊",
+   "pron": "айс",
+   "topic": "nature"
+  },
+  {
+   "id": "day",
+   "en": "day",
+   "uk": "день",
+   "icon": "🌞",
+   "pron": "дей",
+   "topic": "nature"
+  },
+  {
+   "id": "night",
+   "en": "night",
+   "uk": "ніч",
+   "icon": "🌃",
+   "pron": "найт",
+   "topic": "nature"
+  },
+  {
+   "id": "morning",
+   "en": "morning",
+   "uk": "ранок",
+   "icon": "🌅",
+   "pron": "морнінг",
+   "topic": "nature"
+  },
+  {
+   "id": "evening",
+   "en": "evening",
+   "uk": "вечір",
+   "icon": "🌇",
+   "pron": "івнінг",
+   "topic": "nature"
+  },
+  {
+   "id": "spring",
+   "en": "spring",
+   "uk": "весна",
+   "icon": "🌷",
+   "pron": "спрінг",
+   "topic": "nature"
+  },
+  {
+   "id": "summer",
+   "en": "summer",
+   "uk": "літо",
+   "icon": "🏖️",
+   "pron": "самер",
+   "topic": "nature"
+  },
+  {
+   "id": "autumn",
+   "en": "autumn",
+   "uk": "осінь",
+   "icon": "🍂",
+   "pron": "отем",
+   "topic": "nature"
+  },
+  {
+   "id": "winter",
+   "en": "winter",
+   "uk": "зима",
+   "icon": "☃️",
+   "pron": "вінтер",
+   "topic": "nature"
+  },
+  {
+   "id": "go",
+   "en": "go",
+   "uk": "іти",
+   "icon": "🚶",
+   "pron": "гоу",
+   "topic": "actions"
+  },
+  {
+   "id": "run",
+   "en": "run",
+   "uk": "бігти",
+   "icon": "🏃",
+   "pron": "ран",
+   "topic": "actions"
+  },
+  {
+   "id": "walk",
+   "en": "walk",
+   "uk": "гуляти",
+   "icon": "🚶",
+   "pron": "вок",
+   "topic": "actions"
+  },
+  {
+   "id": "jump",
+   "en": "jump",
+   "uk": "стрибати",
+   "icon": "🤸",
+   "pron": "джамп",
+   "topic": "actions"
+  },
+  {
+   "id": "swim",
+   "en": "swim",
+   "uk": "плавати",
+   "icon": "🏊",
+   "pron": "свім",
+   "topic": "actions"
+  },
+  {
+   "id": "fly",
+   "en": "fly",
+   "uk": "літати",
+   "icon": "🕊️",
+   "pron": "флай",
+   "topic": "actions"
+  },
+  {
+   "id": "eat",
+   "en": "eat",
+   "uk": "їсти",
+   "icon": "🍽️",
+   "pron": "іт",
+   "topic": "actions"
+  },
+  {
+   "id": "drink",
+   "en": "drink",
+   "uk": "пити",
+   "icon": "🥤",
+   "pron": "дрінк",
+   "topic": "actions"
+  },
+  {
+   "id": "sleep",
+   "en": "sleep",
+   "uk": "спати",
+   "icon": "😴",
+   "pron": "сліп",
+   "topic": "actions"
+  },
+  {
+   "id": "play",
+   "en": "play",
+   "uk": "грати",
+   "icon": "🎮",
+   "pron": "плей",
+   "topic": "actions"
+  },
+  {
+   "id": "read",
+   "en": "read",
+   "uk": "читати",
+   "icon": "📖",
+   "pron": "рід",
+   "topic": "actions"
+  },
+  {
+   "id": "write",
+   "en": "write",
+   "uk": "писати",
+   "icon": "✍️",
+   "pron": "райт",
+   "topic": "actions"
+  },
+  {
+   "id": "draw",
+   "en": "draw",
+   "uk": "малювати",
+   "icon": "🖍️",
+   "pron": "дро",
+   "topic": "actions"
+  },
+  {
+   "id": "sing",
+   "en": "sing",
+   "uk": "співати",
+   "icon": "🎤",
+   "pron": "сінг",
+   "topic": "actions"
+  },
+  {
+   "id": "dance",
+   "en": "dance",
+   "uk": "танцювати",
+   "icon": "💃",
+   "pron": "денс",
+   "topic": "actions"
+  },
+  {
+   "id": "look",
+   "en": "look",
+   "uk": "дивитися",
+   "icon": "👀",
+   "pron": "лук",
+   "topic": "actions"
+  },
+  {
+   "id": "see",
+   "en": "see",
+   "uk": "бачити",
+   "icon": "👁️",
+   "pron": "сі",
+   "topic": "actions"
+  },
+  {
+   "id": "listen",
+   "en": "listen",
+   "uk": "слухати",
+   "icon": "👂",
+   "pron": "лісн",
+   "topic": "actions"
+  },
+  {
+   "id": "speak",
+   "en": "speak",
+   "uk": "говорити",
+   "icon": "🗣️",
+   "pron": "спік",
+   "topic": "actions"
+  },
+  {
+   "id": "open",
+   "en": "open",
+   "uk": "відкривати",
+   "icon": "📖",
+   "pron": "оупен",
+   "topic": "actions"
+  },
+  {
+   "id": "close",
+   "en": "close",
+   "uk": "закривати",
+   "icon": "📕",
+   "pron": "клоуз",
+   "topic": "actions"
+  },
+  {
+   "id": "sit",
+   "en": "sit",
+   "uk": "сидіти",
+   "icon": "🪑",
+   "pron": "сіт",
+   "topic": "actions"
+  },
+  {
+   "id": "stand",
+   "en": "stand",
+   "uk": "стояти",
+   "icon": "🧍",
+   "pron": "стенд",
+   "topic": "actions"
+  },
+  {
+   "id": "take",
+   "en": "take",
+   "uk": "брати",
+   "icon": "🤲",
+   "pron": "тейк",
+   "topic": "actions"
+  },
+  {
+   "id": "give",
+   "en": "give",
+   "uk": "давати",
+   "icon": "🎁",
+   "pron": "гів",
+   "topic": "actions"
+  },
+  {
+   "id": "make",
+   "en": "make",
+   "uk": "робити",
+   "icon": "🛠️",
+   "pron": "мейк",
+   "topic": "actions"
+  },
+  {
+   "id": "build",
+   "en": "build",
+   "uk": "будувати",
+   "icon": "🏗️",
+   "pron": "білд",
+   "topic": "actions"
+  },
+  {
+   "id": "help",
+   "en": "help",
+   "uk": "допомагати",
+   "icon": "🆘",
+   "pron": "хелп",
+   "topic": "actions"
+  },
+  {
+   "id": "like",
+   "en": "like",
+   "uk": "подобатися",
+   "icon": "👍",
+   "pron": "лайк",
+   "topic": "actions"
+  },
+  {
+   "id": "love",
+   "en": "love",
+   "uk": "любити",
+   "icon": "❤️",
+   "pron": "лав",
+   "topic": "actions"
+  },
+  {
+   "id": "want",
+   "en": "want",
+   "uk": "хотіти",
+   "icon": "🙏",
+   "pron": "вонт",
+   "topic": "actions"
+  },
+  {
+   "id": "have",
+   "en": "have",
+   "uk": "мати",
+   "icon": "🤲",
+   "pron": "хев",
+   "topic": "actions"
+  },
+  {
+   "id": "can",
+   "en": "can",
+   "uk": "могти, вміти",
+   "icon": "💪",
+   "pron": "кен",
+   "topic": "actions"
+  },
+  {
+   "id": "know",
+   "en": "know",
+   "uk": "знати",
+   "icon": "🧠",
+   "pron": "ноу",
+   "topic": "actions"
+  },
+  {
+   "id": "think",
+   "en": "think",
+   "uk": "думати",
+   "icon": "🤔",
+   "pron": "сінк",
+   "topic": "actions"
+  },
+  {
+   "id": "come",
+   "en": "come",
+   "uk": "приходити",
+   "icon": "👋",
+   "pron": "кам",
+   "topic": "actions"
+  },
+  {
+   "id": "stop",
+   "en": "stop",
+   "uk": "зупинитися",
+   "icon": "🛑",
+   "pron": "стоп",
+   "topic": "actions"
+  },
+  {
+   "id": "find",
+   "en": "find",
+   "uk": "знайти",
+   "icon": "🔍",
+   "pron": "файнд",
+   "topic": "actions"
+  },
+  {
+   "id": "win",
+   "en": "win",
+   "uk": "перемогти",
+   "icon": "🏆",
+   "pron": "він",
+   "topic": "actions"
+  },
+  {
+   "id": "ride",
+   "en": "ride",
+   "uk": "їхати верхи",
+   "icon": "🚴",
+   "pron": "райд",
+   "topic": "actions"
+  },
+  {
+   "id": "drive",
+   "en": "drive",
+   "uk": "керувати (авто)",
+   "icon": "🚗",
+   "pron": "драйв",
+   "topic": "actions"
+  },
+  {
+   "id": "catch",
+   "en": "catch",
+   "uk": "ловити",
+   "icon": "🧤",
+   "pron": "креч",
+   "topic": "actions"
+  },
+  {
+   "id": "throw",
+   "en": "throw",
+   "uk": "кидати",
+   "icon": "🤾",
+   "pron": "сроу",
+   "topic": "actions"
+  },
+  {
+   "id": "wash",
+   "en": "wash",
+   "uk": "мити",
+   "icon": "🧼",
+   "pron": "вош",
+   "topic": "actions"
+  },
+  {
+   "id": "cook",
+   "en": "cook",
+   "uk": "готувати",
+   "icon": "🧑‍🍳",
+   "pron": "кук",
+   "topic": "actions"
+  },
+  {
+   "id": "buy",
+   "en": "buy",
+   "uk": "купувати",
+   "icon": "🛒",
+   "pron": "бай",
+   "topic": "actions"
+  },
+  {
+   "id": "count",
+   "en": "count",
+   "uk": "рахувати",
+   "icon": "🔢",
+   "pron": "каунт",
+   "topic": "actions"
+  },
+  {
+   "id": "learn",
+   "en": "learn",
+   "uk": "вчитися",
+   "icon": "📚",
+   "pron": "лерн",
+   "topic": "actions"
+  },
+  {
+   "id": "big",
+   "en": "big",
+   "uk": "великий",
+   "icon": "🐘",
+   "pron": "біг",
+   "topic": "describe"
+  },
+  {
+   "id": "small",
+   "en": "small",
+   "uk": "маленький",
+   "icon": "🐭",
+   "pron": "смол",
+   "topic": "describe"
+  },
+  {
+   "id": "good",
+   "en": "good",
+   "uk": "добрий, хороший",
+   "icon": "👍",
+   "pron": "гуд",
+   "topic": "describe"
+  },
+  {
+   "id": "bad",
+   "en": "bad",
+   "uk": "поганий",
+   "icon": "👎",
+   "pron": "бед",
+   "topic": "describe"
+  },
+  {
+   "id": "happy",
+   "en": "happy",
+   "uk": "щасливий",
+   "icon": "😄",
+   "pron": "хепі",
+   "topic": "describe"
+  },
+  {
+   "id": "sad",
+   "en": "sad",
+   "uk": "сумний",
+   "icon": "😢",
+   "pron": "сед",
+   "topic": "describe"
+  },
+  {
+   "id": "fast",
+   "en": "fast",
+   "uk": "швидкий",
+   "icon": "⚡",
+   "pron": "фаст",
+   "topic": "describe"
+  },
+  {
+   "id": "slow",
+   "en": "slow",
+   "uk": "повільний",
+   "icon": "🐢",
+   "pron": "слоу",
+   "topic": "describe"
+  },
+  {
+   "id": "new",
+   "en": "new",
+   "uk": "новий",
+   "icon": "✨",
+   "pron": "нью",
+   "topic": "describe"
+  },
+  {
+   "id": "old",
+   "en": "old",
+   "uk": "старий",
+   "icon": "🏚️",
+   "pron": "оулд",
+   "topic": "describe"
+  },
+  {
+   "id": "strong",
+   "en": "strong",
+   "uk": "сильний",
+   "icon": "💪",
+   "pron": "стронг",
+   "topic": "describe"
+  },
+  {
+   "id": "tall",
+   "en": "tall",
+   "uk": "високий",
+   "icon": "🦒",
+   "pron": "тол",
+   "topic": "describe"
+  },
+  {
+   "id": "long",
+   "en": "long",
+   "uk": "довгий",
+   "icon": "📏",
+   "pron": "лонг",
+   "topic": "describe"
+  },
+  {
+   "id": "hot",
+   "en": "hot",
+   "uk": "гарячий",
+   "icon": "🔥",
+   "pron": "хот",
+   "topic": "describe"
+  },
+  {
+   "id": "cold",
+   "en": "cold",
+   "uk": "холодний",
+   "icon": "🥶",
+   "pron": "коулд",
+   "topic": "describe"
+  },
+  {
+   "id": "beautiful",
+   "en": "beautiful",
+   "uk": "гарний",
+   "icon": "🌺",
+   "pron": "бʼютіфул",
+   "topic": "describe"
+  },
+  {
+   "id": "funny",
+   "en": "funny",
+   "uk": "смішний",
+   "icon": "😂",
+   "pron": "фані",
+   "topic": "describe"
+  },
+  {
+   "id": "clean",
+   "en": "clean",
+   "uk": "чистий",
+   "icon": "🧼",
+   "pron": "клін",
+   "topic": "describe"
+  },
+  {
+   "id": "dirty",
+   "en": "dirty",
+   "uk": "брудний",
+   "icon": "💩",
+   "pron": "дерті",
+   "topic": "describe"
+  },
+  {
+   "id": "heavy",
+   "en": "heavy",
+   "uk": "важкий",
+   "icon": "🏋️",
+   "pron": "хеві",
+   "topic": "describe"
+  },
+  {
+   "id": "loud",
+   "en": "loud",
+   "uk": "гучний",
+   "icon": "📢",
+   "pron": "лауд",
+   "topic": "describe"
+  },
+  {
+   "id": "quiet",
+   "en": "quiet",
+   "uk": "тихий",
+   "icon": "🤫",
+   "pron": "квайєт",
+   "topic": "describe"
+  },
+  {
+   "id": "easy",
+   "en": "easy",
+   "uk": "легкий",
+   "icon": "😌",
+   "pron": "ізі",
+   "topic": "describe"
+  },
+  {
+   "id": "hard",
+   "en": "hard",
+   "uk": "важкий, складний",
+   "icon": "🧗",
+   "pron": "хард",
+   "topic": "describe"
+  },
+  {
+   "id": "first",
+   "en": "first",
+   "uk": "перший",
+   "icon": "🥇",
+   "pron": "ферст",
+   "topic": "describe"
+  },
+  {
+   "id": "last",
+   "en": "last",
+   "uk": "останній",
+   "icon": "🏁",
+   "pron": "ласт",
+   "topic": "describe"
+  },
+  {
+   "id": "best",
+   "en": "best",
+   "uk": "найкращий",
+   "icon": "🏆",
+   "pron": "бест",
+   "topic": "describe"
+  },
+  {
+   "id": "city",
+   "en": "city",
+   "uk": "місто",
+   "icon": "🏙️",
+   "pron": "сіті",
+   "topic": "places"
+  },
+  {
+   "id": "street",
+   "en": "street",
+   "uk": "вулиця",
+   "icon": "🛣️",
+   "pron": "стріт",
+   "topic": "places"
+  },
+  {
+   "id": "shop",
+   "en": "shop",
+   "uk": "магазин",
+   "icon": "🏪",
+   "pron": "шоп",
+   "topic": "places"
+  },
+  {
+   "id": "park",
+   "en": "park",
+   "uk": "парк",
+   "icon": "🌳",
+   "pron": "парк",
+   "topic": "places"
+  },
+  {
+   "id": "zoo",
+   "en": "zoo",
+   "uk": "зоопарк",
+   "icon": "🦁",
+   "pron": "зу",
+   "topic": "places"
+  },
+  {
+   "id": "farm",
+   "en": "farm",
+   "uk": "ферма",
+   "icon": "🚜",
+   "pron": "фарм",
+   "topic": "places"
+  },
+  {
+   "id": "hospital",
+   "en": "hospital",
+   "uk": "лікарня",
+   "icon": "🏥",
+   "pron": "хоспітал",
+   "topic": "places"
+  },
+  {
+   "id": "museum",
+   "en": "museum",
+   "uk": "музей",
+   "icon": "🏛️",
+   "pron": "мʼюзіум",
+   "topic": "places"
+  },
+  {
+   "id": "airport",
+   "en": "airport",
+   "uk": "аеропорт",
+   "icon": "🛫",
+   "pron": "ерпорт",
+   "topic": "places"
+  },
+  {
+   "id": "station",
+   "en": "station",
+   "uk": "станція, вокзал",
+   "icon": "🚉",
+   "pron": "стейшн",
+   "topic": "places"
+  },
+  {
+   "id": "garden",
+   "en": "garden",
+   "uk": "сад, город",
+   "icon": "🌻",
+   "pron": "гарден",
+   "topic": "places"
+  },
+  {
+   "id": "village",
+   "en": "village",
+   "uk": "село",
+   "icon": "🏡",
+   "pron": "віледж",
+   "topic": "places"
+  },
+  {
+   "id": "country",
+   "en": "country",
+   "uk": "країна",
+   "icon": "🗺️",
+   "pron": "кантрі",
+   "topic": "places"
+  },
+  {
+   "id": "world",
+   "en": "world",
+   "uk": "світ",
+   "icon": "🌍",
+   "pron": "ворлд",
+   "topic": "places"
+  },
+  {
+   "id": "ukraine",
+   "en": "Ukraine",
+   "uk": "Україна",
+   "icon": "🇺🇦",
+   "pron": "юкрейн",
+   "topic": "places"
+  },
+  {
+   "id": "england",
+   "en": "England",
+   "uk": "Англія",
+   "icon": "🏴",
+   "pron": "інгленд",
+   "topic": "places"
+  },
+  {
+   "id": "today",
+   "en": "today",
+   "uk": "сьогодні",
+   "icon": "📅",
+   "pron": "тудей",
+   "topic": "time"
+  },
+  {
+   "id": "tomorrow",
+   "en": "tomorrow",
+   "uk": "завтра",
+   "icon": "➡️",
+   "pron": "туморроу",
+   "topic": "time"
+  },
+  {
+   "id": "yesterday",
+   "en": "yesterday",
+   "uk": "вчора",
+   "icon": "⬅️",
+   "pron": "єстердей",
+   "topic": "time"
+  },
+  {
+   "id": "week",
+   "en": "week",
+   "uk": "тиждень",
+   "icon": "🗓️",
+   "pron": "вік",
+   "topic": "time"
+  },
+  {
+   "id": "year",
+   "en": "year",
+   "uk": "рік",
+   "icon": "🎆",
+   "pron": "йір",
+   "topic": "time"
+  },
+  {
+   "id": "monday",
+   "en": "Monday",
+   "uk": "понеділок",
+   "icon": "1️⃣",
+   "pron": "мандей",
+   "topic": "time"
+  },
+  {
+   "id": "tuesday",
+   "en": "Tuesday",
+   "uk": "вівторок",
+   "icon": "2️⃣",
+   "pron": "тʼюздей",
+   "topic": "time"
+  },
+  {
+   "id": "wednesday",
+   "en": "Wednesday",
+   "uk": "середа",
+   "icon": "3️⃣",
+   "pron": "вензей",
+   "topic": "time"
+  },
+  {
+   "id": "thursday",
+   "en": "Thursday",
+   "uk": "четвер",
+   "icon": "4️⃣",
+   "pron": "сьорздей",
+   "topic": "time"
+  },
+  {
+   "id": "friday",
+   "en": "Friday",
+   "uk": "п'ятниця",
+   "icon": "5️⃣",
+   "pron": "фрайдей",
+   "topic": "time"
+  },
+  {
+   "id": "saturday",
+   "en": "Saturday",
+   "uk": "субота",
+   "icon": "6️⃣",
+   "pron": "сетердей",
+   "topic": "time"
+  },
+  {
+   "id": "sunday",
+   "en": "Sunday",
+   "uk": "неділя",
+   "icon": "7️⃣",
+   "pron": "сандей",
+   "topic": "time"
+  },
+  {
+   "id": "time",
+   "en": "time",
+   "uk": "час",
+   "icon": "⏰",
+   "pron": "тайм",
+   "topic": "time"
+  },
+  {
+   "id": "now",
+   "en": "now",
+   "uk": "зараз",
+   "icon": "⏱️",
+   "pron": "нау",
+   "topic": "time"
+  },
+  {
+   "id": "in",
+   "en": "in",
+   "uk": "в, у",
+   "icon": "📥",
+   "pron": "ін",
+   "topic": "small"
+  },
+  {
+   "id": "on",
+   "en": "on",
+   "uk": "на",
+   "icon": "🔛",
+   "pron": "он",
+   "topic": "small"
+  },
+  {
+   "id": "under",
+   "en": "under",
+   "uk": "під",
+   "icon": "⬇️",
+   "pron": "андер",
+   "topic": "small"
+  },
+  {
+   "id": "up",
+   "en": "up",
+   "uk": "вгору",
+   "icon": "⬆️",
+   "pron": "ап",
+   "topic": "small"
+  },
+  {
+   "id": "down",
+   "en": "down",
+   "uk": "вниз",
+   "icon": "⬇️",
+   "pron": "даун",
+   "topic": "small"
+  },
+  {
+   "id": "here",
+   "en": "here",
+   "uk": "тут",
+   "icon": "📍",
+   "pron": "хір",
+   "topic": "small"
+  },
+  {
+   "id": "there",
+   "en": "there",
+   "uk": "там",
+   "icon": "👉",
+   "pron": "зер",
+   "topic": "small"
+  },
+  {
+   "id": "and",
+   "en": "and",
+   "uk": "і",
+   "icon": "➕",
+   "pron": "енд",
+   "topic": "small"
+  },
+  {
+   "id": "or",
+   "en": "or",
+   "uk": "або",
+   "icon": "🔀",
+   "pron": "ор",
+   "topic": "small"
+  },
+  {
+   "id": "with",
+   "en": "with",
+   "uk": "з",
+   "icon": "🤝",
+   "pron": "віз",
+   "topic": "small"
+  },
+  {
+   "id": "this",
+   "en": "this",
+   "uk": "цей",
+   "icon": "☝️",
+   "pron": "зіс",
+   "topic": "small"
+  },
+  {
+   "id": "what",
+   "en": "what",
+   "uk": "що",
+   "icon": "❓",
+   "pron": "вот",
+   "topic": "small"
+  },
+  {
+   "id": "who",
+   "en": "who",
+   "uk": "хто",
+   "icon": "🙋",
+   "pron": "ху",
+   "topic": "small"
+  },
+  {
+   "id": "where",
+   "en": "where",
+   "uk": "де",
+   "icon": "📍",
+   "pron": "вер",
+   "topic": "small"
+  },
+  {
+   "id": "when",
+   "en": "when",
+   "uk": "коли",
+   "icon": "⏰",
+   "pron": "вен",
+   "topic": "small"
+  },
+  {
+   "id": "how",
+   "en": "how",
+   "uk": "як",
+   "icon": "❔",
+   "pron": "хау",
+   "topic": "small"
+  },
+  {
+   "id": "why",
+   "en": "why",
+   "uk": "чому",
+   "icon": "🤔",
+   "pron": "вай",
+   "topic": "small"
+  },
+  {
+   "id": "very",
+   "en": "very",
+   "uk": "дуже",
+   "icon": "‼️",
+   "pron": "вері",
+   "topic": "small"
+  },
+  {
+   "id": "all",
+   "en": "all",
+   "uk": "всі, все",
+   "icon": "💯",
+   "pron": "ол",
+   "topic": "small"
+  },
+  {
+   "id": "many",
+   "en": "many",
+   "uk": "багато",
+   "icon": "🔢",
+   "pron": "мені",
+   "topic": "small"
+  },
+  {
+   "id": "again",
+   "en": "again",
+   "uk": "знову",
+   "icon": "🔁",
+   "pron": "еген",
+   "topic": "small"
+  },
+  {
+   "id": "not",
+   "en": "not",
+   "uk": "не",
+   "icon": "🚫",
+   "pron": "нот",
+   "topic": "small"
+  },
+  {
+   "id": "football",
+   "en": "football",
+   "uk": "футбол",
+   "icon": "⚽",
+   "pron": "футбол",
+   "topic": "play"
+  },
+  {
+   "id": "game",
+   "en": "game",
+   "uk": "гра",
+   "icon": "🎮",
+   "pron": "гейм",
+   "topic": "play"
+  },
+  {
+   "id": "team",
+   "en": "team",
+   "uk": "команда",
+   "icon": "👥",
+   "pron": "тім",
+   "topic": "play"
+  },
+  {
+   "id": "medal",
+   "en": "medal",
+   "uk": "медаль",
+   "icon": "🏅",
+   "pron": "медал",
+   "topic": "play"
+  },
+  {
+   "id": "prize",
+   "en": "prize",
+   "uk": "приз",
+   "icon": "🏆",
+   "pron": "прайз",
+   "topic": "play"
+  },
+  {
+   "id": "coin",
+   "en": "coin",
+   "uk": "монета",
+   "icon": "🪙",
+   "pron": "коін",
+   "topic": "play"
+  },
+  {
+   "id": "money",
+   "en": "money",
+   "uk": "гроші",
+   "icon": "💰",
+   "pron": "мані",
+   "topic": "play"
+  },
+  {
+   "id": "gift",
+   "en": "gift",
+   "uk": "подарунок",
+   "icon": "🎁",
+   "pron": "гіфт",
+   "topic": "play"
+  },
+  {
+   "id": "party",
+   "en": "party",
+   "uk": "свято",
+   "icon": "🎉",
+   "pron": "парті",
+   "topic": "play"
+  },
+  {
+   "id": "music",
+   "en": "music",
+   "uk": "музика",
+   "icon": "🎵",
+   "pron": "мʼюзік",
+   "topic": "play"
+  },
+  {
+   "id": "movie",
+   "en": "movie",
+   "uk": "фільм",
+   "icon": "🎬",
+   "pron": "муві",
+   "topic": "play"
+  },
+  {
+   "id": "birthday",
+   "en": "birthday",
+   "uk": "день народження",
+   "icon": "🎂",
+   "pron": "берсдей",
+   "topic": "play"
+  }
+ ]
+}
