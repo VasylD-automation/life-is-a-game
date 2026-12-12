@@ -91,3 +91,45 @@ assert.ok(ms.open.has('mul_round') && ms.open.has('order'));
 const c2 = compute2({ habits: {}, log: {}, kid: { startDate: '2026-12-12' }, today: '2026-12-12', math: [rec('2026-12-12', 'add10', 8)], mathCfg });
 assert.equal(c2.xp[ss.branch], ss.xp); assert.equal(c2.coins, ss.coins + ss.masteryCoins);
 console.log('math ok');
+
+// ---------- English flashcards ----------
+{
+  const { reviewCard, englishQueue, englishState, newToday, addDays } = await import('./logic.js');
+  const eng = JSON.parse(readFileSync(new URL('./english.json', import.meta.url), 'utf8')), es = eng.settings, T = '2026-12-12';
+  const last = es.intervals.length - 1;
+  // steps: new → 0; known +1; wrong −wrongStepsBack, min 0; after the last interval stays on it
+  assert.equal(reviewCard(null, true, T, es).step, 0);
+  assert.equal(reviewCard(null, true, T, es).due, '2026-12-13');
+  assert.equal(reviewCard({ step: 2, ok: 1, miss: 0 }, true, T, es).step, 3);
+  assert.equal(reviewCard({ step: 3, ok: 0, miss: 0 }, false, T, es).step, 3 - es.wrongStepsBack);
+  assert.equal(reviewCard({ step: 1, ok: 0, miss: 0 }, false, T, es).step, 0);
+  const top = reviewCard({ step: last, ok: 5, miss: 0 }, true, T, es);
+  assert.equal(top.step, last); assert.equal(top.due, addDays(T, es.intervals[last])); assert.equal(top.ok, 6);
+  assert.equal(reviewCard({ step: 4, ok: 0, miss: 2 }, false, T, es).miss, 3);
+  // queue: due cards first (oldest due first), then new words in words order, newPerDay limit, maxCards total
+  const W = eng.words;
+  const q0 = englishQueue({}, eng, T);
+  assert.equal(q0.length, es.newPerDay); assert.deepEqual(q0.map(x => x.word), W.slice(0, es.newPerDay).map(w => w.id)); assert.ok(q0.every(x => x.isNew));
+  const cards = { [W[0].id + '_en']: { step: 1, due: T }, [W[0].id + '_uk']: { step: 0, due: '2026-12-10' }, [W[1].id + '_en']: { step: 2, due: '2026-12-20' } };
+  const q1 = englishQueue(cards, eng, T);
+  assert.deepEqual(q1.slice(0, 2).map(x => x.word + x.dir), [W[0].id + 'uk', W[0].id + 'en']);
+  assert.equal(q1[2].word, W[2].id); assert.equal(q1.length, 2 + es.newPerDay);
+  const many = Object.fromEntries(W.slice(0, 40).map(w => [w.id + '_en', { step: 0, due: T }]));
+  const q2 = englishQueue(many, eng, T);
+  assert.equal(q2.length, es.maxCards); assert.ok(q2.every(x => !x.isNew));
+  // words introduced today count against newPerDay; "5 more" adds extra
+  const intro = Object.fromEntries(W.slice(0, es.newPerDay).flatMap(w => [[w.id + '_en', { step: 0, due: '2026-12-13', ok: 1, miss: 0 }], [w.id + '_uk', { step: 0, due: '2026-12-13', ok: 0, miss: 0 }]]));
+  assert.equal(newToday(intro, T), es.newPerDay);
+  assert.equal(englishQueue(intro, eng, T).length, 0);
+  assert.deepEqual(englishQueue(intro, eng, T, 5).map(x => x.word), W.slice(es.newPerDay, es.newPerDay + 5).map(w => w.id));
+  // learned = both cards with interval ≥ learnedInterval; rewards once a day; milestones
+  const lstep = es.intervals.findIndex(i => i >= es.learnedInterval);
+  const lc = Object.fromEntries(W.slice(0, 12).flatMap((w, i) => [[w.id + '_en', { step: lstep, due: '2027-01-01', miss: 0 }], [w.id + '_uk', { step: i < 11 ? lstep : lstep - 1, due: '2027-01-01', miss: i === 0 ? 3 : 0 }]]));
+  const st = englishState(lc, [{ day: T, cards: 3 }, { day: T, cards: es.minCardsForReward }, { day: T, cards: 9 }, { day: '2026-12-11', cards: 20 }], eng, T);
+  assert.equal(st.learned.length, 11); assert.equal(st.inWork, 1); assert.deepEqual(st.milestones, [10]);
+  assert.ok(st.rewardedToday); assert.equal(st.xp, 2 * es.xp); assert.equal(st.coins, 2 * es.coins + es.milestoneCoins);
+  assert.deepEqual(st.hard, [W[0].id]);
+  const c3 = compute2({ habits: {}, log: {}, kid: { startDate: T }, today: T, cards: lc, english: [{ day: T, cards: 6 }], englishCfg: eng });
+  assert.equal(c3.xp[es.branch], es.xp); assert.equal(c3.coins, es.coins + es.milestoneCoins);
+  console.log('english ok');
+}

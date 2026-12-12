@@ -174,3 +174,28 @@ label { font-size: .9em; }
 .fb.ok { background: #c8e6c9; animation: pop .4s; } .fb.no { background: #fff3c4; }
 .summary .row { justify-content: center; } .summary .row button { width: auto; }
 @media (orientation: landscape) and (max-height: 820px) { .q { font-size: 44px; padding: 12px 22px; } .keypad button { min-height: 64px; font-size: 32px; } }
+
+/* English flashcards */
+.eprog { display: flex; align-items: center; gap: 10px; width: min(90vw, 520px); } .eprog .bar { flex: 1; }
+.fcard { position: relative; width: min(84vw, 460px); height: min(52vh, 340px); perspective: 1200px; touch-action: none; user-select: none; cursor: grab; transition: transform .26s ease-out; }
+.fcard .inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2, .8, .3, 1.2); }
+.fcard.flip .inner { transform: rotateY(180deg); }
+.fcard .face { position: absolute; inset: 0; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: var(--card); border-radius: 28px; box-shadow: 0 10px 30px #0003; padding: 16px; transition: background .2s; }
+.fcard .back { transform: rotateY(180deg); }
+.fcard.intro { height: auto; min-height: min(52vh, 340px); cursor: default; } .fcard.intro .face { position: relative; } .fcard.intro hr { width: 60%; border: 0; border-top: 2px dashed #0002; }
+.fcard .w { font-size: clamp(40px, 9vw, 64px); line-height: 1.1; }
+.fcard .pron { font-size: 22px; color: #607d8b; }
+.fcard .sayb { font-size: 30px; min-height: 64px; min-width: 64px; border-radius: 50%; }
+.fcard[data-swipe="ok"] .face { background: #c8f7c5; } .fcard[data-swipe="no"] .face { background: #ffe0b2; }
+.fcard .stamp { position: absolute; top: 14px; font-size: 54px; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.fcard .stamp.ok { left: 18px; } .fcard .stamp.no { right: 18px; }
+.fcard[data-swipe="ok"] .stamp.ok, .fcard[data-swipe="no"] .stamp.no { opacity: 1; }
+.eans { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(84vw, 460px); }
+.eans button { font-size: 40px; min-height: 84px; display: flex; flex-direction: column; align-items: center; } .eans small { font-size: 16px; }
+.eans .again { background: #ffcc80; }
+.topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px 18px; }
+.topic { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 8px; background: #fff8; border-radius: 14px; padding: 6px 12px; }
+@media (orientation: landscape) and (max-height: 820px) { .fcard { height: min(46vh, 300px); } .eans button { min-height: 68px; font-size: 32px; } }
+.alldone { text-align: center; padding: 12px; }
+@media (orientation: portrait) { .fcard { height: min(42vh, 480px); } .fcard.intro { min-height: min(42vh, 480px); } }

@@ -2,7 +2,7 @@ rules_version = '2';
 // «Життя — це гра»: SPEC.md §9.
 // Батько — повний доступ. Мама: створи в консолі users/{її UID} = { role: "parent", kidId: "mark" }.
 // Дитина: читає свою базу; пише лише log за СЬОГОДНІ (по одній місії без needsParent), inventory, spend (тільки нові),
-// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні) та імена/костюм/емблему в kids/{kidId}.
+// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні) та імена/костюм/емблему в kids/{kidId}.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -80,6 +80,22 @@ service cloud.firestore {
           && request.resource.data.correct is int && request.resource.data.correct >= 0
           && request.resource.data.correct <= request.resource.data.total
           && request.resource.data.get('placement', true) == true;
+      }
+
+      // English flashcards: card state per word side (kid creates/updates), sessions only for today. Deleting is for parents.
+      function validCard(d) {
+        return d.keys().hasOnly(['step', 'due', 'ok', 'miss', 'at'])
+          && d.step is int && d.step >= 0 && d.step <= 7
+          && d.due is string && d.due.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && d.ok is int && d.ok >= 0 && d.miss is int && d.miss >= 0;
+      }
+      match /words/{id} {
+        allow create, update: if isKid(kidId) && validCard(request.resource.data);
+      }
+      match /english/{id} {
+        allow create: if isKid(kidId) && isToday(request.resource.data.day)
+          && request.resource.data.keys().hasOnly(['day', 'cards', 'at'])
+          && request.resource.data.cards is int && request.resource.data.cards >= 1 && request.resource.data.cards <= 50;
       }
 
       // Honor code: kid marks ⭐ and adds own principles (title/icon/explain, each up to 200 chars). Deleting is for parents.

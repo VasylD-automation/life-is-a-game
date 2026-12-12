@@ -30,7 +30,7 @@ export const TROPHIES = [
 ];
 
 // habits: {id: habit}, log: {date: {habitId: entry}}, spend: [{price}], kid: {startDate, settings, starGifts}
-export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null }) {
+export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null }) {
   const start = kid.startDate || today;
   const vacation = new Set(kid.settings?.vacation || []);
   const list = Object.entries(habits).map(([id, h]) => ({ id, ...h }));
@@ -53,6 +53,8 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   // Math training adds Academy XP and coins, computed from kids/{kidId}/math records
   const mathS = mathCfg ? mathState(math, mathCfg, today) : null;
   if (mathS) xp[mathCfg.session.branch] = (xp[mathCfg.session.branch] || 0) + mathS.xp;
+  const engS = englishCfg ? englishState(cards, english, englishCfg, today) : null;
+  if (engS) xp[englishCfg.settings.branch] = (xp[englishCfg.settings.branch] || 0) + engS.xp;
 
   // Streaks with a weekly shield: one missed active day per week does not break the streak
   const streaks = {};
@@ -106,7 +108,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   };
   const trophies = TROPHIES.filter(t => trophyOk[t.id]).map(t => t.id);
 
-  const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophies.length * COINS.trophy + (mathS?.coins || 0);
+  const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophies.length * COINS.trophy + (mathS?.coins || 0) + (engS?.coins || 0);
   const spent = spend.reduce((a, s) => a + (s.price || 0), 0);
 
   // Visual-only morale flag: down if the last active morning mission before today was missed, up again once done
@@ -116,7 +118,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   return {
     xp, lv, heroLevel: lvls.reduce((a, b) => a + b, 0), total, streaks,
     perfectWeeks, trophies, coins: earned - spent, earned, spent, flagDown,
-    stars: perfectWeeks + (kid.starGifts || 0), math: mathS,
+    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS,
     todayHabits: list.filter(h => h.active !== false && (h.weekly
       ? (h.days || []).includes(weekday(today)) && ![...Array(weekday(today) - 1)].some((_, i) => done(h, addDays(weekStart(today), i)))
       : isActive(h, today))).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
@@ -302,4 +304,35 @@ export function mathState(records, cfg, today = ymd()) {
   if (mastered.has(current)) current = null;
   const open = new Set(cfg.skills.filter(s => !s.requires || mastered.has(s.requires) || s.id === current).map(s => s.id));
   return { placementDone, passed, trained, mastered, open, current, coins, xp, rewardedToday, runs };
+}
+
+// ---------- English flashcards (english.json): spaced repetition, two cards per word ----------
+// cards: { [`${wordId}_${en|uk}`]: { step, due, ok, miss } }; sessions: [{ day, cards }]
+export function reviewCard(card, known, today, s) {
+  const last = s.intervals.length - 1, step0 = card?.step ?? 0;
+  const step = !card ? 0 : known ? Math.min(step0 + 1, last) : Math.max(0, step0 - s.wrongStepsBack);
+  return { step, due: addDays(today, s.intervals[step]), ok: (card?.ok || 0) + (known ? 1 : 0), miss: (card?.miss || 0) + (known ? 0 : 1) };
+}
+// Words introduced today: their 🇺🇦→🇬🇧 card was created for tomorrow and never answered.
+export const newToday = (cards, today) => Object.entries(cards).filter(([id, c]) => id.endsWith('_uk') && c.due === addDays(today, 1) && !c.ok && !c.miss).length;
+export function englishQueue(cards, cfg, today, extraNew = 0) {
+  const s = cfg.settings, order = Object.fromEntries(cfg.words.map((w, i) => [w.id, i]));
+  const due = Object.entries(cards).filter(([id, c]) => c.due <= today && order[id.replace(/_(en|uk)$/, '')] != null)
+    .map(([id, c]) => ({ word: id.replace(/_(en|uk)$/, ''), dir: id.slice(-2), due: c.due }))
+    .sort((a, b) => a.due.localeCompare(b.due) || order[a.word] - order[b.word]).slice(0, s.maxCards);
+  const room = Math.min(s.maxCards - due.length + extraNew, Math.max(0, s.newPerDay - newToday(cards, today)) + extraNew);
+  const fresh = cfg.words.filter(w => !cards[w.id + '_en']).slice(0, Math.max(0, room)).map(w => ({ word: w.id, dir: 'en', isNew: true }));
+  return [...due.map(({ word, dir }) => ({ word, dir })), ...fresh];
+}
+export function englishState(cards, sessions, cfg, today = ymd()) {
+  const s = cfg.settings, ok = c => c && s.intervals[c.step] >= s.learnedInterval;
+  const learned = cfg.words.filter(w => ok(cards[w.id + '_en']) && ok(cards[w.id + '_uk'])).map(w => w.id), L = new Set(learned);
+  const started = cfg.words.filter(w => cards[w.id + '_en'] || cards[w.id + '_uk']);
+  const topics = cfg.topics.map(t => ({ ...t, total: cfg.words.filter(w => w.topic === t.id).length, learned: learned.filter(id => cfg.words.find(w => w.id === id).topic === t.id).length }));
+  const paidDays = new Set(sessions.filter(x => x.cards >= s.minCardsForReward).map(x => x.day));
+  const milestones = s.milestones.filter(m => learned.length >= m);
+  return { learned, inWork: started.length - learned.length, dueToday: Object.values(cards).filter(c => c.due <= today).length,
+    topics, milestones, rewardedToday: paidDays.has(today),
+    coins: paidDays.size * s.coins + milestones.length * s.milestoneCoins, xp: paidDays.size * s.xp,
+    hard: started.filter(w => (cards[w.id + '_en']?.miss || 0) + (cards[w.id + '_uk']?.miss || 0) >= 3).map(w => w.id) };
 }
