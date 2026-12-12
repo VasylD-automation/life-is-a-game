@@ -1,0 +1,1339 @@
+[
+ {
+  "id": "academy_1",
+  "kind": "single",
+  "files": [
+   "academy_1"
+  ],
+  "job_id": "43d25b45-cdf7-4bec-9a10-364db8e838ff"
+ },
+ {
+  "id": "barracks_2",
+  "kind": "single",
+  "files": [
+   "barracks_2"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Barracks (training camp of a young hero commander), stage 2 of 10 — a small field camp: two chunky canvas army tents side by side, a wooden pull-up bar, a short log fence and a stack of round training stones; it occupies about half of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "6ea4ec08-a9cc-49c9-9931-1331a837d7b2"
+    }
+   ]
+  }
+ },
+ {
+  "id": "barracks_3",
+  "kind": "single",
+  "files": [
+   "barracks_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Barracks (training camp of a young hero commander), stage 3 of 10 — a small sturdy wooden log barracks with a plank roof and a big wooden door, a pull-up bar and a straw training dummy beside it; it occupies most of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "6ea4ec08-a9cc-49c9-9931-1331a837d7b2"
+    }
+   ]
+  }
+ },
+ {
+  "id": "barracks_4",
+  "kind": "single",
+  "files": [
+   "barracks_4"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Barracks (training camp of a young hero commander), stage 4 of 10 — a wooden log barracks surrounded by a short pointed-log palisade with an open gate, a training dummy and a small wooden watch post; it occupies most of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "6ea4ec08-a9cc-49c9-9931-1331a837d7b2"
+    }
+   ]
+  }
+ },
+ {
+  "id": "barracks_5",
+  "kind": "single",
+  "files": [
+   "barracks_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Barracks (training camp of a young hero commander), stage 5 of 10 — a small stone fortress with thick grey-violet stone walls, two round corner towers with red cone roofs and a big wooden gate; it occupies most of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "6ea4ec08-a9cc-49c9-9931-1331a837d7b2"
+    }
+   ]
+  }
+ },
+ {
+  "id": "barracks_6",
+  "kind": "single",
+  "files": [
+   "barracks_6"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Barracks (training camp of a young hero commander), stage 6 of 10 — a bigger stone fortress with four round towers with red cone roofs, battlements, an inner training yard with a small cannon; it occupies most of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "6ea4ec08-a9cc-49c9-9931-1331a837d7b2"
+    }
+   ]
+  }
+ },
+ {
+  "id": "barracks_7",
+  "kind": "single",
+  "files": [
+   "barracks_7"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Barracks (training camp of a young hero commander), stage 7 of 10 — a stone fortress wall at the back with a big arched tank hangar in front: rounded metal roof, open doors, a chunky toy tank peeking out; it occupies almost the whole tile, rising taller. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "6ea4ec08-a9cc-49c9-9931-1331a837d7b2"
+    }
+   ]
+  }
+ },
+ {
+  "id": "barracks_8",
+  "kind": "single",
+  "files": [
+   "barracks_8"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Barracks (training camp of a young hero commander), stage 8 of 10 — a tank hangar beside a small training ground with tyre tracks, a dirt ramp, sandbag walls and a round water tower; it occupies almost the whole tile, rising taller. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "6ea4ec08-a9cc-49c9-9931-1331a837d7b2"
+    }
+   ]
+  }
+ },
+ {
+  "id": "barracks_9",
+  "kind": "single",
+  "files": [
+   "barracks_9"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Barracks (training camp of a young hero commander), stage 9 of 10 — a compact military base: a headquarters building with a radio antenna, a tank hangar, a watchtower and sandbag walls; it occupies almost the whole tile, rising taller. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "6ea4ec08-a9cc-49c9-9931-1331a837d7b2"
+    }
+   ]
+  }
+ },
+ {
+  "id": "barracks_10",
+  "kind": "single",
+  "files": [
+   "barracks_10"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Barracks (training camp of a young hero commander), stage 10 of 10 — a grand military base filling the whole tile: big headquarters with a blue roof and a radar dish, two hangars, a watchtower, a chunky toy tank and a jeep parked in front; it occupies the whole tile, tall and impressive. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "6ea4ec08-a9cc-49c9-9931-1331a837d7b2"
+    }
+   ]
+  }
+ },
+ {
+  "id": "academy_2",
+  "kind": "single",
+  "files": [
+   "academy_2"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Academy of knowledge (school of a young hero), stage 2 of 10 — an open wooden shelter with a plank roof over two small school desks and a blank chalkboard on an easel, with the small stone campfire ring beside it; it occupies about half of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "43d25b45-cdf7-4bec-9a10-364db8e838ff"
+    }
+   ]
+  }
+ },
+ {
+  "id": "academy_3",
+  "kind": "single",
+  "files": [
+   "academy_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Academy of knowledge (school of a young hero), stage 3 of 10 — a small one-room wooden schoolhouse with a red roof, square windows and a little brass bell above the door; it occupies most of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "43d25b45-cdf7-4bec-9a10-364db8e838ff"
+    }
+   ]
+  }
+ },
+ {
+  "id": "academy_4",
+  "kind": "single",
+  "files": [
+   "academy_4"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Academy of knowledge (school of a young hero), stage 4 of 10 — a bigger stone-and-wood schoolhouse with a tall bell tower with a brass bell and a big globe on a stand by the entrance; it occupies most of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "43d25b45-cdf7-4bec-9a10-364db8e838ff"
+    }
+   ]
+  }
+ },
+ {
+  "id": "academy_5",
+  "kind": "single",
+  "files": [
+   "academy_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Academy of knowledge (school of a young hero), stage 5 of 10 — a stone library with tall arched windows, two columns at the entrance, stacks of chunky books visible through the windows and a blue roof; it occupies most of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "43d25b45-cdf7-4bec-9a10-364db8e838ff"
+    }
+   ]
+  }
+ },
+ {
+  "id": "academy_6",
+  "kind": "single",
+  "files": [
+   "academy_6"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Academy of knowledge (school of a young hero), stage 6 of 10 — the stone library grown with a side wing and a big globe on top of a small roof dome; it occupies most of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "43d25b45-cdf7-4bec-9a10-364db8e838ff"
+    }
+   ]
+  }
+ },
+ {
+  "id": "academy_7",
+  "kind": "single",
+  "files": [
+   "academy_7"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Academy of knowledge (school of a young hero), stage 7 of 10 — a grand university hall with columns, wide entrance steps, two wings, a dome and a round stained-glass window; it occupies almost the whole tile, rising taller. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "43d25b45-cdf7-4bec-9a10-364db8e838ff"
+    }
+   ]
+  }
+ },
+ {
+  "id": "academy_8",
+  "kind": "single",
+  "files": [
+   "academy_8"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Academy of knowledge (school of a young hero), stage 8 of 10 — the university hall plus a laboratory annex with a glass roof, glowing green flasks visible inside and a small chimney with a puff of steam; it occupies almost the whole tile, rising taller. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "43d25b45-cdf7-4bec-9a10-364db8e838ff"
+    }
+   ]
+  }
+ },
+ {
+  "id": "academy_9",
+  "kind": "single",
+  "files": [
+   "academy_9"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Academy of knowledge (school of a young hero), stage 9 of 10 — a university campus with a white observatory tower whose domed roof is open with a telescope poking out; it occupies almost the whole tile, rising taller. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "43d25b45-cdf7-4bec-9a10-364db8e838ff"
+    }
+   ]
+  }
+ },
+ {
+  "id": "academy_10",
+  "kind": "single",
+  "files": [
+   "academy_10"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Academy of knowledge (school of a young hero), stage 10 of 10 — a grand academy campus filling the whole tile: university hall, library wing and a huge observatory dome with a big brass telescope pointing at the sky, a small planet model on a pedestal; it occupies the whole tile, tall and impressive. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "43d25b45-cdf7-4bec-9a10-364db8e838ff"
+    }
+   ]
+  }
+ },
+ {
+  "id": "workshop_2",
+  "kind": "single",
+  "files": [
+   "workshop_2"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Workshop of a young engineer, stage 2 of 10 — a small wooden shed workshop with an open front showing a workbench with a vise, tools hanging on the wall, big gears leaning outside and a red toolbox; it occupies about half of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "0dd22e80-90e8-4fa5-95ef-b56902bebb2d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "workshop_3",
+  "kind": "single",
+  "files": [
+   "workshop_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Workshop of a young engineer, stage 3 of 10 — a stone-and-wood blacksmith forge with a chimney, glowing orange coals, an anvil on a tree stump in front and a water barrel; it occupies most of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "0dd22e80-90e8-4fa5-95ef-b56902bebb2d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "workshop_4",
+  "kind": "single",
+  "files": [
+   "workshop_4"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Workshop of a young engineer, stage 4 of 10 — the forge with a big wooden water wheel on its side turning in a little blue stream, gears connected to it; it occupies most of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "0dd22e80-90e8-4fa5-95ef-b56902bebb2d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "workshop_5",
+  "kind": "single",
+  "files": [
+   "workshop_5"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Workshop of a young engineer, stage 5 of 10 — a two-storey brick workshop with big brass gears on the wall, a small crane hook and crates of parts; it occupies most of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "0dd22e80-90e8-4fa5-95ef-b56902bebb2d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "workshop_6",
+  "kind": "single",
+  "files": [
+   "workshop_6"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Workshop of a young engineer, stage 6 of 10 — a metal machine hall with a sawtooth roof, a conveyor belt with gears, a chimney and an open garage door with a lathe inside; it occupies most of the tile. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "0dd22e80-90e8-4fa5-95ef-b56902bebb2d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "workshop_7",
+  "kind": "single",
+  "files": [
+   "workshop_7"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Workshop of a young engineer, stage 7 of 10 — a workshop with an electric lab wing: a tall copper coil tower with small friendly blue sparks, cables to the roof and glowing light bulbs; it occupies almost the whole tile, rising taller. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "0dd22e80-90e8-4fa5-95ef-b56902bebb2d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "workshop_8",
+  "kind": "single",
+  "files": [
+   "workshop_8"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Workshop of a young engineer, stage 8 of 10 — the electric lab with a big round generator drum, power cables on poles, solar panels on the roof and glowing blue windows; it occupies almost the whole tile, rising taller. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "0dd22e80-90e8-4fa5-95ef-b56902bebb2d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "workshop_9",
+  "kind": "single",
+  "files": [
+   "workshop_9"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Workshop of a young engineer, stage 9 of 10 — a robot factory: a large hall with a conveyor belt carrying cute toy robot parts, a robotic arm on the roof and two chimneys; it occupies almost the whole tile, rising taller. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "0dd22e80-90e8-4fa5-95ef-b56902bebb2d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "workshop_10",
+  "kind": "single",
+  "files": [
+   "workshop_10"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the same building at stage 1 — match the exact grass tile shape, tile size, camera angle and overall scale; the building has grown since then.\n\nIsometric game asset for a kids' base-building game: Workshop of a young engineer, stage 10 of 10 — a grand robot factory complex filling the whole tile: two halls, a big robotic arm, a giant friendly robot statue at the gate, conveyor bridges and glowing blue windows; it occupies the whole tile, tall and impressive. It stands on a single rounded square grass tile with thick soft edges, fixed three-quarter isometric view from the upper right.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a building sprite on a game map; each stage must look like the same building grown bigger.\nConstraints: no flag or flagpole, no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow, nothing outside the single tile.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "0dd22e80-90e8-4fa5-95ef-b56902bebb2d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "flag_up",
+  "kind": "single",
+  "files": [
+   "flag_up"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a single chunky wooden flagpole with a red #E2453C cloth flag with a white star raised at the very top, waving proudly, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_hay",
+  "kind": "sheet2x2",
+  "files": [
+   "farm_hay_0",
+   "farm_hay_1",
+   "farm_hay_2",
+   "farm_hay_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Hay», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): a small pile of golden hay with a pitchfork stuck in it.\nCell 2 (top right): a tall rounded haystack.\nCell 3 (bottom left): an open wooden hay shed on posts full of hay bales.\nCell 4 (bottom right): a red wooden barn with open doors and hay bales inside.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_corn",
+  "kind": "sheet2x2",
+  "files": [
+   "farm_corn_0",
+   "farm_corn_1",
+   "farm_corn_2",
+   "farm_corn_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Corn», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): a small patch of three young corn plants.\nCell 2 (top right): a garden bed with a row of tall corn with yellow cobs.\nCell 3 (bottom left): a small corn field with several rows.\nCell 4 (bottom right): a big corn field with a friendly straw scarecrow.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_garden",
+  "kind": "sheet2x2",
+  "files": [
+   "farm_garden_0",
+   "farm_garden_1",
+   "farm_garden_2",
+   "farm_garden_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Vegetable garden», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): a tiny garden patch with carrots and a cabbage.\nCell 2 (top right): two neat wooden raised garden beds with vegetables.\nCell 3 (bottom left): a small greenhouse with glass panels and plants inside.\nCell 4 (bottom right): a big greenhouse with red tomatoes inside and garden beds around it.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_chickens",
+  "kind": "sheet2x2",
+  "files": [
+   "farm_chickens_0",
+   "farm_chickens_1",
+   "farm_chickens_2",
+   "farm_chickens_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Chickens», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): two chunky cute chickens and a little feed bowl.\nCell 2 (top right): a small wooden chicken coop with a ramp and chickens around it.\nCell 3 (bottom left): a bigger coop with a fenced run and many chickens.\nCell 4 (bottom right): a poultry farm: a large coop, a fenced yard, many chickens and yellow chicks.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_rabbits",
+  "kind": "sheet2x2",
+  "files": [
+   "farm_rabbits_0",
+   "farm_rabbits_1",
+   "farm_rabbits_2",
+   "farm_rabbits_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Rabbits», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): two fluffy cute rabbits with a carrot.\nCell 2 (top right): a small wooden rabbit hutch with rabbits.\nCell 3 (bottom left): a bigger rabbit house with a fenced lawn.\nCell 4 (bottom right): a rabbit farm: several hutches, a fenced lawn and many rabbits.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_bees",
+  "kind": "sheet2x2",
+  "files": [
+   "farm_bees_0",
+   "farm_bees_1",
+   "farm_bees_2",
+   "farm_bees_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Bees», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): one wooden beehive with a few chunky cartoon bees.\nCell 2 (top right): two beehives among flowers.\nCell 3 (bottom left): five beehives in a row among flowers.\nCell 4 (bottom right): a small wooden honey house with beehives and honey jars.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_goats",
+  "kind": "sheet2x2",
+  "files": [
+   "farm_goats_0",
+   "farm_goats_1",
+   "farm_goats_2",
+   "farm_goats_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Goats», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): two cute goats.\nCell 2 (top right): a small wooden fenced pen with goats.\nCell 3 (bottom left): a small goat shed with a pen and goats.\nCell 4 (bottom right): a goat farm with a shed, a pen, a haystack and several goats.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_pigs",
+  "kind": "sheet2x2",
+  "files": [
+   "farm_pigs_0",
+   "farm_pigs_1",
+   "farm_pigs_2",
+   "farm_pigs_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Pigs», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): two cute pink pigs by a little mud puddle.\nCell 2 (top right): a fenced pig pen with pigs.\nCell 3 (bottom left): a wooden pigsty with pigs.\nCell 4 (bottom right): a big pig farm with a wooden barn, a fenced yard and many pigs.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_cow",
+  "kind": "sheet2x2",
+  "files": [
+   "farm_cow_0",
+   "farm_cow_1",
+   "farm_cow_2",
+   "farm_cow_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Cow», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): one cute black-and-white cow.\nCell 2 (top right): a small wooden cowshed with the cow.\nCell 3 (bottom left): the cowshed with three cows.\nCell 4 (bottom right): a dairy farm: a red barn with a silo, milk cans and cows.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_horse",
+  "kind": "sheet2x2",
+  "files": [
+   "farm_horse_0",
+   "farm_horse_1",
+   "farm_horse_2",
+   "farm_horse_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Horse», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): one cute brown horse.\nCell 2 (top right): a small wooden stable with the horse.\nCell 3 (bottom left): the stable plus a small wooden carriage.\nCell 4 (bottom right): a horse ranch with a stable, a fenced paddock and two horses.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_mill",
+  "kind": "sheet2x2",
+  "files": [
+   "farm_mill_0",
+   "farm_mill_1",
+   "farm_mill_2",
+   "farm_mill_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Windmill», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): a small wooden windmill.\nCell 2 (top right): the wooden windmill with bigger sails.\nCell 3 (bottom left): a windmill on a round stone tower.\nCell 4 (bottom right): a stone windmill bakery with sacks of flour and loaves of bread.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_tractor",
+  "kind": "sheet2x2",
+  "files": [
+   "farm_tractor_0",
+   "farm_tractor_1",
+   "farm_tractor_2",
+   "farm_tractor_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Tractor», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): a cute chunky red tractor.\nCell 2 (top right): the same red tractor with a small wooden trailer hitched behind.\nCell 3 (bottom left): the same red tractor and trailer, now with a plough attached.\nCell 4 (bottom right): the same red tractor with oversized rear wheels, trailer and plough.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_tree",
+  "kind": "sheet2x2",
+  "files": [
+   "deco_tree_0",
+   "deco_tree_1",
+   "deco_tree_2",
+   "deco_tree_3"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "4k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.\n\nA 2×2 sprite sheet of four isometric game assets for a kids' base-building game: the growth stages of «Tree», each on its own small round grass pad with a soft thick edge, fixed three-quarter isometric view facing lower left. Every asset is centered in its own quarter of the image at the same scale and camera angle, with wide even gutters of plain background between them; no borders, no frames, no captions.\nCell 1 (top left): a small mound of soil with a tiny green sprout.\nCell 2 (top right): a young sapling tied to a wooden stake.\nCell 3 (bottom left): a young leafy tree.\nCell 4 (bottom right): a big round leafy tree.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5 everywhere.\nUse case: upgrade levels of one item; the four cells will be cut into separate sprites.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow; each cell is clearly bigger or more developed than the previous one.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "farm_well",
+  "kind": "single",
+  "files": [
+   "farm_well"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a round stone water well with a little wooden roof and a bucket, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_fence",
+  "kind": "single",
+  "files": [
+   "deco_fence"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a short section of wooden picket fence, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_flowers",
+  "kind": "single",
+  "files": [
+   "deco_flowers"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a small flower bed with red, yellow and blue flowers, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_lanterns",
+  "kind": "single",
+  "files": [
+   "deco_lanterns"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: two wooden posts with warm glowing lanterns, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_rocks",
+  "kind": "single",
+  "files": [
+   "deco_rocks"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a cluster of three chunky grey-violet rocks, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_tent",
+  "kind": "single",
+  "files": [
+   "deco_tent"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a small cosy camping tent in blue with an open flap, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_pine",
+  "kind": "single",
+  "files": [
+   "deco_pine"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a chunky green pine tree, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_sandbags",
+  "kind": "single",
+  "files": [
+   "deco_sandbags"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a curved low wall of stacked sandbags, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_pond",
+  "kind": "single",
+  "files": [
+   "deco_pond"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a small round pond with blue water, lily pads and reeds, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_pier",
+  "kind": "single",
+  "files": [
+   "deco_pier"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a short wooden pier on posts over a little patch of blue water, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_flag_tower",
+  "kind": "single",
+  "files": [
+   "deco_flag_tower"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a tall wooden tower with a platform and a ladder, an empty flagpole on top, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_bridge",
+  "kind": "single",
+  "files": [
+   "deco_bridge"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a small arched stone bridge over a little blue stream, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_watchtower",
+  "kind": "single",
+  "files": [
+   "deco_watchtower"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a wooden watchtower on four legs with a roof and a ladder, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_dino_skeleton",
+  "kind": "single",
+  "files": [
+   "deco_dino_skeleton"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a museum-style dinosaur skeleton on a low stone plinth, friendly and not scary, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_lighthouse",
+  "kind": "single",
+  "files": [
+   "deco_lighthouse"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a red-and-white striped lighthouse on rocks with a glowing lamp, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_radar",
+  "kind": "single",
+  "files": [
+   "deco_radar"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a big rotating radar dish antenna on a metal base, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_triceratops",
+  "kind": "single",
+  "files": [
+   "deco_triceratops"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a cute friendly toy triceratops dinosaur, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_trex",
+  "kind": "single",
+  "files": [
+   "deco_trex"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a cute friendly toy tyrannosaurus dinosaur, big head, tiny arms, smiling, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_mosasaurus",
+  "kind": "single",
+  "files": [
+   "deco_mosasaurus"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a small round lake with blue water and a friendly mosasaurus (long jaw, flippers) poking its head out, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_rocket",
+  "kind": "single",
+  "files": [
+   "deco_rocket"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. \n\nIsometric game asset for a kids' base-building game: a tall white-and-red rocket standing on a launch pad with a small service tower, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deco_statue",
+  "kind": "single",
+  "files": [
+   "deco_statue"
+  ],
+  "params": {
+   "model": "nano_banana_3",
+   "resolution": "2k",
+   "aspect_ratio": "1:1",
+   "prompt": "Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building. Image 2: the hero — the statue shows this boy's face, haircut and pose, carved in stone.\n\nIsometric game asset for a kids' base-building game: a grey-violet stone statue of the hero from Image 2 in his heroic fists-on-hips pose on a square stone pedestal, standing on a small round grass pad with a soft thick edge, fixed three-quarter isometric view, facing lower left.\nStyle: stylized 3D render, chunky toy-like proportions, soft rounded bevels, matte vinyl-toy surfaces, soft global illumination, warm key light from the upper left, gentle rim light, short soft contact shadow only. Palette: stone #8E8A96, wood #8B4A2B, grass #7DB84A, accents red #E2453C and blue #2F6FDB.\nPlain flat light background #EEF2F5, the asset centered with generous empty space around it.\nUse case: a sprite placed on a game map, part of a consistent series.\nConstraints: no text, no letters, no numbers, no logos, no national insignia, no people unless described, no long cast shadow.",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "7f2495b9-dc6d-4455-b8e8-3785aa4b823c"
+    },
+    {
+     "role": "image_references",
+     "value": "fd7e11fe-23fb-4105-8196-84d5a09b72d5"
+    }
+   ]
+  }
+ }
+]
