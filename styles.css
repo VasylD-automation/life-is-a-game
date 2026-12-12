@@ -44,6 +44,9 @@ h1, h2, h3 { margin: 12px 0 8px; } h2 small, h1 small { font-size: .7em; opacity
 .pic.sm { width: 36px; height: 36px; font-size: 26px; } .pic.md { width: 64px; height: 64px; font-size: 48px; }
 .pic.lg { width: 96px; height: 96px; font-size: 70px; } .pic.xl { width: 130px; height: 130px; font-size: 96px; }
 .pic.xxl { width: 200px; height: 200px; font-size: 150px; margin: auto; }
+/* dream cards: square illustrations, rounded like a photo pinned to the board */
+.pic.card-pic.lg { width: 140px; height: 140px; } .pic.card-pic.xl { width: 240px; height: 240px; }
+.pic.card-pic img { object-fit: cover; border-radius: 16px; box-shadow: 0 3px 0 #0002; }
 
 /* base */
 .basename { text-align: center; font-size: 1.6em; text-shadow: 0 2px 0 #fff; }
@@ -151,6 +154,7 @@ label { font-size: .9em; }
 .honor.open .hbody { grid-template-rows: 1fr; }
 .hbody p { margin: 10px 0 0; }
 .sheet textarea { font: inherit; width: 100%; padding: 12px; border-radius: 14px; border: 3px solid #0002; }
+.dream .stars { max-width: 100%; word-break: break-all; text-align: center; }  /* 12 stars wrap instead of spilling out of the card */
 
 /* math training */
 .node.avail { background: #fff3c4; outline: 4px solid #f9a825; }
