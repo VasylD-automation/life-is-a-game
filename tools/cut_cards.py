@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Аркуш карток (квадратні сцени на світлому фоні) → окремі квадратні PNG.
 
-python3 tools/cut_cards.py 3x2 sheet.png OUT_DIR id1 id2 ... [--size 512]
+python3 tools/cut_cards.py 3x2 sheet.png OUT_DIR id1 id2 ... [--size 512] [--prefix dream_]  (для знахідок: --prefix "")
 Клітинки — зліва направо, згори вниз. Кожна картка обрізається по своїй сцені (без полів фону),
 до квадрата по центру, і стискається pngquant.
 """
@@ -33,6 +33,9 @@ def card(cell: Image.Image, size: int) -> Image.Image:
 def main():
     args = sys.argv[1:]
     size = 512
+    prefix = "dream_"
+    if "--prefix" in args:
+        i = args.index("--prefix"); prefix = args[i + 1]; del args[i:i + 2]
     if "--size" in args:
         i = args.index("--size"); size = int(args[i + 1]); del args[i:i + 2]
     grid, src, out, *ids = args
@@ -43,7 +46,7 @@ def main():
     for cid, cell in zip(ids, cells):
         if not cid or cid == "-":
             continue
-        p = Path(out) / f"dream_{cid}.png"
+        p = Path(out) / f"{prefix}{cid}.png"
         card(cell, size).save(p)
         if shutil.which("pngquant"):
             subprocess.run(["pngquant", "--quality=70-92", "--speed=1", "--force", "--output", str(p), str(p)])
