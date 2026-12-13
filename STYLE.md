@@ -43,7 +43,11 @@ Constraints: no long cast shadow, no characters, no text, no logos or insignia, 
 
 Розмір будівлі росте зі стадією: стадія 1 займає приблизно половину плитки, стадія 10 — всю плитку й тягнеться вгору. Плитка завжди та сама. На Казармі **немає прапора** — він окремий спрайт (`flag_up.png` / `flag_down.png`).
 
-### Техніка / юніт (на маленькому круглому п'єдесталі)
+### Техніка / юніт (з 13.12 — БЕЗ підставки)
+
+З 13.12 техніка стоїть на площадках (бетон, вода, платформи), тому трав'яний кружок під нею прибрано. Нові юніти: замість «standing on a small round grass pad…» писати «standing directly on the plain background with only a small soft contact shadow under its wheels/tracks»; кораблі — «hull cut cleanly at the waterline with a thin band of white foam». Шаблон нижче — історичний, з підставкою.
+
+### Техніка / юніт (старий шаблон, з підставкою)
 
 ```text
 Image 1: style reference only — match the rendering, materials, bevels, lighting and colour palette; do not copy the building.

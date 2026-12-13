@@ -373,7 +373,7 @@ function yardScreen() {
   const placed = [...have, ...its.filter(i => !owned(i))].slice(0, y.slots.length).map((it, n) => ({ it, at: y.slots[n] }));
   const spark = S.spark; S.spark = null;
   return `<div class="yardbox"><button class="yardback" data-a="go" data-v="base">⬅ База</button><h2 class="yardname">${y.icon} ${esc(y.name)}</h2>
-    <div class="yardwrap"><div class="yard" style="background-image:url('assets/backgrounds/${y.bg}')">
+    <div class="yardwrap"><div class="yard ${y.shadow ? 'shadow' : ''} ${y.id === 'harbor' || y.id === 'farm' ? 'sway' : ''}" style="background-image:url('assets/backgrounds/${y.bg}');--a:${y.anchor ?? 0.85}">
     ${placed.sort((a, b) => a.at[1] - b.at[1]).map(({ it, at: [x, yy, sz] }, n) => {
       const mine = owned(it), up = S.inventory[it.id]?.upgrade || 0;
       return `<button class="spr ${mine ? '' : 'sil'} ${spark === it.id ? 'spark' : ''}" data-a="yardItem" data-v="${it.id}"
