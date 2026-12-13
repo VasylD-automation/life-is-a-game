@@ -36,7 +36,7 @@ MODEL = {"figure": "isnet-general-use", "building": "u2net", "item": "u2net"}
 def kind_of(name: str) -> str:
     if name.startswith(("outfit_", "family_")):
         return "figure"
-    if name.startswith(("barracks_", "academy_", "workshop_")):
+    if name.startswith(("barracks_", "academy_", "workshop_", "bank_")):
         return "building"
     return "item"
 
@@ -45,11 +45,11 @@ def folder_of(name: str) -> str:
     """Підпапка assets/ — як у app.js (FOLDER, buildingPic, family)."""
     if name.startswith(("outfit_", "hammer_")):
         return "outfits"
-    if name.startswith(("barracks_", "academy_", "workshop_", "flag_")):
+    if name.startswith(("barracks_", "academy_", "workshop_", "bank_", "flag_")):
         return "buildings"
     if name.startswith(("farm_", "deco_", "family_")):
         return "decor"
-    if name.startswith("bg_"):
+    if name.startswith(("bg_", "yard_")):
         return "backgrounds"
     if name.startswith("dream_"):
         return "dreams"
