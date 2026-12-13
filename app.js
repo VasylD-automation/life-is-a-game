@@ -466,6 +466,7 @@ const myArmy = () => markArmy(defCfg, catalog.items, S.inventory, new Set([...C.
 function minePic(p, cls = '') {
   if (p.t === 'K') return itemPic(heroOutfit(), 0, cls);
   if (p.id) return itemPic(ITEM[p.id], p.up || 0, cls);
+  if (p.t === 'P' && !p.promoted) return pic('defense/ally_p.png', defCfg.pieces.P.icon, cls);
   return `<span class="pic ${cls}"><i>${defCfg.pieces[p.promoted ? 'Q' : p.t].icon}</i></span>`;
 }
 const pieceLabel = p => p.t === 'K' ? esc(S.kid.heroName || defCfg.pieces.K.name) : p.id ? esc(itemName(ITEM[p.id])) : esc(defCfg.pieces[p.t].name);
