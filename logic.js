@@ -125,7 +125,9 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
 
   return {
     xp, lv, heroLevel: lvls.reduce((a, b) => a + b, 0), total, streaks,
-    perfectWeeks, trophies, coins: earned - spent - banked, earned, spent, flagDown,
+    perfectWeeks, trophies, coins: earned - spent - banked, earned, spent,
+    earnedBy: { habits: total * COINS.mission + streakBonuses * COINS.streak7, math: mathS?.coins || 0, english: engS?.coins || 0,
+      bank: bankS?.interest || 0, trophies: trophies.length * COINS.trophy }, flagDown,
     stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS,
     todayHabits: list.filter(h => h.active !== false && (h.weekly
       ? (h.days || []).includes(weekday(today)) && ![...Array(weekday(today) - 1)].some((_, i) => done(h, addDays(weekStart(today), i)))
@@ -295,6 +297,8 @@ export function makeProblem(skill, ctx) {
 }
 
 // Everything about math comes from the records: rewards for the first N trainings a day, mastery, placement.
+// Mastery reward by skill difficulty (skill.coins), session.masteryCoins as a fallback
+export const masteryCoins = (skill, cfg) => skill?.coins ?? cfg.session.masteryCoins;
 export function mathState(records, cfg, today = ymd()) {
   const ss = cfg.session, byId = Object.fromEntries(cfg.skills.map(s => [s.id, s]));
   const passed = new Set(), trained = [], perDay = {}, runs = {};
@@ -304,7 +308,7 @@ export function mathState(records, cfg, today = ymd()) {
     perDay[m.day] = (perDay[m.day] || 0) + 1;
     runs[m.skill] = (runs[m.skill] || 0) + 1;
     if (perDay[m.day] <= ss.rewardedPerDay) { coins += ss.coins; xp += ss.xp; if (m.day === today) rewardedToday++; }
-    if (m.correct >= ss.masteryCorrect && !trained.includes(m.skill)) { trained.push(m.skill); coins += ss.masteryCoins; }
+    if (m.correct >= ss.masteryCorrect && !trained.includes(m.skill)) { trained.push(m.skill); coins += masteryCoins(byId[m.skill], cfg); }
   }
   // A skill passed by placement also passes every skill it builds on
   for (const id of [...passed]) for (let q = byId[id]?.requires; q && !passed.has(q); q = byId[q]?.requires) passed.add(q);
@@ -324,12 +328,13 @@ export function reviewCard(card, known, today, s) {
 }
 // Words introduced today: their 🇺🇦→🇬🇧 card was created for tomorrow and never answered.
 export const newToday = (cards, today) => Object.entries(cards).filter(([id, c]) => id.endsWith('_uk') && c.due === addDays(today, 1) && !c.ok && !c.miss).length;
-export function englishQueue(cards, cfg, today, extraNew = 0) {
+// newPerDay: the parent's setting (kids/{kidId}/prefs/english), english.json by default
+export function englishQueue(cards, cfg, today, extraNew = 0, newPerDay = cfg.settings.newPerDay) {
   const s = cfg.settings, order = Object.fromEntries(cfg.words.map((w, i) => [w.id, i]));
   const due = Object.entries(cards).filter(([id, c]) => c.due <= today && order[id.replace(/_(en|uk)$/, '')] != null)
     .map(([id, c]) => ({ word: id.replace(/_(en|uk)$/, ''), dir: id.slice(-2), due: c.due }))
     .sort((a, b) => a.due.localeCompare(b.due) || order[a.word] - order[b.word]).slice(0, s.maxCards);
-  const room = Math.min(s.maxCards - due.length + extraNew, Math.max(0, s.newPerDay - newToday(cards, today)) + extraNew);
+  const room = Math.min(s.maxCards - due.length + extraNew, Math.max(0, newPerDay - newToday(cards, today)) + extraNew);
   const fresh = cfg.words.filter(w => !cards[w.id + '_en']).slice(0, Math.max(0, room)).map(w => ({ word: w.id, dir: 'en', isNew: true }));
   return [...due.map(({ word, dir }) => ({ word, dir })), ...fresh];
 }
@@ -370,4 +375,23 @@ export function bankState(deposits, bank, today = ymd()) {
     trophies: { bankFirst: deposits.length > 0, bankInterest: interest > 0,
       bankPatient: deposits.some(d => depositTerms(d, today, bank) >= 4), bankBanker: interest >= 500 },
   };
+}
+
+// Coins earned per calendar week (Mon–Sun) by source, newest first: the difference of totals computed as of each week's end.
+// shortcut: English card state has no history, so a card counts from its last update (`at`); milestone coins can land a week late.
+export function weeklyEarnings(input, weeks = 4) {
+  const today = input.today || ymd();
+  const upTo = asOf => {
+    const before = d => d <= asOf, cards = Object.fromEntries(Object.entries(input.cards || {}).filter(([, c]) => !c.at || before(String(c.at).slice(0, 10))));
+    return compute({ ...input, today: asOf, cards,
+      log: Object.fromEntries(Object.entries(input.log || {}).filter(([d]) => before(d))),
+      math: (input.math || []).filter(m => before(m.day)), english: (input.english || []).filter(x => before(x.day)),
+      bank: (input.bank || []).filter(x => before(x.day)) }).earnedBy;
+  };
+  return [...Array(weeks)].map((_, k) => {
+    const start = addDays(weekStart(today), -7 * k), end = k ? addDays(start, 6) : today;
+    const a = upTo(end), b = upTo(addDays(start, -1));
+    const by = Object.fromEntries(Object.keys(a).map(src => [src, a[src] - b[src]]));
+    return { start, by, total: Object.values(by).reduce((x, y) => x + y, 0) };
+  });
 }

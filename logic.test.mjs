@@ -56,7 +56,7 @@ assert.equal(compute({ habits, log: { ...fl, '2026-12-10': { morning: e } }, kid
 console.log('logic ok');
 
 // ---------- math ----------
-import { makeProblem, mathState, nounForm, compute as compute2 } from './logic.js';
+import { makeProblem, mathState, nounForm, masteryCoins, compute as compute2 } from './logic.js';
 const mathCfg = JSON.parse(readFileSync(new URL('./math.json', import.meta.url)));
 const all = new Set(mathCfg.skills.map(s => s.id));
 for (const s of mathCfg.skills) for (const easy of [false, true]) for (let i = 0; i < 200; i++) {
@@ -86,10 +86,13 @@ const ms = mathState([
 assert.ok(ms.placementDone && ms.passed.has('mul3_4') && ms.passed.has('add10'), 'ancestors passed');
 assert.ok(ms.mastered.has('div_table') && ms.current === null);
 assert.deepEqual(ms.trained, ['div_table']);
-assert.equal(ms.coins, 2 * ss.coins + ss.masteryCoins); assert.equal(ms.xp, 2 * ss.xp); assert.equal(ms.rewardedToday, 2);
+const skillCoins = id => mathCfg.skills.find(s => s.id === id).coins;
+assert.ok(skillCoins('div_table') > 0 && skillCoins('div_table') !== ss.masteryCoins, 'div_table has its own coins');
+assert.equal(ms.coins, 2 * ss.coins + skillCoins('div_table')); assert.equal(ms.xp, 2 * ss.xp); assert.equal(ms.rewardedToday, 2);
 assert.ok(ms.open.has('mul_round') && ms.open.has('order'));
 const c2 = compute2({ habits: {}, log: {}, kid: { startDate: '2026-12-12' }, today: '2026-12-12', math: [rec('2026-12-12', 'add10', 8)], mathCfg });
-assert.equal(c2.xp[ss.branch], ss.xp); assert.equal(c2.coins, ss.coins + ss.masteryCoins);
+assert.equal(c2.xp[ss.branch], ss.xp); assert.equal(c2.coins, ss.coins + skillCoins('add10'));
+assert.equal(masteryCoins({}, mathCfg), ss.masteryCoins); // fallback
 console.log('math ok');
 
 // ---------- English flashcards ----------
@@ -144,6 +147,9 @@ console.log('math ok');
   assert.ok(after.learned.includes(W[0].id));
   // old cards without best use step
   assert.equal(reviewCard({ step: 3, ok: 0, miss: 0 }, false, T, es).best, 3);
+  // the parent's newPerDay overrides english.json
+  assert.equal(englishQueue({}, eng, T, 0, 5).length, 5);
+  assert.equal(englishQueue({}, eng, T, 0, 20).length, 20);
   console.log('english ok');
 }
 
@@ -172,4 +178,26 @@ console.log('math ok');
   assert.equal(after.coins, before.coins - 100 - 50 + 54 + 3 * 20); // 3 bank trophies ×20
   assert.equal(after.spent, 40);
   console.log('bank ok');
+}
+
+// ---------- Weekly earnings by source ----------
+{
+  const { weeklyEarnings, compute: c } = await import('./logic.js');
+  const cat = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url)));
+  const add10 = mathCfg.skills.find(s => s.id === 'add10').coins;
+  const input = { today: '2026-12-23', kid: { startDate: '2026-11-30' }, spend: [{ price: 999 }],
+    habits: { h: { branch: 'sila', xp: 5, days: [1, 2, 3, 4, 5, 6, 7] } },
+    log: { '2026-12-08': { h: { doneAt: 'x' } }, '2026-12-09': { h: { doneAt: 'x' } }, '2026-12-15': { h: { doneAt: 'x' } } },
+    math: [{ day: '2026-12-16', skill: 'add10', correct: 8, total: 10, at: '2026-12-16T10' }], mathCfg,
+    english: [{ day: '2026-12-22', cards: 6 }], englishCfg: JSON.parse(readFileSync(new URL('./english.json', import.meta.url))), cards: {},
+    bank: [{ amount: 100, day: '2026-12-01' }], bankCfg: cat.bank };
+  const w = weeklyEarnings(input);
+  assert.deepEqual(w.map(x => x.start), ['2026-12-21', '2026-12-14', '2026-12-07', '2026-11-30']);
+  assert.deepEqual(w[0].by, { habits: 0, math: 0, english: 15, bank: 5, trophies: 0 });
+  assert.deepEqual(w[1].by, { habits: 10, math: 15 + add10, english: 0, bank: 5, trophies: 0 });
+  assert.deepEqual(w[2].by, { habits: 20, math: 0, english: 0, bank: 5, trophies: 40 }); // «first» + «first interest»
+  assert.deepEqual(w[3].by, { habits: 0, math: 0, english: 0, bank: 0, trophies: 20 }); // «first deposit»
+  const all = c(input).earnedBy; // everything happened inside these 4 weeks
+  assert.equal(w.reduce((a, x) => a + x.total, 0), Object.values(all).reduce((a, b) => a + b, 0));
+  console.log('weekly ok');
 }

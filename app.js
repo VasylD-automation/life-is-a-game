@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, reviewCard, englishQueue, englishState, depositValue } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, reviewCard, englishQueue, englishState, depositValue } from './logic.js';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 const fb = DEMO ? await import('./demo.js') : await loadSdk();
@@ -123,6 +123,7 @@ fb.onAuthStateChanged(auth, async user => {
     fb.onSnapshot(kcol(db, 'words'), asMap('words')),
     fb.onSnapshot(kcol(db, 'english'), asMap('english')),
     fb.onSnapshot(kcol(db, 'bank'), asMap('bank')),
+    fb.onSnapshot(kref(db, 'prefs', 'english'), s => { S.engPrefs = s.data() || {}; render(); }),
     fb.onSnapshot(kcol(db, 'spend'), s => { S.spend = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }),
   ];
 });
@@ -162,10 +163,11 @@ function render() {
   renderQueued = true;
   requestAnimationFrame(() => { renderQueued = false; draw(); });
 }
+const calcInput = () => ({ habits: S.habits, log: S.log, spend: S.spend, kid: S.kid, today: today(), math: Object.values(S.math), mathCfg,
+  cards: S.words, english: Object.values(S.english), englishCfg: engCfg, bank: Object.values(S.bank), bankCfg: catalog.bank });
 function draw() {
   if (!S.kid) return;
-  C = compute({ habits: S.habits, log: S.log, spend: S.spend, kid: S.kid, today: today(), math: Object.values(S.math), mathCfg,
-    cards: S.words, english: Object.values(S.english), englishCfg: engCfg, bank: Object.values(S.bank), bankCfg: catalog.bank });
+  C = compute(calcInput());
   U = unlocks(catalog, C.lv);
   if (!$('#main')) $('#app').innerHTML = `<header id="top"></header><main id="main"></main><nav id="nav"></nav>`;
   document.body.dataset.biome = S.kid.biome || 'forest';
@@ -355,7 +357,7 @@ async function finishMath() {
     const k = skillOf(ms.skill);
     html = `<div class="center summary"><div class="logo">${mastered ? '🏅' : '🧮'}</div><h1>${ms.results.filter(Boolean).length} з ${ms.results.length}</h1>
       <p class="msg">${paid ? `+${ss.coins} 🪙 · +${ss.xp} 📜` : 'Монети на сьогодні вже зібрано — тренуйся для сили 💪'}</p>
-      ${mastered ? `<h1>Освоєно! ${k.icon} ${esc(k.name)}</h1><p class="msg">+${ss.masteryCoins} 🪙 · кубок «Майстер: ${esc(k.name)}»</p>` : ''}
+      ${mastered ? `<h1>Освоєно! ${k.icon} ${esc(k.name)}</h1><p class="msg">+${masteryCoins(k, mathCfg)} 🪙 · кубок «Майстер: ${esc(k.name)}»</p>` : ''}
       ${opened.length ? `<h3>🔓 Відкрилось</h3><div class="chips">${opened.map(o => `<span class="chip">${o.icon} ${esc(o.name)}</span>`).join('')}</div>` : ''}
       <div class="row"><button class="big go" data-a="mtrain" data-v="${ms.skill}">🔁 Ще раз</button><button class="big ghost" data-a="mdone">🌳 До дерева</button></div></div>`;
     if (mastered) { sound(SND.fanfare); confetti(60); } else sound(SND.buy);
@@ -406,6 +408,7 @@ function bankScreen() {
 }
 
 // ---------- English flashcards (english.json): flip, swipe ✅/🔁, browser voice ----------
+const newPerDay = () => S.engPrefs?.newPerDay ?? engCfg.settings.newPerDay;
 const WORD = Object.fromEntries(engCfg.words.map(w => [w.id, w]));
 let VOICE = null;
 function pickVoice() {
@@ -441,7 +444,7 @@ function englishScreen() {
       <div class="eans"><button class="again" data-a="eagain">🔁<small>Ще повторю</small></button><button class="go" data-a="eknow">✅<small>Знаю</small></button></div>
       <button class="ghost" data-a="equit">✖️ Завершити</button></div>`;
   }
-  const q = englishQueue(S.words, engCfg, today());
+  const q = englishQueue(S.words, engCfg, today(), 0, newPerDay());
   return `<h2>🇬🇧 Англійська</h2>
     <p class="msg">📚 Вивчено <b>${E.learned.length}</b> ${plural(E.learned.length, 'слово', 'слова', 'слів')} · 🔄 у роботі ${E.inWork} · 📅 сьогодні ${q.length} ${plural(q.length, 'картка', 'картки', 'карток')}</p>
     ${q.length ? `<button class="big go" data-a="estart">▶️ Почати</button>`
@@ -450,7 +453,7 @@ function englishScreen() {
     <div class="topics">${E.topics.map(t => `<div class="topic"><span>${t.icon} ${esc(t.name)}</span><span class="bar"><span style="width:${Math.round(100 * t.learned / t.total)}%"></span></span><small>${t.learned}/${t.total}</small></div>`).join('')}</div>`;
 }
 function startEnglish(extra) {
-  const queue = englishQueue(S.words, engCfg, today(), extra);
+  const queue = englishQueue(S.words, engCfg, today(), extra, newPerDay());
   if (!queue.length) return toast('Нових слів більше немає 🙂');
   S.es = { queue, i: 0, flipped: false, cards: 0, known: 0, local: { ...S.words } };
   S.screen = 'english'; sound([660, 880]); render();
@@ -632,7 +635,7 @@ function checkCelebrations() {
 
 // ---------- parent panel ----------
 function parentScreen() {
-  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', english: '🇬🇧 Англійська', spend: '🛒 Покупки' };
+  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', english: '🇬🇧 Англійська', spend: '🪙 Гроші' };
   const body = {
     today() {
       const t = today();
@@ -689,13 +692,18 @@ function parentScreen() {
       const E = C.english, started = engCfg.words.filter(w => S.words[w.id + '_en'] || S.words[w.id + '_uk']);
       const miss = w => (S.words[w.id + '_en']?.miss || 0) + (S.words[w.id + '_uk']?.miss || 0);
       return `<p>Вивчено <b>${E.learned.length}</b> з ${engCfg.words.length} · у роботі ${E.inWork} · на сьогодні ${E.dueToday} карток</p>
+        <h3>✨ Нових слів на день</h3><div class="prow"><input type="range" id="engNew" min="5" max="20" value="${newPerDay()}" oninput="this.nextElementSibling.textContent=this.value"><b>${newPerDay()}</b></div>
         <h3>😓 Важкі слова (🔁 ≥ 3 рази)</h3>${E.hard.map(id => { const w = WORD[id]; return `<div class="prow">${w.icon} <b>${esc(w.en)}</b> — ${esc(w.uk)} · 🔁 ${miss(w)}
           <button data-a="wreset" data-v="${id}">⏮️ Скинути на початок</button></div>`; }).join('') || '<p>Немає 🎉</p>'}
         <h3>⏮️ Скинути будь-яке слово</h3><div class="prow"><select id="wsel">${started.map(w => `<option value="${w.id}">${esc(w.en)} — ${esc(w.uk)}</option>`).join('')}</select>
           <button data-a="wreset">⏮️ Скинути</button></div>`;
     },
     spend() {
-      return `<p>Зароблено ${C.earned} 🪙 · витрачено ${C.spent} 🪙 · баланс ${C.coins} 🪙</p>` + S.spend.slice().sort((a, b) => String(b.at).localeCompare(a.at)).map(s => {
+      const SRC = { habits: '✅ Звички', math: '🧮 Математика', english: '🇬🇧 Англійська', bank: '🏦 Відсотки', trophies: '🏆 Кубки' };
+      const wk = weeklyEarnings(calcInput());
+      return `<h3>🪙 Заробіток за тиждень</h3><table class="earn"><tr><th>Тиждень</th>${Object.values(SRC).map(t => `<th>${t}</th>`).join('')}<th>Разом</th></tr>
+        ${wk.map((w, i) => `<tr><td>${i ? `з ${w.start.slice(8)}.${w.start.slice(5, 7)}` : 'Цей'}</td>${Object.keys(SRC).map(k => `<td>${w.by[k] || '·'}</td>`).join('')}<td><b>${w.total}</b></td></tr>`).join('')}</table>
+        <p>Зароблено ${C.earned} 🪙 · витрачено ${C.spent} 🪙 · баланс ${C.coins} 🪙</p>` + S.spend.slice().sort((a, b) => String(b.at).localeCompare(a.at)).map(s => {
         const it = catalog.items.find(i => i.id === s.itemId);
         return `<div class="prow">${String(s.at).slice(0, 10)} ${it?.icon || ''} <b>${esc(it?.name || s.itemId)}</b> ${s.kind === 'upgrade' ? '★ покращення' : 'покупка'} · ${s.price} 🪙
           <button class="ghost" data-a="refund" data-v="${s.id}">↩️ Скасувати</button></div>`;
@@ -1005,6 +1013,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el.id === 'engNew') return fb.setDoc(fb.doc(pdb(), 'kids', S.kidId, 'prefs', 'english'), { newPerDay: +el.value }).then(() => toast(`✨ ${el.value} нових слів на день`)).catch(err => toast('⚠️ ' + err.message));
   if (el.dataset.a === 'dstars') return pupdate(fb.doc(pdb(), 'kids', S.kidId, 'dreams', el.dataset.v), { starsNeeded: +el.value });
   const f = el.dataset.c;
   if (!f) return;

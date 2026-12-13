@@ -240,3 +240,5 @@ label { font-size: .9em; }
 .prow.closed { opacity: .55; }
 .map { grid-template-columns: repeat(4, 1fr); } .map .hero { grid-column: 1 / -1; }
 @media (max-width: 700px) { .map { grid-template-columns: 1fr 1fr; } }
+#engNew { flex: 1; min-height: 48px; }
+.earn { width: 100%; border-collapse: collapse; background: #fff8; border-radius: 14px; font-size: 16px; } .earn th, .earn td { padding: 6px 4px; text-align: center; border-bottom: 1px solid #0001; } .earn th { font-size: 13px; }
