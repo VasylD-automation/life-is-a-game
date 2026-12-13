@@ -1,0 +1,346 @@
+{
+ "version": 1,
+ "notes": "Карта експедицій. Тип походу береться з площадки техніки (yards → type.yard). Нова знахідка або тип = рядок тут, код не міняється. Правила — SPEC.md, розділ «Експедиції».",
+ "settings": {
+  "days": [
+   1,
+   2,
+   3
+  ],
+  "maxActive": 3,
+  "dailyCapCoins": 15,
+  "upgradeBonusPerTrip": 1,
+  "rarityWeights": {
+   "common": 70,
+   "rare": 25,
+   "legendary": 5
+  },
+  "legendaryMinDays": 3,
+  "collectionTrophies": [
+   {
+    "id": "type_all",
+    "name": "Колекціонер: набір повний",
+    "coins": 20
+   },
+   {
+    "id": "finds_10",
+    "n": 10,
+    "coins": 20
+   },
+   {
+    "id": "finds_20",
+    "n": 20,
+    "coins": 30
+   },
+   {
+    "id": "finds_30",
+    "n": 30,
+    "coins": 50
+   }
+  ]
+ },
+ "types": [
+  {
+   "id": "fair",
+   "yard": "farm",
+   "icon": "🌾",
+   "name": "Ярмарок",
+   "verb": "продати врожай",
+   "coinsPerDay": 4,
+   "story": [
+    "Твоя ферма продала врожай на ярмарку.",
+    "Ярмарок був гамірний, усе розкупили."
+   ]
+  },
+  {
+   "id": "rescue",
+   "yard": "hangar",
+   "icon": "🚑",
+   "name": "Порятунок",
+   "verb": "допомогти в біді",
+   "coinsPerDay": 4,
+   "story": [
+    "Колона допомогла людям, що потрапили в халепу.",
+    "Рятувальники вдячні за допомогу."
+   ]
+  },
+  {
+   "id": "recon",
+   "yard": "airfield",
+   "icon": "🔭",
+   "name": "Розвідка",
+   "verb": "облетіти невідоме",
+   "coinsPerDay": 4,
+   "story": [
+    "Літаки облетіли нові землі й намалювали карту.",
+    "Розвідка принесла цікаві знахідки."
+   ]
+  },
+  {
+   "id": "trade",
+   "yard": "harbor",
+   "icon": "🚢",
+   "name": "Торгівля",
+   "verb": "торгувати морем",
+   "coinsPerDay": 4,
+   "story": [
+    "Кораблі обміняли товари в далекому порту.",
+    "Торговий похід вдався."
+   ]
+  },
+  {
+   "id": "science",
+   "yard": "lab",
+   "icon": "🔬",
+   "name": "Наука",
+   "verb": "досліджувати",
+   "coinsPerDay": 4,
+   "story": [
+    "Роботи провели дослід і записали результати.",
+    "Лабораторія зробила відкриття."
+   ]
+  }
+ ],
+ "finds": [
+  {
+   "id": "fair_honey",
+   "icon": "🍯",
+   "name": "Мед",
+   "fact": "Бджоли збирають нектар із тисяч квіток, щоб зробити мед.",
+   "rarity": "common",
+   "type": "fair"
+  },
+  {
+   "id": "fair_egg",
+   "icon": "🥚",
+   "name": "Яйця",
+   "fact": "Курка несе яйце приблизно раз на день.",
+   "rarity": "common",
+   "type": "fair"
+  },
+  {
+   "id": "fair_bread",
+   "icon": "🍞",
+   "name": "Хліб",
+   "fact": "Хліб печуть із борошна, води, дріжджів і солі.",
+   "rarity": "common",
+   "type": "fair"
+  },
+  {
+   "id": "fair_cheese",
+   "icon": "🧀",
+   "name": "Сир",
+   "fact": "Сир роблять із молока: воно скисає й твердіє.",
+   "rarity": "common",
+   "type": "fair"
+  },
+  {
+   "id": "fair_apple",
+   "icon": "🍎",
+   "name": "Золоте яблуко",
+   "fact": "Яблуні можуть родити десятки років.",
+   "rarity": "rare",
+   "type": "fair"
+  },
+  {
+   "id": "fair_harvest",
+   "icon": "🌽",
+   "name": "Рекордний урожай",
+   "fact": "Кукурудза може вирости вищою за дорослу людину.",
+   "rarity": "legendary",
+   "type": "fair"
+  },
+  {
+   "id": "rescue_first_aid",
+   "icon": "🩹",
+   "name": "Аптечка",
+   "fact": "Перша допомога може допомогти ще до приїзду лікаря.",
+   "rarity": "common",
+   "type": "rescue"
+  },
+  {
+   "id": "rescue_radio",
+   "icon": "📻",
+   "name": "Рація",
+   "fact": "Рація допомагає рятувальникам зв'язуватися там, де нема мережі.",
+   "rarity": "common",
+   "type": "rescue"
+  },
+  {
+   "id": "rescue_flashlight",
+   "icon": "🔦",
+   "name": "Ліхтар",
+   "fact": "Темної ночі ліхтар видно здалеку.",
+   "rarity": "common",
+   "type": "rescue"
+  },
+  {
+   "id": "rescue_rope",
+   "icon": "🪢",
+   "name": "Міцна мотузка",
+   "fact": "Альпіністи й рятувальники в’яжуть спеціальні вузли.",
+   "rarity": "common",
+   "type": "rescue"
+  },
+  {
+   "id": "rescue_puppy",
+   "icon": "🐶",
+   "name": "Врятоване цуценя",
+   "fact": "Рятувальники допомагають і людям, і тваринам.",
+   "rarity": "rare",
+   "type": "rescue"
+  },
+  {
+   "id": "rescue_medal_rescue",
+   "icon": "🎖️",
+   "name": "Медаль рятівника",
+   "fact": "Рятувальників нагороджують за відвагу.",
+   "rarity": "legendary",
+   "type": "rescue"
+  },
+  {
+   "id": "recon_old_map",
+   "icon": "🗺️",
+   "name": "Давня карта",
+   "fact": "Колись карти малювали вручну, а моряки довіряли їм життя.",
+   "rarity": "common",
+   "type": "recon"
+  },
+  {
+   "id": "recon_compass",
+   "icon": "🧭",
+   "name": "Старий компас",
+   "fact": "Стрілка компаса — магніт, що показує на північ.",
+   "rarity": "common",
+   "type": "recon"
+  },
+  {
+   "id": "recon_meteorite",
+   "icon": "☄️",
+   "name": "Уламок метеорита",
+   "fact": "Метеорити — шматки космічних скель, що долетіли до Землі.",
+   "rarity": "common",
+   "type": "recon"
+  },
+  {
+   "id": "recon_roman_coin",
+   "icon": "🪙",
+   "name": "Римська монета",
+   "fact": "Римська імперія карбувала монети з портретами імператорів.",
+   "rarity": "common",
+   "type": "recon"
+  },
+  {
+   "id": "recon_dino_bone",
+   "icon": "🦴",
+   "name": "Кістка динозавра",
+   "fact": "Динозаври вимерли близько 66 мільйонів років тому.",
+   "rarity": "rare",
+   "type": "recon"
+  },
+  {
+   "id": "recon_megalodon",
+   "icon": "🦈",
+   "name": "Зуб мегалодона",
+   "fact": "Мегалодон — один із найбільших хижаків за всю історію Землі.",
+   "rarity": "legendary",
+   "type": "recon"
+  },
+  {
+   "id": "trade_salt",
+   "icon": "🧂",
+   "name": "Сіль",
+   "fact": "Колись сіль цінували дуже високо, нею зберігали їжу.",
+   "rarity": "common",
+   "type": "trade"
+  },
+  {
+   "id": "trade_spice",
+   "icon": "🌶️",
+   "name": "Прянощі",
+   "fact": "Колись перець везли за тисячі кілометрів, тому він був дорогий.",
+   "rarity": "common",
+   "type": "trade"
+  },
+  {
+   "id": "trade_cocoa",
+   "icon": "🍫",
+   "name": "Какао",
+   "fact": "З какао-бобів, що ростуть у тропіках, роблять шоколад.",
+   "rarity": "common",
+   "type": "trade"
+  },
+  {
+   "id": "trade_silk",
+   "icon": "🧵",
+   "name": "Шовк",
+   "fact": "Великий шовковий шлях з'єднував Схід і Захід.",
+   "rarity": "common",
+   "type": "trade"
+  },
+  {
+   "id": "trade_amber",
+   "icon": "🟠",
+   "name": "Бурштин",
+   "fact": "Бурштин — скам'яніла смола дерев, їй мільйони років.",
+   "rarity": "rare",
+   "type": "trade"
+  },
+  {
+   "id": "trade_sea_chest",
+   "icon": "🧰",
+   "name": "Морський скарб",
+   "fact": "Торгові кораблі возили товари через океани сотні років.",
+   "rarity": "legendary",
+   "type": "trade"
+  },
+  {
+   "id": "science_magnet",
+   "icon": "🧲",
+   "name": "Магніт",
+   "fact": "У магніта два полюси; однакові відштовхуються, різні притягуються.",
+   "rarity": "common",
+   "type": "science"
+  },
+  {
+   "id": "science_gear",
+   "icon": "⚙️",
+   "name": "Шестерня",
+   "fact": "Шестерні передають рух і змінюють швидкість та силу.",
+   "rarity": "common",
+   "type": "science"
+  },
+  {
+   "id": "science_bulb",
+   "icon": "💡",
+   "name": "Лампочка",
+   "fact": "Лампочка світиться, коли через неї йде електричний струм.",
+   "rarity": "common",
+   "type": "science"
+  },
+  {
+   "id": "science_flask",
+   "icon": "🧪",
+   "name": "Колба",
+   "fact": "У лабораторіях дослід повторюють кілька разів, щоб перевірити результат.",
+   "rarity": "common",
+   "type": "science"
+  },
+  {
+   "id": "science_crystal",
+   "icon": "💎",
+   "name": "Кристал",
+   "fact": "Кристали ростуть повільно, коли мінерали осідають із води.",
+   "rarity": "rare",
+   "type": "science"
+  },
+  {
+   "id": "science_chip",
+   "icon": "🔌",
+   "name": "Мікросхема",
+   "fact": "У мікросхемі можуть бути мільярди крихітних транзисторів.",
+   "rarity": "legendary",
+   "type": "science"
+  }
+ ]
+}
