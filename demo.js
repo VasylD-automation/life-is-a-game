@@ -12,8 +12,10 @@ const DELETE = Symbol('delete');
 {
   const k = `kids/${KID_ID}`, day = n => addDays(ymd(), -n);
   for (let n = 1; n <= 40; n++) store.set(`${k}/log/${day(n)}`, { morning: { doneAt: day(n) + 'T08:00' } });
-  ['farm_hay', 'farm_corn', 'farm_chickens', 'motorcycle', 'jeep', 'biplane', 'fighter_spitfire', 'boat', 'steam_boat', 'robot_helper', 'robot_dog']
+  ['farm_hay', 'farm_corn', 'farm_chickens', 'farm_garden', 'motorcycle', 'jeep', 'armored_car', 'biplane', 'fighter_spitfire', 'seaplane', 'boat', 'steam_boat', 'robot_helper', 'robot_dog']
     .forEach((id, slot) => store.set(`${k}/inventory/${id}`, { boughtAt: day(20 - slot), upgrade: slot % 3, customName: '', slot }));
+  store.set(`${k}/trips/demo1`, { itemId: 'farm_hay', type: 'fair', days: 3, day: day(4), at: day(4) + 'T09:00' }); // back yesterday, not celebrated yet
+  store.set(`${k}/trips/demo2`, { itemId: 'jeep', type: 'rescue', days: 2, day: day(1), at: day(1) + 'T09:00' });     // back tomorrow
   store.set(`${k}/bank/demo1`, { amount: 100, day: day(30), at: day(30) + 'T10:00' });
 }
 

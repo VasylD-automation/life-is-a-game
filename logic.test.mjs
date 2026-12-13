@@ -193,11 +193,55 @@ console.log('math ok');
     bank: [{ amount: 100, day: '2026-12-01' }], bankCfg: cat.bank };
   const w = weeklyEarnings(input);
   assert.deepEqual(w.map(x => x.start), ['2026-12-21', '2026-12-14', '2026-12-07', '2026-11-30']);
-  assert.deepEqual(w[0].by, { habits: 0, math: 0, english: 15, bank: 5, trophies: 0 });
-  assert.deepEqual(w[1].by, { habits: 10, math: 15 + add10, english: 0, bank: 5, trophies: 0 });
-  assert.deepEqual(w[2].by, { habits: 20, math: 0, english: 0, bank: 5, trophies: 40 }); // «first» + «first interest»
-  assert.deepEqual(w[3].by, { habits: 0, math: 0, english: 0, bank: 0, trophies: 20 }); // «first deposit»
+  assert.deepEqual(w[0].by, { habits: 0, math: 0, english: 15, bank: 5, trips: 0, trophies: 0 });
+  assert.deepEqual(w[1].by, { habits: 10, math: 15 + add10, english: 0, bank: 5, trips: 0, trophies: 0 });
+  assert.deepEqual(w[2].by, { habits: 20, math: 0, english: 0, bank: 5, trips: 0, trophies: 40 }); // «first» + «first interest»
+  assert.deepEqual(w[3].by, { habits: 0, math: 0, english: 0, bank: 0, trips: 0, trophies: 20 }); // «first deposit»
   const all = c(input).earnedBy; // everything happened inside these 4 weeks
   assert.equal(w.reduce((a, x) => a + x.total, 0), Object.values(all).reduce((a, b) => a + b, 0));
   console.log('weekly ok');
+}
+
+// ---------- Expeditions ----------
+{
+  const L = await import('./logic.js');
+  const ex = JSON.parse(readFileSync(new URL('./expeditions.json', import.meta.url))), es = ex.settings;
+  const cat = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url)));
+  const T = '2026-12-13', fair = ex.types.find(t => t.id === 'fair');
+  // coins: coinsPerDay × days + bonus × upgrade
+  assert.equal(L.tripCoins(fair, 2, 3, ex), 4 * 2 + 3);
+  const trip = (id, itemId, days, day, at = day + 'T10:' + id) => ({ id, itemId, type: 'fair', days, day, at });
+  // ends, back, busy
+  const t1 = trip('a', 'farm_hay', 2, '2026-12-11');
+  assert.equal(L.tripEnd(t1), T); assert.ok(L.tripBack(t1, T)); assert.ok(!L.tripBack(t1, '2026-12-12'));
+  assert.ok(L.busyItems([t1], '2026-12-12').has('farm_hay')); assert.ok(!L.busyItems([t1], T).has('farm_hay'));
+  // candidates: bought, from the type's yard, at home
+  const inv = { farm_hay: {}, farm_corn: {}, jeep: {} };
+  assert.deepEqual(L.tripCandidates(fair, cat.items, inv, [t1], '2026-12-12').map(i => i.id), ['farm_corn']);
+  assert.deepEqual(L.tripCandidates(fair, cat.items, inv, [t1], '2026-12-12', new Set(['farm_corn'])).map(i => i.id), []);
+  // three trips returning the same day stay within the daily cap
+  const three = [trip('a', 'farm_hay', 3, '2026-12-10'), trip('b', 'farm_corn', 3, '2026-12-10'), trip('c', 'farm_garden', 3, '2026-12-10')];
+  const st = L.tripsState(three, ex, { farm_hay: 5 }, T);
+  assert.equal(st.tripCoins, es.dailyCapCoins); assert.equal(Object.values(st.per).reduce((a, p) => a + p.coins, 0), 15);
+  assert.equal(st.unclaimed.length, 3); assert.equal(st.active.length, 0);
+  // maxActive at a time
+  const act = [1, 2, 3].map(n => trip('x' + n, 'i' + n, 3, T));
+  assert.ok(!L.canStartTrip(act, ex, T)); assert.ok(L.canStartTrip(act.slice(0, 2), ex, T)); assert.ok(L.canStartTrip(act, ex, '2026-12-16'));
+  // finds: deterministic, of the trip's type, never legendary from 1–2 days
+  const f1 = L.tripFind(t1, ex);
+  assert.equal(L.tripFind({ ...t1 }, ex).id, f1.id); assert.equal(f1.type, 'fair');
+  for (let i = 0; i < 2000; i++) for (const days of [1, 2]) assert.notEqual(L.tripFind({ itemId: 'jeep', type: 'rescue', days, at: 'x' + i }, ex).rarity, 'legendary');
+  const r3 = [...Array(2000)].map((_, i) => L.tripFind({ itemId: 'jeep', type: 'rescue', days: 3, at: 'x' + i }, ex).rarity);
+  const share = r => r3.filter(x => x === r).length / r3.length;
+  assert.ok(share('legendary') > 0.02 && share('legendary') < 0.09, 'legendary ~5%'); assert.ok(share('common') > 0.62 && share('common') < 0.78, 'common ~70%');
+  // collection trophies: a full set of one type and 10 finds
+  const fairIds = ex.finds.filter(f => f.type === 'fair').map(f => f.id);
+  const many = []; for (let i = 0; many.length < 400 && i < 100000; i++) many.push({ id: 'm' + i, itemId: 'farm_hay', type: ex.types[i % 5].id, days: 3, day: '2026-11-01', at: 'm' + i });
+  const big = L.tripsState(many, ex, {}, T);
+  assert.ok(fairIds.every(id => big.found.has(id)), 'all fair finds after many trips');
+  assert.ok(big.trophies.some(t => t.id === 'type_all_fair') && big.trophies.some(t => t.id === 'finds_10'));
+  // compute: trip coins and collection trophy coins are in the balance
+  const c = L.compute({ habits: {}, log: {}, kid: { startDate: T }, today: T, trips: [{ ...t1 }], tripsCfg: ex, inventory: { farm_hay: { upgrade: 3 } } });
+  assert.equal(c.coins, 4 * 2 + 3); assert.equal(c.earnedBy.trips, 11);
+  console.log('trips ok');
 }

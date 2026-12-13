@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, reviewCard, englishQueue, englishState, depositValue } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue } from './logic.js';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 const fb = DEMO ? await import('./demo.js') : await loadSdk();
@@ -8,9 +8,9 @@ const auth = fb.getAuth(app), db = fb.getFirestore(app);
 // Second app instance = parent session on the kid's tablet (kid stays logged in), opened behind a PIN.
 const papp = DEMO ? app : fb.initializeApp(firebaseConfig, 'parent');
 const pauth = fb.getAuth(papp), pdbSecondary = fb.getFirestore(papp);
-const [catalog, dreamLib, honorLib, mathCfg, engCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json'].map(u => fetch(u).then(r => r.json())));
+const [catalog, dreamLib, honorLib, mathCfg, engCfg, exCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json', 'expeditions.json'].map(u => fetch(u).then(r => r.json())));
 
-const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, role: null, user: null,
+const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), role: null, user: null,
   kidId: KID_ID, parentUser: null, parentOpen: false, shopTab: 'hero', dreamCat: 'transport', hint: 0, ptab: 'today' };
 let C = null, U = null; // computed state + unlocks
 const $ = s => document.querySelector(s);
@@ -123,6 +123,7 @@ fb.onAuthStateChanged(auth, async user => {
     fb.onSnapshot(kcol(db, 'words'), asMap('words')),
     fb.onSnapshot(kcol(db, 'english'), asMap('english')),
     fb.onSnapshot(kcol(db, 'bank'), asMap('bank')),
+    fb.onSnapshot(kcol(db, 'trips'), asMap('trips')),
     fb.onSnapshot(kref(db, 'prefs', 'english'), s => { S.engPrefs = s.data() || {}; render(); }),
     fb.onSnapshot(kcol(db, 'spend'), s => { S.spend = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }),
   ];
@@ -164,7 +165,9 @@ function render() {
   requestAnimationFrame(() => { renderQueued = false; draw(); });
 }
 const calcInput = () => ({ habits: S.habits, log: S.log, spend: S.spend, kid: S.kid, today: today(), math: Object.values(S.math), mathCfg,
-  cards: S.words, english: Object.values(S.english), englishCfg: engCfg, bank: Object.values(S.bank), bankCfg: catalog.bank });
+  cards: S.words, english: Object.values(S.english), englishCfg: engCfg, bank: Object.values(S.bank), bankCfg: catalog.bank,
+  trips: tripsArr(), tripsCfg: exCfg, inventory: S.inventory });
+const tripsArr = () => Object.entries(S.trips).map(([id, t]) => ({ id, ...t }));
 function draw() {
   if (!S.kid) return;
   C = compute(calcInput());
@@ -179,13 +182,14 @@ function draw() {
     <span class="res" id="r-sila">⚔️ ${C.xp.sila}</span><span class="res" id="r-rozum">📜 ${C.xp.rozum}</span><span class="res" id="r-inzh">⚙️ ${C.xp.inzh}</span>
     <span class="res coin" id="r-coins">🪙 ${C.coins}</span><span class="res">🦸 ${C.heroLevel}</span>
     ${sila ? `<span class="res">🔥 ${sila.cur}${sila.shield ? ' 🛡️' : ''}</span>` : ''}<span class="res">⭐ ${C.stars}</span>`;
-  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['math', '🧮', 'Тренування'], ['english', '🇬🇧', 'Англійська'], ['trophies', '🏆', 'Кубки'], ['tech', '🔬', 'Технології'],
+  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['math', '🧮', 'Тренування'], ['english', '🇬🇧', 'Англійська'], ['map', '🗺️', 'Експедиції'], ['trophies', '🏆', 'Кубки'], ['tech', '🔬', 'Технології'],
     ['shop', '🛒', 'Магазин'], ['hero', '🦸', 'Герой'], ['dreams', '🌈', 'Мрії'], ['honor', '🛡️', 'Кодекс'], ['parent', '👨', 'Тато']];
   const left = C.todayHabits.filter(h => !h.needsParent && !S.log[today()]?.[h.id]).length;
   $('#nav').innerHTML = nav.map(([id, i, t]) => `<button class="${S.screen === id ? 'on' : ''}" data-a="go" data-v="${id}">${i}<small>${t}</small>${id === 'today' && left ? `<b class="badge">${left}</b>` : ''}</button>`).join('');
   if (S.screen === 'parent' && !S.parentOpen) S.screen = 'base';
   $('#main').innerHTML = SCREENS[S.screen]();
   checkCelebrations();
+  checkTrips();
 }
 
 const SCREENS = {
@@ -208,6 +212,7 @@ const SCREENS = {
       <div class="yards">${catalog.yards.map(y => { const its = yardItems(y.id); return `<button class="yardsign" data-a="yard" data-v="${y.id}"><span>${y.icon}</span><b>${esc(y.name)}</b><small>${its.filter(owned).length}/${its.length}</small></button>`; }).join('')}</div>
       <button class="big go" data-a="go" data-v="math">🧮 Тренування</button>
       <button class="big go" data-a="go" data-v="english">🇬🇧 Англійська</button>
+      <button class="big go" data-a="go" data-v="map">🗺️ Експедиції</button>
       <button class="big ghost" data-a="show">📸 Показати друзям</button>
     </section>`;
   },
@@ -228,7 +233,7 @@ const SCREENS = {
     return `<h2>🏆 Шафа з кубками</h2><div class="grid">${TROPHIES.map(t => {
       const on = C.trophies.includes(t.id);
       return `<div class="card trophy ${on ? '' : 'locked'}"><span class="pic xl"><i>${t.icon}</i></span><b>${t.name}</b><small>${TROPHY_HOW[t.id]}</small></div>`;
-    }).join('')}${C.math.trained.map(id => { const k = skillOf(id); return `<div class="card trophy"><span class="pic xl"><i>🏅</i></span><b>Майстер: ${esc(k.name)}</b><small>${k.icon} 🧮</small></div>`; }).join('')}${C.english.milestones.map(n => `<div class="card trophy"><span class="pic xl"><i>📚</i></span><b>Знаю ${n} ${plural(n, 'слово', 'слова', 'слів')}</b><small>🇬🇧</small></div>`).join('')}</div>`;
+    }).join('')}${C.math.trained.map(id => { const k = skillOf(id); return `<div class="card trophy"><span class="pic xl"><i>🏅</i></span><b>Майстер: ${esc(k.name)}</b><small>${k.icon} 🧮</small></div>`; }).join('')}${C.english.milestones.map(n => `<div class="card trophy"><span class="pic xl"><i>📚</i></span><b>Знаю ${n} ${plural(n, 'слово', 'слова', 'слів')}</b><small>🇬🇧</small></div>`).join('')}${C.trips.trophies.map(t => `<div class="card trophy"><span class="pic xl"><i>${t.icon}</i></span><b>${esc(t.name)}</b><small>📦 +${t.coins} 🪙</small></div>`).join('')}</div>`;
   },
   tech() {
     return `<h2>🔬 Технології <small>Академія ${C.lv.academy}</small></h2><div class="tree">${catalog.techBranches.map(br => `
@@ -275,6 +280,8 @@ const SCREENS = {
   math: mathScreen,
   english: englishScreen,
   yard: yardScreen,
+  map: mapScreen,
+  finds: findsScreen,
   bank: bankScreen,
   honor() {
     return `<h2>🛡️ Кодекс честі</h2><button class="big go" data-a="honorAdd">➕ Свій принцип</button>
@@ -377,12 +384,65 @@ function yardScreen() {
   return `<div class="yardbox"><button class="yardback" data-a="go" data-v="base">⬅ База</button><h2 class="yardname">${y.icon} ${esc(y.name)}</h2>
     <div class="yardwrap"><div class="yard ${y.shadow ? 'shadow' : ''} ${y.id === 'harbor' || y.id === 'farm' ? 'sway' : ''}" style="background-image:url('assets/backgrounds/${y.bg}');--a:${y.anchor ?? 0.85}">
     ${placed.sort((a, b) => a.at[1] - b.at[1]).map(({ it, at: [x, yy, sz] }, n) => {
-      const mine = owned(it), up = S.inventory[it.id]?.upgrade || 0;
-      return `<button class="spr ${mine ? '' : 'sil'} ${spark === it.id ? 'spark' : ''}" data-a="yardItem" data-v="${it.id}"
+      const mine = owned(it), up = S.inventory[it.id]?.upgrade || 0, away = C.trips.busy.has(it.id);
+      return `<button class="spr ${mine && !away ? '' : 'sil'} ${spark === it.id ? 'spark' : ''}" data-a="yardItem" data-v="${it.id}"
         style="left:${x}%;top:${yy}%;width:${sz}%;--s:${sz};z-index:${Math.round(yy)};animation-delay:-${(n * 0.37) % 3}s">${itemPic(it, up, '')}
-        ${mine ? '' : `<small>??? ${farAhead(it) ? '' : `· ${it.price} 🪙`}</small>`}</button>`;
+        ${away ? '<small>🧭 в поході</small>' : mine ? '' : `<small>??? ${farAhead(it) ? '' : `· ${it.price} 🪙`}</small>`}</button>`;
     }).join('')}
     </div></div></div>`;
+}
+
+// ---------- Expeditions (expeditions.json): map, trips, returns, finds ----------
+const TYPE = Object.fromEntries(exCfg.types.map(t => [t.id, t]));
+const RARITY = { common: 'звичайна', rare: '⭐ рідкісна', legendary: '🌟 легендарна' };
+const whenBack = n => n <= 0 ? 'вже вдома' : n === 1 ? 'завтра' : `через ${n} ${plural(n, 'день', 'дні', 'днів')}`;
+const findPic = (f, cls) => pic(`finds/${f.id}.png`, f.icon, cls);
+function mapScreen() {
+  const T = C.trips, n = exCfg.types.length;
+  return `<h2>🗺️ Карта експедицій <button class="ghost" data-a="go" data-v="finds">📦 Знахідки ${T.found.size}/${exCfg.finds.length}</button></h2>
+    <div class="tmap">${exCfg.types.map((ty, i) => {
+      const a = (i / n) * 2 * Math.PI - Math.PI / 2, open = yardItems(ty.yard).some(it => S.inventory[it.id]);
+      const away = T.active.filter(t => t.type === ty.id).length;
+      return `<button class="mpoint ${open ? '' : 'sil'}" data-a="mtype" data-v="${ty.id}" style="left:${50 + 34 * Math.cos(a)}%;top:${52 + 32 * Math.sin(a)}%">
+        <span>${ty.icon}</span><b>${esc(ty.name)}</b><small>${open ? esc(ty.verb) : '🔒'}</small>${away ? `<i class="badge">🧭${away}</i>` : ''}</button>`;
+    }).join('')}</div>
+    <h3>🧭 У поході ${T.active.length}/${exCfg.settings.maxActive}</h3>
+    ${T.active.map(t => { const it = catalog.items.find(i => i.id === t.itemId), ty = TYPE[t.type];
+      return `<div class="prow">${itemPic(it, S.inventory[it.id]?.upgrade || 0, 'sm')} <b>${esc(itemName(it))}</b> → ${ty.icon} ${esc(ty.name)} · повернеться ${whenBack(daysBetween(today(), tripEnd(t)))}</div>`; }).join('') || '<p class="hint">Тапни точку на карті, щоб відправити техніку в похід</p>'}`;
+}
+function tripSheet() {
+  const { type, item, days } = S.tp, ty = TYPE[type], it = catalog.items.find(i => i.id === item), up = S.inventory[item]?.upgrade || 0;
+  modal(`${itemPic(it, up, 'xxl')}<h2>${esc(itemName(it))} → ${ty.icon} ${esc(ty.name)}</h2><p>На скільки днів?</p>
+    <div class="presets days">${exCfg.settings.days.map(d => `<button class="${d === days ? 'go' : ''}" data-a="tdays" data-v="${d}">${d} ${plural(d, 'день', 'дні', 'днів')}<small>≈ ${Math.min(tripCoins(ty, d, up, exCfg), exCfg.settings.dailyCapCoins)} 🪙</small></button>`).join('')}</div>
+    <button class="big go" data-a="tgo">🚀 Вирушити!</button>`);
+}
+function checkTrips() {
+  const T = C.trips, list = T.unclaimed.filter(t => !S.seenTrips.has(t.id));
+  if (!list.length || !$('#modal').hidden) return;
+  list.forEach(t => S.seenTrips.add(t.id)); // shown once per session even if saving claimedDay fails
+  modal(`<h1>🎉 ${list.length > 1 ? 'Експедиції повернулись!' : 'Експедиція повернулась!'}</h1>${list.map(t => {
+    const ty = TYPE[t.type], it = catalog.items.find(i => i.id === t.itemId), p = T.per[t.id], f = p.find;
+    return `<div class="tripback">${itemPic(it, S.inventory[it.id]?.upgrade || 0, 'lg')}<p>${ty.icon} ${esc(ty.story[(t.days + t.itemId.length) % ty.story.length])}</p>
+      <h2>+${p.coins} 🪙</h2>${f ? `<div class="findcard ${f.rarity}">${findPic(f, 'xl')}<b>${esc(f.name)}</b><small>${RARITY[f.rarity]}</small><p class="fact">💡 ${esc(f.fact)}</p></div>` : ''}</div>`;
+  }).join('')}`);
+  sound(SND.fanfare); confetti(60);
+  const b = fb.writeBatch(db);
+  list.forEach(t => b.set(fb.doc(db, 'kids', S.kidId, 'trips', t.id), { claimedDay: today() }, { merge: true }));
+  b.commit().catch(e => toast('⚠️ ' + e.message));
+}
+function findsScreen() {
+  const F = C.trips.found;
+  return `<h2>📦 Знахідки ${F.size}/${exCfg.finds.length} <button class="ghost" data-a="go" data-v="map">🗺️ До карти</button></h2>${exCfg.types.map(ty => `<h3>${ty.icon} ${esc(ty.name)}</h3>
+    <div class="grid finds">${exCfg.finds.filter(f => f.type === ty.id).map(f => F.has(f.id)
+      ? `<div class="card findcard ${f.rarity}">${findPic(f, 'lg')}<b>${esc(f.name)}</b><small>${RARITY[f.rarity]}</small><p class="fact">${esc(f.fact)}</p></div>`
+      : `<div class="card locked">${findPic(f, 'lg')}<b>???</b></div>`).join('')}</div>`).join('')}`;
+}
+function tripsWeek() {
+  const T = C.trips, from = addDays(today(), -7), list = tripsArr().filter(t => t.day >= from).sort((a, b) => b.day.localeCompare(a.day));
+  const sum = list.reduce((a, t) => a + (T.per[t.id]?.coins || 0), 0);
+  return `<h3>🗺️ Походи за 7 днів · +${sum} 🪙</h3>${list.map(t => { const it = catalog.items.find(i => i.id === t.itemId), ty = TYPE[t.type], p = T.per[t.id];
+    return `<div class="prow">${t.day.slice(8)}.${t.day.slice(5, 7)} ${it?.icon || ''} <b>${esc(it ? itemName(it) : t.itemId)}</b> → ${ty?.icon} ${esc(ty?.name)}, ${t.days} дн. · ${p ? `+${p.coins} 🪙 · ${p.find?.icon || ''} ${esc(p.find?.name || '')}` : 'у дорозі'}</div>`; }).join('') || '<p>Походів не було</p>'}
+    <p class="hint">Усього з експедицій: ${T.coins} 🪙 (з кубками колекції)</p>`;
 }
 
 // ---------- Bank (catalog.bank): deposits grow every week; everything is computed from kids/{kidId}/bank ----------
@@ -699,11 +759,11 @@ function parentScreen() {
           <button data-a="wreset">⏮️ Скинути</button></div>`;
     },
     spend() {
-      const SRC = { habits: '✅ Звички', math: '🧮 Математика', english: '🇬🇧 Англійська', bank: '🏦 Відсотки', trophies: '🏆 Кубки' };
+      const SRC = { habits: '✅ Звички', math: '🧮 Математика', english: '🇬🇧 Англійська', bank: '🏦 Відсотки', trips: '🗺️ Походи', trophies: '🏆 Кубки' };
       const wk = weeklyEarnings(calcInput());
       return `<h3>🪙 Заробіток за тиждень</h3><table class="earn"><tr><th>Тиждень</th>${Object.values(SRC).map(t => `<th>${t}</th>`).join('')}<th>Разом</th></tr>
         ${wk.map((w, i) => `<tr><td>${i ? `з ${w.start.slice(8)}.${w.start.slice(5, 7)}` : 'Цей'}</td>${Object.keys(SRC).map(k => `<td>${w.by[k] || '·'}</td>`).join('')}<td><b>${w.total}</b></td></tr>`).join('')}</table>
-        <p>Зароблено ${C.earned} 🪙 · витрачено ${C.spent} 🪙 · баланс ${C.coins} 🪙</p>` + S.spend.slice().sort((a, b) => String(b.at).localeCompare(a.at)).map(s => {
+        ${tripsWeek()}<p>Зароблено ${C.earned} 🪙 · витрачено ${C.spent} 🪙 · баланс ${C.coins} 🪙</p>` + S.spend.slice().sort((a, b) => String(b.at).localeCompare(a.at)).map(s => {
         const it = catalog.items.find(i => i.id === s.itemId);
         return `<div class="prow">${String(s.at).slice(0, 10)} ${it?.icon || ''} <b>${esc(it?.name || s.itemId)}</b> ${s.kind === 'upgrade' ? '★ покращення' : 'покупка'} · ${s.price} 🪙
           <button class="ghost" data-a="refund" data-v="${s.id}">↩️ Скасувати</button></div>`;
@@ -912,6 +972,25 @@ const A = {
     const b = fb.writeBatch(db);
     open.forEach(([id]) => b.set(fb.doc(db, 'kids', S.kidId, 'bank', id), { closedDay: today() }, { merge: true }));
     b.commit().then(() => { sound(SND.buy); toast(`🪙 ${C.bank.inBank} повернулися в гаманець`); }).catch(e => toast('⚠️ ' + e.message));
+  },
+  mtype(d) {
+    const ty = TYPE[d.v];
+    if (!yardItems(ty.yard).some(i => S.inventory[i.id])) { sound([440, 554]); return toast(`🔒 Купи техніку для площадки «${catalog.yards.find(y => y.id === ty.yard).name}»`); }
+    if (!canStartTrip(tripsArr(), exCfg, today())) { sound(SND.no); return toast(`🧭 Уже ${exCfg.settings.maxActive} в дорозі — дочекайся повернення`); }
+    const can = tripCandidates(ty, catalog.items, S.inventory, tripsArr(), today());
+    if (!can.length) { sound(SND.no); return toast('🧭 Уся техніка цієї площадки вже в поході'); }
+    S.tp = { type: ty.id }; sound([660]);
+    modal(`<h2>${ty.icon} ${esc(ty.name)}: ${esc(ty.verb)}</h2><p>Кого відправимо?</p>
+      <div class="grid">${can.map(i => `<button class="card" data-a="tpick" data-v="${i.id}">${itemPic(i, S.inventory[i.id].upgrade || 0, 'lg')}<b>${esc(itemName(i))}</b></button>`).join('')}</div>`);
+  },
+  tpick(d) { S.tp.item = d.v; S.tp.days ??= exCfg.settings.days[0]; tripSheet(); sound([700]); },
+  tdays(d) { S.tp.days = +d.v; tripSheet(); sound([700]); },
+  tgo(_d, el) {
+    const { type, item, days } = S.tp, it = catalog.items.find(i => i.id === item);
+    fly(el, it.icon || TYPE[type].icon, `.mpoint[data-v="${type}"]`);
+    fb.setDoc(fb.doc(db, 'kids', S.kidId, 'trips', crypto.randomUUID()), { itemId: item, type, days, day: today(), at: iso() })
+      .then(() => { sound(SND.fanfare); confetti(30); toast(`🧭 ${itemName(it)} вирушає! Повернеться ${whenBack(days)}`); }).catch(e => toast('⚠️ ' + e.message));
+    S.tp = null; closeModal();
   },
   honorToggle(d, el) {
     S.honorOpen.has(d.v) ? S.honorOpen.delete(d.v) : S.honorOpen.add(d.v);

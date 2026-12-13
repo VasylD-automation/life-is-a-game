@@ -34,7 +34,7 @@ export const TROPHIES = [
 ];
 
 // habits: {id: habit}, log: {date: {habitId: entry}}, spend: [{price}], kid: {startDate, settings, starGifts}
-export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null }) {
+export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null, trips = [], tripsCfg = null, inventory = {} }) {
   const start = kid.startDate || today;
   const vacation = new Set(kid.settings?.vacation || []);
   const list = Object.entries(habits).map(([id, h]) => ({ id, ...h }));
@@ -106,6 +106,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   const sila = daily.filter(h => h.branch === 'sila');
   const bestSila = Math.max(0, ...sila.map(h => streaks[h.id].best));
   const bankS = bankCfg ? bankState(bank, bankCfg, today) : null;
+  const tripS = tripsCfg ? tripsState(trips, tripsCfg, Object.fromEntries(Object.entries(inventory).map(([id, v]) => [id, v.upgrade || 0])), today) : null;
   const trophyOk = {
     first: total > 0, morning7: bestSila >= 7, iron: bestSila >= 30, scholar: scholarWeeks > 0,
     engineer: inzhDone > 0, builder: lvls.some(l => l >= 3), commander: lvls.every(l => l >= 3),
@@ -114,7 +115,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   };
   const trophies = TROPHIES.filter(t => trophyOk[t.id]).map(t => t.id);
 
-  const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophies.length * COINS.trophy + (mathS?.coins || 0) + (engS?.coins || 0);
+  const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophies.length * COINS.trophy + (mathS?.coins || 0) + (engS?.coins || 0) + (tripS?.coins || 0);
   const spent = spend.reduce((a, s) => a + (s.price || 0), 0);
   // Money in the bank is not spendable: deposits leave the balance, closed ones come back with their interest
   const banked = bankS ? bankS.deposited - bankS.returned : 0;
@@ -127,8 +128,9 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
     xp, lv, heroLevel: lvls.reduce((a, b) => a + b, 0), total, streaks,
     perfectWeeks, trophies, coins: earned - spent - banked, earned, spent,
     earnedBy: { habits: total * COINS.mission + streakBonuses * COINS.streak7, math: mathS?.coins || 0, english: engS?.coins || 0,
-      bank: bankS?.interest || 0, trophies: trophies.length * COINS.trophy }, flagDown,
-    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS,
+      bank: bankS?.interest || 0, trips: tripS?.tripCoins || 0,
+      trophies: trophies.length * COINS.trophy + (tripS ? tripS.coins - tripS.tripCoins : 0) }, flagDown,
+    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS, trips: tripS,
     todayHabits: list.filter(h => h.active !== false && (h.weekly
       ? (h.days || []).includes(weekday(today)) && ![...Array(weekday(today) - 1)].some((_, i) => done(h, addDays(weekStart(today), i)))
       : isActive(h, today))).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
@@ -352,7 +354,7 @@ export function englishState(cards, sessions, cfg, today = ymd()) {
 }
 
 // ---------- Bank (catalog.bank): deposits grow by rate every termDays, compound, at least +1 ----------
-const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+export const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
 // Full terms a deposit has lain until `on` (a closed one stops at closedDay; an unfinished term pays nothing).
 export const depositTerms = (d, on, bank) => Math.max(0, Math.floor(daysBetween(d.day, d.closedDay && d.closedDay < on ? d.closedDay : on) / bank.termDays));
 export function depositValue(d, on, bank) {
@@ -386,7 +388,7 @@ export function weeklyEarnings(input, weeks = 4) {
     return compute({ ...input, today: asOf, cards,
       log: Object.fromEntries(Object.entries(input.log || {}).filter(([d]) => before(d))),
       math: (input.math || []).filter(m => before(m.day)), english: (input.english || []).filter(x => before(x.day)),
-      bank: (input.bank || []).filter(x => before(x.day)) }).earnedBy;
+      bank: (input.bank || []).filter(x => before(x.day)), trips: (input.trips || []).filter(x => before(x.day)) }).earnedBy;
   };
   return [...Array(weeks)].map((_, k) => {
     const start = addDays(weekStart(today), -7 * k), end = k ? addDays(start, 6) : today;
@@ -394,4 +396,49 @@ export function weeklyEarnings(input, weeks = 4) {
     const by = Object.fromEntries(Object.keys(a).map(src => [src, a[src] - b[src]]));
     return { start, by, total: Object.values(by).reduce((x, y) => x + y, 0) };
   });
+}
+
+// ---------- Expeditions (expeditions.json): trips of a few days, small coins and a find each ----------
+export const tripEnd = t => addDays(t.day, t.days);
+export const tripBack = (t, on) => tripEnd(t) <= on;
+export const busyItems = (trips, on) => new Set(trips.filter(t => !tripBack(t, on)).map(t => t.itemId));
+export const canStartTrip = (trips, cfg, on) => trips.filter(t => !tripBack(t, on)).length < cfg.settings.maxActive;
+// Bought items of the type's yard that are at home. `repair`: ids under repair (comes with base defense).
+export const tripCandidates = (type, items, inventory, trips, on, repair = new Set()) => {
+  const busy = busyItems(trips, on);
+  return items.filter(i => i.yard === type.yard && inventory[i.id] && !busy.has(i.id) && !repair.has(i.id));
+};
+export const tripCoins = (type, days, upgrade, cfg) => type.coinsPerDay * days + cfg.settings.upgradeBonusPerTrip * (upgrade || 0);
+// FNV-1a: a stable number in [0, 1) from a string, so the same trip record always brings the same find.
+const hash01 = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+export function tripFind(t, cfg) {
+  const s = cfg.settings, key = String(t.at) + t.itemId, pool = cfg.finds.filter(f => f.type === t.type);
+  const rarities = Object.entries(s.rarityWeights).filter(([r]) => (r !== 'legendary' || t.days >= s.legendaryMinDays) && pool.some(f => f.rarity === r));
+  let x = hash01(key) * rarities.reduce((a, [, w]) => a + w, 0), rarity = rarities[0][0];
+  for (const [r, w] of rarities) { if (x < w) { rarity = r; break; } x -= w; }
+  const of = pool.filter(f => f.rarity === rarity);
+  return of[Math.floor(hash01(key + '#') * of.length)];
+}
+// trips: [{ id, itemId, type, days, day, claimedDay?, at }]; upgrades: { itemId: level }
+export function tripsState(trips, cfg, upgrades = {}, today = ymd()) {
+  const s = cfg.settings, types = Object.fromEntries(cfg.types.map(t => [t.id, t]));
+  const back = trips.filter(t => tripBack(t, today) && types[t.type]).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  const per = {}, left = {}, found = new Set();
+  let coins = 0;
+  for (const t of back) { // coins land on the return day, at most dailyCapCoins a day
+    const end = tripEnd(t), want = tripCoins(types[t.type], t.days, upgrades[t.itemId], cfg);
+    const got = Math.min(want, left[end] ?? s.dailyCapCoins);
+    left[end] = (left[end] ?? s.dailyCapCoins) - got; coins += got;
+    const find = tripFind(t, cfg);
+    per[t.id] = { coins: got, find, end };
+    if (find) found.add(find.id);
+  }
+  const trophies = [];
+  for (const ct of s.collectionTrophies) {
+    if (ct.n == null) cfg.types.filter(ty => cfg.finds.filter(f => f.type === ty.id).every(f => found.has(f.id)))
+      .forEach(ty => trophies.push({ id: `${ct.id}_${ty.id}`, name: `${ct.name}: ${ty.name}`, icon: ty.icon, coins: ct.coins }));
+    else if (found.size >= ct.n) trophies.push({ id: ct.id, name: ct.name || `Знахідок: ${ct.n}`, icon: '📦', coins: ct.coins });
+  }
+  return { per, found, trophies, tripCoins: coins, coins: coins + trophies.reduce((a, t) => a + t.coins, 0),
+    active: trips.filter(t => !tripBack(t, today)), unclaimed: back.filter(t => !t.claimedDay), busy: busyItems(trips, today) };
 }

@@ -2,7 +2,7 @@ rules_version = '2';
 // «Життя — це гра»: SPEC.md §9.
 // Батько — повний доступ. Мама: створи в консолі users/{її UID} = { role: "parent", kidId: "mark" }.
 // Дитина: читає свою базу; пише лише log за СЬОГОДНІ (по одній місії без needsParent), inventory, spend (тільки нові),
-// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні), bank (вклад за сьогодні й одне закриття) та імена/костюм/емблему в kids/{kidId}.
+// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні), bank (вклад за сьогодні й одне закриття), trips (похід за сьогодні й одне повернення) та імена/костюм/емблему в kids/{kidId}.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -80,6 +80,16 @@ service cloud.firestore {
           && request.resource.data.correct is int && request.resource.data.correct >= 0
           && request.resource.data.correct <= request.resource.data.total
           && request.resource.data.get('placement', true) == true;
+      }
+
+      // Expeditions: the kid starts a trip only for today (1..3 days) and marks it claimed once (claimedDay = today). Deleting is for parents.
+      match /trips/{id} {
+        allow create: if isKid(kidId) && isToday(request.resource.data.day)
+          && request.resource.data.keys().hasOnly(['itemId', 'type', 'days', 'day', 'at'])
+          && request.resource.data.itemId is string && request.resource.data.type is string
+          && request.resource.data.days is int && request.resource.data.days >= 1 && request.resource.data.days <= 3;
+        allow update: if isKid(kidId) && !('claimedDay' in resource.data)
+          && changed().hasOnly(['claimedDay']) && isToday(request.resource.data.claimedDay);
       }
 
       // Bank: the kid opens a deposit only for today and closes it once (closedDay = today, nothing else changes). Deleting is for parents.
