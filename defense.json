@@ -1,0 +1,161 @@
+{
+ "version": 1,
+ "notes": "Оборона-шахи. Склад армії Марка береться з куплених речей площадок (pieces), ворог і складність — з levels. Нова армія чи рівень = рядок тут, код не міняється. Правила — SPEC.md, розділ «Оборона-шахи».",
+ "enemy": {
+  "name": "Іржавий легіон",
+  "icon": "🤖",
+  "note": "Робочий варіант: Марк має обрати ворога й назву сам."
+ },
+ "settings": {
+  "weekStartsMonday": true,
+  "battlesPerWeek": 1,
+  "maxPlies": 120,
+  "winCoinsBase": 20,
+  "winCoinsPerLevel": 3,
+  "drawCoins": 8,
+  "repair": {
+   "pct": 0.02,
+   "min": 3,
+   "max": 30,
+   "days": 1
+  },
+  "adaptive": {
+   "lossesInRowToEase": 2,
+   "ease": 1
+  },
+  "practice": {
+   "enabled": true,
+   "rewards": false,
+   "takeback": true
+  }
+ },
+ "pieces": {
+  "K": {
+   "icon": "🦸",
+   "name": "Герой",
+   "source": "hero"
+  },
+  "P": {
+   "icon": "💂",
+   "name": "Піхота",
+   "source": "free",
+   "base": 4,
+   "perItems": 3,
+   "itemsYard": "farm",
+   "max": 8,
+   "note": "Піхота безкоштовна й не ремонтується: 4 на старті, +1 за кожні 3 куплені речі на фермі, до 8."
+  },
+  "R": {
+   "icon": "🪖",
+   "name": "Танк",
+   "yard": "hangar",
+   "max": 2,
+   "moves": "тура"
+  },
+  "B": {
+   "icon": "✈️",
+   "name": "Літак",
+   "yard": "airfield",
+   "max": 2,
+   "moves": "офіцер"
+  },
+  "N": {
+   "icon": "🤖",
+   "name": "Робот",
+   "yard": "lab",
+   "max": 2,
+   "moves": "кінь"
+  },
+  "Q": {
+   "icon": "🚢",
+   "name": "Лінкор",
+   "yard": "harbor",
+   "max": 1,
+   "moves": "ферзь"
+  }
+ },
+ "levels": [
+  {
+   "level": 1,
+   "army": "KPPPP",
+   "depth": 1
+  },
+  {
+   "level": 2,
+   "army": "KPPPPPN",
+   "depth": 1
+  },
+  {
+   "level": 3,
+   "army": "KPPPPPPNB",
+   "depth": 2
+  },
+  {
+   "level": 4,
+   "army": "KPPPPPPNBR",
+   "depth": 2
+  },
+  {
+   "level": 5,
+   "army": "KPPPPPPPNBRR",
+   "depth": 2
+  },
+  {
+   "level": 6,
+   "army": "KPPPPPPPNNBRR",
+   "depth": 3
+  },
+  {
+   "level": 7,
+   "army": "KPPPPPPPPNNBBRR",
+   "depth": 3
+  },
+  {
+   "level": 8,
+   "army": "KQPPPPPPPNBRR",
+   "depth": 3
+  },
+  {
+   "level": 9,
+   "army": "KQPPPPPPPPNNBRR",
+   "depth": 3
+  },
+  {
+   "level": 10,
+   "army": "KQPPPPPPPPNNBBRR",
+   "depth": 3
+  }
+ ],
+ "trophies": [
+  {
+   "id": "first_win",
+   "name": "Перша оборона",
+   "rule": "перша перемога",
+   "coins": 20
+  },
+  {
+   "id": "wins_5",
+   "name": "Захисник бази",
+   "rule": "5 перемог",
+   "coins": 30
+  },
+  {
+   "id": "no_losses",
+   "name": "Без втрат",
+   "rule": "перемога, у якій не втрачено жодної техніки",
+   "coins": 30
+  },
+  {
+   "id": "level_5",
+   "name": "Генерал",
+   "rule": "перемога над ворогом 5 рівня",
+   "coins": 40
+  },
+  {
+   "id": "level_10",
+   "name": "Маршал",
+   "rule": "перемога над ворогом 10 рівня",
+   "coins": 80
+  }
+ ]
+}
