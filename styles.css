@@ -208,11 +208,17 @@ label { font-size: .9em; }
 .yardbox { position: relative; margin: -12px -16px -24px; }
 .yardwrap { height: calc(100dvh - 160px); overflow-x: auto; overflow-y: hidden; }
 .yard { position: relative; height: 100%; aspect-ratio: 16 / 9; margin: 0 auto; background: center / cover no-repeat, linear-gradient(#a5d6a7, #6d8b4e); container-type: inline-size; isolation: isolate; }
-.spr { position: absolute; transform: translate(-50%, -85%); padding: 0; background: none; box-shadow: none; min-height: 0; display: flex; flex-direction: column; align-items: center; }
-.spr .pic { width: 100%; height: auto; display: block; transform-origin: 50% 90%; animation: sway 3s ease-in-out infinite; animation-delay: inherit; }
-.spr .pic img { width: 100%; height: auto; display: block; }
+.spr { position: absolute; transform: translate(-50%, calc(var(--a) * -100%)); padding: 0; background: none; box-shadow: none; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.spr .pic { width: 100%; height: auto; display: block; transform-origin: 50% 90%; }
+/* ships rock and farm animals sway; tanks, planes and robots stand still on the ground */
+.yard.sway .spr .pic { animation: sway 3s ease-in-out infinite; animation-delay: inherit; }
+/* soft contact shadow where the object touches the ground (catalog yards[].shadow) */
+.yard.shadow .spr::before { content: ''; position: absolute; z-index: -1; left: 10%; width: 80%; height: 14%; top: calc(var(--a) * 100% - 10%); border-radius: 50%; background: radial-gradient(closest-side, #1e1e2866, #1e1e2800); }
+.yard.shadow .spr.sil::before { opacity: .4; }
+.spr .pic { aspect-ratio: 1 / 1; max-height: none; }  /* sprites are square: the anchor math needs height = width */
+.spr .pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .spr .pic i { font-size: calc(var(--s) * .55cqw); font-style: normal; }
-.spr.sil .pic { filter: grayscale(1) brightness(.3); opacity: .5; }
+.spr.sil .pic { filter: grayscale(1) brightness(.3); opacity: .35; }
 .spr small { position: absolute; bottom: 8%; font-size: clamp(11px, 1.2cqw, 16px); background: #fffc; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
 .spr.spark::after { content: '✨🌟✨'; position: absolute; top: 0; font-size: calc(var(--s) * .3cqw); animation: pop 1.2s ease-out forwards; pointer-events: none; }
 @keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
