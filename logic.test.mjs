@@ -193,10 +193,10 @@ console.log('math ok');
     bank: [{ amount: 100, day: '2026-12-01' }], bankCfg: cat.bank };
   const w = weeklyEarnings(input);
   assert.deepEqual(w.map(x => x.start), ['2026-12-21', '2026-12-14', '2026-12-07', '2026-11-30']);
-  assert.deepEqual(w[0].by, { habits: 0, math: 0, english: 15, bank: 5, trips: 0, trophies: 0 });
-  assert.deepEqual(w[1].by, { habits: 10, math: 15 + add10, english: 0, bank: 5, trips: 0, trophies: 0 });
-  assert.deepEqual(w[2].by, { habits: 20, math: 0, english: 0, bank: 5, trips: 0, trophies: 40 }); // «first» + «first interest»
-  assert.deepEqual(w[3].by, { habits: 0, math: 0, english: 0, bank: 0, trips: 0, trophies: 20 }); // «first deposit»
+  assert.deepEqual(w[0].by, { habits: 0, math: 0, english: 15, bank: 5, trips: 0, defense: 0, trophies: 0 });
+  assert.deepEqual(w[1].by, { habits: 10, math: 15 + add10, english: 0, bank: 5, trips: 0, defense: 0, trophies: 0 });
+  assert.deepEqual(w[2].by, { habits: 20, math: 0, english: 0, bank: 5, trips: 0, defense: 0, trophies: 40 }); // «first» + «first interest»
+  assert.deepEqual(w[3].by, { habits: 0, math: 0, english: 0, bank: 0, trips: 0, defense: 0, trophies: 20 }); // «first deposit»
   const all = c(input).earnedBy; // everything happened inside these 4 weeks
   assert.equal(w.reduce((a, x) => a + x.total, 0), Object.values(all).reduce((a, b) => a + b, 0));
   console.log('weekly ok');
@@ -244,4 +244,62 @@ console.log('math ok');
   const c = L.compute({ habits: {}, log: {}, kid: { startDate: T }, today: T, trips: [{ ...t1 }], tripsCfg: ex, inventory: { farm_hay: { upgrade: 3 } } });
   assert.equal(c.coins, 4 * 2 + 3); assert.equal(c.earnedBy.trips, 11);
   console.log('trips ok');
+}
+
+// ---------- Defense-chess ----------
+{
+  const L = await import('./logic.js');
+  const def = JSON.parse(readFileSync('./defense.json', 'utf8')), cat = JSON.parse(readFileSync('./catalog.json', 'utf8'));
+  assert.equal(L.weekId('2026-12-13'), '2026-W50'); assert.equal(L.weekId('2026-12-07'), '2026-W50'); assert.equal(L.weekId('2027-01-01'), '2026-W53');
+  assert.equal(L.weekId('2021-01-03'), '2020-W53'); assert.equal(L.weekId('2025-12-29'), '2026-W01');
+  // army: hero + 4 infantry with nothing bought
+  const types = a => a.map(p => p.t).join('');
+  assert.equal(types(L.markArmy(def, cat.items, {})), 'KPPPP');
+  // infantry: +1 per 3 farm items, up to 8; tanks: the 2 most expensive hangar items; queen: 1 ship
+  const inv = Object.fromEntries(['farm_hay', 'farm_corn', 'farm_garden', 'farm_chickens', 'farm_well', 'farm_rabbits', 'farm_bees',
+    'jeep', 'tank_t34', 'tank_light', 'boat', 'carrier', 'robot_dog'].map(id => [id, { upgrade: id === 'tank_t34' ? 2 : 0 }]));
+  const a = L.markArmy(def, cat.items, inv);
+  assert.equal(a.filter(p => p.t === 'P').length, 6); // 4 + floor(7 / 3)
+  assert.deepEqual(a.filter(p => p.t === 'R').map(p => [p.id, p.up]), [['tank_t34', 2], ['tank_light', 0]]);
+  assert.deepEqual(a.filter(p => p.t === 'Q').map(p => p.id), ['carrier']);
+  assert.deepEqual(a.filter(p => p.t === 'N').map(p => p.id), ['robot_dog']);
+  assert.equal(a.filter(p => p.t === 'B').length, 0);
+  // hit or repairing items stay home: the next most expensive steps in
+  assert.deepEqual(L.markArmy(def, cat.items, inv, new Set(['tank_t34', 'carrier'])).filter(p => 'RQ'.includes(p.t)).map(p => p.id), ['tank_light', 'jeep', 'boat']);
+  const allFarm = Object.fromEntries(cat.items.filter(i => i.yard === 'farm').map(i => [i.id, {}]));
+  assert.equal(L.markArmy(def, cat.items, allFarm).filter(p => p.t === 'P').length, 8);
+
+  // enemy level: start 1, +1 per win, draw keeps, 2 losses in a row -> -1 and the counter restarts
+  const B = (id, result, extra = {}) => ({ id, result, day: '2026-12-01', enemyLevel: 1, lost: [], ...extra });
+  assert.equal(L.enemyLevel([], def), 1);
+  assert.equal(L.enemyLevel([B('2026-W40', 'win'), B('2026-W41', 'win'), B('2026-W42', 'draw')], def), 3);
+  assert.equal(L.enemyLevel([B('2026-W40', 'win'), B('2026-W41', 'win'), B('2026-W42', 'loss')], def), 3);
+  assert.equal(L.enemyLevel([B('2026-W40', 'win'), B('2026-W41', 'win'), B('2026-W42', 'loss'), B('2026-W43', 'loss')], def), 2);
+  assert.equal(L.enemyLevel([B('2026-W40', 'win'), B('2026-W41', 'loss'), B('2026-W42', 'loss'), B('2026-W43', 'loss')], def), 1); // counter restarted, never below 1
+  assert.equal(L.enemyLevel([B('2026-W40', 'loss'), B('2026-W41', 'loss')], def), 1);
+  assert.equal(L.enemyLevel([...Array(14)].map((_, i) => B(`2026-W${10 + i}`, 'win')), def), 10);
+  assert.equal(L.enemyLevel([B('2026-W40', 'win'), B('2026-W50', 'win')], def, '2026-W50'), 2); // this week's battle does not count yet
+
+  // rewards and repairs
+  assert.equal(L.battleCoins('win', 1, def), 23); assert.equal(L.battleCoins('win', 10, def), 50);
+  assert.equal(L.battleCoins('draw', 4, def), 8); assert.equal(L.battleCoins('loss', 4, def), 0);
+  const item = id => cat.items.find(i => i.id === id);
+  assert.equal(L.repairCost(item('jeep'), def), 3); assert.equal(L.repairCost(item('tank_t34'), def), 8); assert.equal(L.repairCost(item('mech_giant'), def), 30);
+
+  const T = '2026-12-13';
+  const battles = [B('2026-W49', 'win', { day: '2026-12-05', enemyLevel: 5, lost: ['tank_t34', 'carrier'] }), B('2026-W50', 'loss', { day: '2026-12-12', enemyLevel: 6, lost: ['robot_dog'] })];
+  const repairs = [{ battleId: '2026-W49', itemId: 'tank_t34', cost: 8, day: '2026-12-12' }, { battleId: '2026-W49', itemId: 'carrier', cost: 30, day: '2026-12-13' }];
+  const d = L.defenseState(battles, [], def, T);
+  assert.deepEqual([...d.broken].sort(), ['carrier', 'robot_dog', 'tank_t34']);
+  assert.deepEqual(d.trophies.map(t => t.id), ['first_win', 'level_5']); // a win with losses is not «Без втрат»
+  assert.equal(d.played.id, '2026-W50'); assert.equal(d.level, 2);
+  const d2 = L.defenseState(battles, repairs, def, T);
+  assert.deepEqual([...d2.broken], ['robot_dog']); assert.deepEqual([...d2.repairing], ['carrier']); // T-34 is ready the next day
+  assert.deepEqual([...d2.down].sort(), ['carrier', 'robot_dog']);
+  assert.equal(L.defenseState([B('2026-W48', 'win')], [], def, T).trophies.some(t => t.id === 'no_losses'), true);
+  // compute: win coins and trophy coins in, repair costs out
+  const c = L.compute({ habits: {}, log: {}, kid: { startDate: T }, today: T, battles, repairs, defenseCfg: def });
+  assert.equal(c.earnedBy.defense, 20 + 3 * 5); assert.equal(c.earnedBy.trophies, 20 + 40);
+  assert.equal(c.coins, 35 + 60 - 38);
+  console.log('defense ok');
 }

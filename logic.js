@@ -34,7 +34,7 @@ export const TROPHIES = [
 ];
 
 // habits: {id: habit}, log: {date: {habitId: entry}}, spend: [{price}], kid: {startDate, settings, starGifts}
-export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null, trips = [], tripsCfg = null, inventory = {} }) {
+export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null, trips = [], tripsCfg = null, inventory = {}, battles = [], repairs = [], defenseCfg = null }) {
   const start = kid.startDate || today;
   const vacation = new Set(kid.settings?.vacation || []);
   const list = Object.entries(habits).map(([id, h]) => ({ id, ...h }));
@@ -107,6 +107,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   const bestSila = Math.max(0, ...sila.map(h => streaks[h.id].best));
   const bankS = bankCfg ? bankState(bank, bankCfg, today) : null;
   const tripS = tripsCfg ? tripsState(trips, tripsCfg, Object.fromEntries(Object.entries(inventory).map(([id, v]) => [id, v.upgrade || 0])), today) : null;
+  const defS = defenseCfg ? defenseState(battles, repairs, defenseCfg, today) : null;
   const trophyOk = {
     first: total > 0, morning7: bestSila >= 7, iron: bestSila >= 30, scholar: scholarWeeks > 0,
     engineer: inzhDone > 0, builder: lvls.some(l => l >= 3), commander: lvls.every(l => l >= 3),
@@ -115,8 +116,8 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   };
   const trophies = TROPHIES.filter(t => trophyOk[t.id]).map(t => t.id);
 
-  const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophies.length * COINS.trophy + (mathS?.coins || 0) + (engS?.coins || 0) + (tripS?.coins || 0);
-  const spent = spend.reduce((a, s) => a + (s.price || 0), 0);
+  const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophies.length * COINS.trophy + (mathS?.coins || 0) + (engS?.coins || 0) + (tripS?.coins || 0) + (defS?.coins || 0);
+  const spent = spend.reduce((a, s) => a + (s.price || 0), 0) + (defS?.repairSpent || 0);
   // Money in the bank is not spendable: deposits leave the balance, closed ones come back with their interest
   const banked = bankS ? bankS.deposited - bankS.returned : 0;
 
@@ -128,9 +129,9 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
     xp, lv, heroLevel: lvls.reduce((a, b) => a + b, 0), total, streaks,
     perfectWeeks, trophies, coins: earned - spent - banked, earned, spent,
     earnedBy: { habits: total * COINS.mission + streakBonuses * COINS.streak7, math: mathS?.coins || 0, english: engS?.coins || 0,
-      bank: bankS?.interest || 0, trips: tripS?.tripCoins || 0,
-      trophies: trophies.length * COINS.trophy + (tripS ? tripS.coins - tripS.tripCoins : 0) }, flagDown,
-    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS, trips: tripS,
+      bank: bankS?.interest || 0, trips: tripS?.tripCoins || 0, defense: defS?.battleCoins || 0,
+      trophies: trophies.length * COINS.trophy + (tripS ? tripS.coins - tripS.tripCoins : 0) + (defS ? defS.coins - defS.battleCoins : 0) }, flagDown,
+    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS, trips: tripS, defense: defS,
     todayHabits: list.filter(h => h.active !== false && (h.weekly
       ? (h.days || []).includes(weekday(today)) && ![...Array(weekday(today) - 1)].some((_, i) => done(h, addDays(weekStart(today), i)))
       : isActive(h, today))).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
@@ -388,7 +389,8 @@ export function weeklyEarnings(input, weeks = 4) {
     return compute({ ...input, today: asOf, cards,
       log: Object.fromEntries(Object.entries(input.log || {}).filter(([d]) => before(d))),
       math: (input.math || []).filter(m => before(m.day)), english: (input.english || []).filter(x => before(x.day)),
-      bank: (input.bank || []).filter(x => before(x.day)), trips: (input.trips || []).filter(x => before(x.day)) }).earnedBy;
+      bank: (input.bank || []).filter(x => before(x.day)), trips: (input.trips || []).filter(x => before(x.day)),
+      battles: (input.battles || []).filter(x => before(x.day)), repairs: (input.repairs || []).filter(x => before(x.day)) }).earnedBy;
   };
   return [...Array(weeks)].map((_, k) => {
     const start = addDays(weekStart(today), -7 * k), end = k ? addDays(start, 6) : today;
@@ -441,4 +443,56 @@ export function tripsState(trips, cfg, upgrades = {}, today = ymd()) {
   }
   return { per, found, trophies, tripCoins: coins, coins: coins + trophies.reduce((a, t) => a + t.coins, 0),
     active: trips.filter(t => !tripBack(t, today)), unclaimed: back.filter(t => !t.claimedDay), busy: busyItems(trips, today) };
+}
+
+// ---------- Defense-chess (defense.json): army, enemy level, rewards, repairs ----------
+// ISO week id "YYYY-Wnn" (weeks start on Monday): one battle per week, the id is the battle document id.
+export function weekId(day) {
+  const thu = addDays(weekStart(day), 3), y = thu.slice(0, 4);
+  return `${y}-W${pad(Math.floor(daysBetween(`${y}-01-01`, thu) / 7) + 1)}`;
+}
+// Mark's pieces: hero king, free infantry from farm purchases, and for R/B/N/Q the most expensive bought items of their yard.
+// down: item ids that cannot fight (hit, under repair, away on a trip). Returns [{ t, id?, up? }].
+export function markArmy(cfg, items, inventory, down = new Set()) {
+  const out = [{ t: 'K' }];
+  for (const [t, p] of Object.entries(cfg.pieces)) {
+    if (p.source === 'free') {
+      const farm = items.filter(i => i.yard === p.itemsYard && inventory[i.id]).length;
+      for (let n = Math.min(p.max, p.base + Math.floor(farm / p.perItems)); n > 0; n--) out.push({ t });
+    } else if (p.yard) items.filter(i => i.yard === p.yard && inventory[i.id] && !down.has(i.id))
+      .sort((a, b) => b.price - a.price).slice(0, p.max).forEach(i => out.push({ t, id: i.id, up: inventory[i.id].upgrade || 0 }));
+  }
+  return out;
+}
+// Enemy level for the week `beforeWeek` from earlier battles: +1 per win, the same after a draw, -ease after lossesInRowToEase losses in a row.
+export function enemyLevel(battles, cfg, beforeWeek = '9999') {
+  const top = Math.max(...cfg.levels.map(l => l.level)), ad = cfg.settings.adaptive;
+  let lv = 1, row = 0;
+  for (const b of battles.filter(b => b.id < beforeWeek).sort((a, b) => a.id.localeCompare(b.id))) {
+    if (b.result === 'win') { lv = Math.min(top, lv + 1); row = 0; }
+    else if (b.result === 'loss' && ++row >= ad.lossesInRowToEase) { lv = Math.max(1, lv - ad.ease); row = 0; }
+  }
+  return lv;
+}
+export const battleCoins = (result, level, cfg) => { const s = cfg.settings; return result === 'win' ? s.winCoinsBase + s.winCoinsPerLevel * level : result === 'draw' ? s.drawCoins : 0; };
+export const repairCost = (item, cfg) => { const r = cfg.settings.repair; return Math.min(r.max, Math.max(r.min, Math.round(item.price * r.pct))); };
+// battles: [{ id: weekId, day, enemyLevel, result, lost: [itemId], plies, at }]; repairs: [{ battleId, itemId, cost, day, at }]
+export function defenseState(battles, repairs, cfg, today = ymd()) {
+  const fixed = new Set(repairs.map(r => r.battleId + '/' + r.itemId)), wins = battles.filter(b => b.result === 'win');
+  // lostBy: hit item -> the battle it was lost in, until a repair record for that pair exists
+  const lostBy = new Map(battles.flatMap(b => (b.lost || []).filter(id => !fixed.has(b.id + '/' + id)).map(id => [id, b.id])));
+  const broken = new Set(lostBy.keys());
+  const repairing = new Set(repairs.filter(r => addDays(r.day, cfg.settings.repair.days) > today).map(r => r.itemId));
+  const ok = {
+    first_win: wins.length >= 1, wins_5: wins.length >= 5, no_losses: wins.some(b => !(b.lost || []).length),
+    level_5: wins.some(b => b.enemyLevel >= 5), level_10: wins.some(b => b.enemyLevel >= 10),
+  };
+  const trophies = cfg.trophies.filter(t => ok[t.id]).map(t => ({ ...t, icon: '🛡️' }));
+  const battleCoinsSum = battles.reduce((a, b) => a + battleCoins(b.result, b.enemyLevel, cfg), 0);
+  const week = weekId(today);
+  return {
+    broken, repairing, lostBy, down: new Set([...broken, ...repairing]), trophies, battleCoins: battleCoinsSum,
+    coins: battleCoinsSum + trophies.reduce((a, t) => a + t.coins, 0), repairSpent: repairs.reduce((a, r) => a + (r.cost || 0), 0),
+    week, played: battles.find(b => b.id === week) || null, level: enemyLevel(battles, cfg, week),
+  };
 }

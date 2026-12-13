@@ -1,6 +1,6 @@
 // ?demo — in-memory stand-in for the Firebase functions app.js uses. Lets you click through the game without an account.
 import { PARENT_UID, KID_ID } from './firebase-config.js';
-import { ymd, addDays } from './logic.js';
+import { ymd, addDays, weekId } from './logic.js';
 
 const store = new Map(); // path -> data
 const listeners = new Set();
@@ -8,14 +8,16 @@ const user = { uid: PARENT_UID, email: 'demo' };
 const notify = () => queueMicrotask(() => listeners.forEach(l => l()));
 const DELETE = Symbol('delete');
 
-// Demo data: a month of morning missions, a few bought things on every yard, and a deposit from a month ago.
+// Demo data: a month of morning missions, a few bought things on every yard, a deposit from a month ago, trips and last week's battle.
 {
   const k = `kids/${KID_ID}`, day = n => addDays(ymd(), -n);
   for (let n = 1; n <= 40; n++) store.set(`${k}/log/${day(n)}`, { morning: { doneAt: day(n) + 'T08:00' } });
-  ['farm_hay', 'farm_corn', 'farm_chickens', 'farm_garden', 'motorcycle', 'jeep', 'armored_car', 'biplane', 'fighter_spitfire', 'seaplane', 'boat', 'steam_boat', 'robot_helper', 'robot_dog']
+  ['farm_hay', 'farm_corn', 'farm_chickens', 'farm_garden', 'motorcycle', 'jeep', 'armored_car', 'tank_light', 'tank_t34', 'biplane', 'fighter_spitfire', 'seaplane', 'boat', 'steam_boat', 'robot_helper', 'robot_dog']
     .forEach((id, slot) => store.set(`${k}/inventory/${id}`, { boughtAt: day(20 - slot), upgrade: slot % 3, customName: '', slot }));
   store.set(`${k}/trips/demo1`, { itemId: 'farm_hay', type: 'fair', days: 3, day: day(4), at: day(4) + 'T09:00' }); // back yesterday, not celebrated yet
   store.set(`${k}/trips/demo2`, { itemId: 'jeep', type: 'rescue', days: 2, day: day(1), at: day(1) + 'T09:00' });     // back tomorrow
+  // last week's defense: a win over level 1, the armored car was hit and waits for the workshop
+  store.set(`${k}/battles/${weekId(day(7))}`, { day: day(7), enemyLevel: 1, result: 'win', lost: ['armored_car'], plies: 41, at: day(7) + 'T17:00' });
   store.set(`${k}/bank/demo1`, { amount: 100, day: day(30), at: day(30) + 'T10:00' });
 }
 

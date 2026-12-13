@@ -2,7 +2,7 @@ rules_version = '2';
 // «Життя — це гра»: SPEC.md §9.
 // Батько — повний доступ. Мама: створи в консолі users/{її UID} = { role: "parent", kidId: "mark" }.
 // Дитина: читає свою базу; пише лише log за СЬОГОДНІ (по одній місії без needsParent), inventory, spend (тільки нові),
-// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні), bank (вклад за сьогодні й одне закриття), trips (похід за сьогодні й одне повернення) та імена/костюм/емблему в kids/{kidId}.
+// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні), bank (вклад за сьогодні й одне закриття), trips (похід за сьогодні й одне повернення), battles (один бій на тиждень, за сьогодні), repairs (ремонт підбитої техніки за сьогодні) та імена/костюм/емблему в kids/{kidId}.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -90,6 +90,24 @@ service cloud.firestore {
           && request.resource.data.days is int && request.resource.data.days >= 1 && request.resource.data.days <= 3;
         allow update: if isKid(kidId) && !('claimedDay' in resource.data)
           && changed().hasOnly(['claimedDay']) && isToday(request.resource.data.claimedDay);
+      }
+
+      // Defense-chess: one battle per week (doc id = week "YYYY-Wnn"), written once for today; repairs only for today and only for an item lost in that battle.
+      // Changing and deleting both is for parents (generic rule above).
+      match /battles/{week} {
+        allow create: if isKid(kidId) && week.matches('^[0-9]{4}-W[0-9]{2}$') && isToday(request.resource.data.day)
+          && request.resource.data.keys().hasOnly(['day', 'enemyLevel', 'result', 'lost', 'plies', 'at'])
+          && request.resource.data.enemyLevel is int && request.resource.data.enemyLevel >= 1 && request.resource.data.enemyLevel <= 10
+          && request.resource.data.result in ['win', 'draw', 'loss']
+          && request.resource.data.lost is list && request.resource.data.lost.size() <= 16
+          && request.resource.data.plies is int;
+      }
+      match /repairs/{id} {
+        allow create: if isKid(kidId) && isToday(request.resource.data.day)
+          && request.resource.data.keys().hasOnly(['battleId', 'itemId', 'cost', 'day', 'at'])
+          && request.resource.data.cost is int && request.resource.data.cost >= 0 && request.resource.data.cost <= 30
+          && request.resource.data.itemId is string
+          && request.resource.data.itemId in get(/databases/$(database)/documents/kids/$(kidId)/battles/$(request.resource.data.battleId)).data.lost;
       }
 
       // Bank: the kid opens a deposit only for today and closes it once (closedDay = today, nothing else changes). Deleting is for parents.
