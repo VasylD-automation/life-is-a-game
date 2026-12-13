@@ -146,3 +146,30 @@ console.log('math ok');
   assert.equal(reviewCard({ step: 3, ok: 0, miss: 0 }, false, T, es).best, 3);
   console.log('english ok');
 }
+
+// ---------- Bank ----------
+{
+  const { depositValue, bankState, compute: c } = await import('./logic.js');
+  const bank = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url))).bank, D = '2026-12-01';
+  const v = (amount, on, closedDay) => depositValue({ amount, day: D, closedDay }, on, bank);
+  assert.equal(v(100, '2026-12-29'), 120);   // 100→105→110→115→120
+  assert.equal(v(1000, '2026-12-29'), 1214); // 1050→1102→1157→1214
+  assert.equal(v(20, '2026-12-08'), 21);     // at least +1
+  assert.equal(v(100, '2026-12-07'), 100);   // an unfinished week pays nothing
+  // closing mid-week keeps what grew over full weeks, never less than the amount
+  assert.equal(v(100, '2027-03-01', '2026-12-18'), 110);
+  assert.equal(v(100, '2027-03-01', '2026-12-03'), 100);
+  const deps = [{ amount: 100, day: D }, { amount: 50, day: '2026-11-03', closedDay: '2026-11-20' }];
+  const st = bankState(deps, bank, '2026-12-29');
+  assert.equal(st.inBank, 120); assert.equal(st.interest, 20 + 4); assert.equal(st.forecast(1), 126); assert.equal(st.weekGain, 5);
+  assert.equal(st.stage, 1); assert.ok(st.trophies.bankFirst && st.trophies.bankInterest && st.trophies.bankPatient && !st.trophies.bankBanker);
+  assert.equal(bankState([{ amount: 100000, day: D }], bank, '2026-12-08').stage, 3);
+  assert.ok(!bankState([{ amount: 100, day: D }], bank, '2026-12-22').trophies.bankPatient);
+  // balance = earned + closed back − all deposits − spend
+  const log = Object.fromEntries([...Array(30)].map((_, i) => [`2026-11-${String(i + 1).padStart(2, '0')}`, { h: { doneAt: 'x' } }]));
+  const base = { habits: { h: { branch: 'sila', xp: 1, days: [1, 2, 3, 4, 5, 6, 7] } }, log, kid: { startDate: '2026-12-29' }, today: '2026-12-29', spend: [{ price: 40 }], bankCfg: bank };
+  const before = c({ ...base, bank: [] }), after = c({ ...base, bank: deps });
+  assert.equal(after.coins, before.coins - 100 - 50 + 54 + 3 * 20); // 3 bank trophies ×20
+  assert.equal(after.spent, 40);
+  console.log('bank ok');
+}

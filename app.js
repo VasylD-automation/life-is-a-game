@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, reviewCard, englishQueue, englishState } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, reviewCard, englishQueue, englishState, depositValue } from './logic.js';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 const fb = DEMO ? await import('./demo.js') : await loadSdk();
@@ -10,7 +10,7 @@ const papp = DEMO ? app : fb.initializeApp(firebaseConfig, 'parent');
 const pauth = fb.getAuth(papp), pdbSecondary = fb.getFirestore(papp);
 const [catalog, dreamLib, honorLib, mathCfg, engCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json'].map(u => fetch(u).then(r => r.json())));
 
-const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, role: null, user: null,
+const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, role: null, user: null,
   kidId: KID_ID, parentUser: null, parentOpen: false, shopTab: 'hero', dreamCat: 'transport', hint: 0, ptab: 'today' };
 let C = null, U = null; // computed state + unlocks
 const $ = s => document.querySelector(s);
@@ -29,7 +29,8 @@ const SHOP_TABS = { hero: ['🦸', 'Герой', ['outfit', 'gadget']], vehicle:
 const FOLDER = { outfit: 'outfits', gadget: 'outfits', vehicle: 'vehicles', farm: 'decor', decor: 'decor' };
 const TROPHY_HOW = { first: 'перша галочка', morning7: '7 днів зарядки поспіль', iron: '30 днів зарядки поспіль', scholar: 'школа й домашка весь тиждень',
   engineer: 'перша місія з електроніки', builder: 'будівля 3-го рівня', commander: 'усі будівлі 3-го рівня', hundred: '100 галочок',
-  perfect: 'усі місії тижня', legend: 'будівля 10-го рівня' };
+  perfect: 'усі місії тижня', legend: 'будівля 10-го рівня',
+  bankFirst: 'перший вклад у банк', bankInterest: 'перші відсотки', bankPatient: 'вклад пролежав 4 тижні', bankBanker: '500 🪙 відсотків разом' };
 const SHAPES = ['shield', 'circle', 'star', 'hex', 'diamond'];
 const COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#212121', '#00acc1'];
 const SYMBOLS = ['⚡', '🔨', '⭐', '🦁', '🐺', '🦅', '🐉', '⚓', '🚀', '🔥', '❄️', '👑', '☢️', '⚠️'];
@@ -121,6 +122,7 @@ fb.onAuthStateChanged(auth, async user => {
     fb.onSnapshot(kcol(db, 'math'), asMap('math')),
     fb.onSnapshot(kcol(db, 'words'), asMap('words')),
     fb.onSnapshot(kcol(db, 'english'), asMap('english')),
+    fb.onSnapshot(kcol(db, 'bank'), asMap('bank')),
     fb.onSnapshot(kcol(db, 'spend'), s => { S.spend = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }),
   ];
 });
@@ -163,7 +165,7 @@ function render() {
 function draw() {
   if (!S.kid) return;
   C = compute({ habits: S.habits, log: S.log, spend: S.spend, kid: S.kid, today: today(), math: Object.values(S.math), mathCfg,
-    cards: S.words, english: Object.values(S.english), englishCfg: engCfg });
+    cards: S.words, english: Object.values(S.english), englishCfg: engCfg, bank: Object.values(S.bank), bankCfg: catalog.bank });
   U = unlocks(catalog, C.lv);
   if (!$('#main')) $('#app').innerHTML = `<header id="top"></header><main id="main"></main><nav id="nav"></nav>`;
   document.body.dataset.biome = S.kid.biome || 'forest';
@@ -190,20 +192,18 @@ const SCREENS = {
     const [who, text] = hints[S.hint % hints.length];
     const outfit = catalog.items.find(i => i.id === k.outfitId) || catalog.items[0];
     const gadgets = catalog.items.filter(i => i.category === 'gadget' && S.inventory[i.id]);
-    const parked = catalog.items.filter(i => S.inventory[i.id] && i.category !== 'outfit' && i.category !== 'gadget');
     const goal = catalog.items.find(i => i.id === k.goalItem);
     return `<section class="base">
       <h1 class="basename">${emblem(k.emblem)} ${esc(k.baseName || 'Моя база')}</h1>
       <div class="advisor" data-a="hint"><b>🧑 ${esc(who)}:</b> ${esc(text)}</div>
       ${weekHonor()}
       <div class="map">
-        ${catalog.buildings.map(b => buildingCard(b)).join('')}
+        ${catalog.buildings.map(b => buildingCard(b)).join('')}${bankCard()}
         <div class="hero" data-a="go" data-v="hero"><span class="herorow">${itemPic(outfit, 0, 'xl')}${gadgets.map(g => itemPic(g, S.inventory[g.id].upgrade, 'lg')).join('')}</span>
           <b>${esc(k.heroName || 'Герой')}</b><span class="family">${catalog.family.map(f => pic(`decor/${f.images[0]}`, f.icon, 'sm')).join('')}</span></div>
       </div>
       ${goal && !owned(goal) ? `<div class="goal" data-a="item" data-v="${goal.id}">🎯 ${itemPic(goal, 0, 'sm')} <b>${esc(itemName(goal))}</b> ${bar(C.coins, goal.price)} 🪙 ${Math.max(0, C.coins)}/${goal.price}</div>` : ''}
-      <div class="parking">${parked.map(i => `<button class="slot" data-a="item" data-v="${i.id}">${itemPic(i, S.inventory[i.id].upgrade, 'md')}<small>${esc(itemName(i))} ${'★'.repeat(S.inventory[i.id].upgrade || 0)}</small></button>`).join('')
-        || '<p class="hint">Тут стоятиме твоя техніка, ферма й декор 🛒</p>'}</div>
+      <div class="yards">${catalog.yards.map(y => { const its = yardItems(y.id); return `<button class="yardsign" data-a="yard" data-v="${y.id}"><span>${y.icon}</span><b>${esc(y.name)}</b><small>${its.filter(owned).length}/${its.length}</small></button>`; }).join('')}</div>
       <button class="big go" data-a="go" data-v="math">🧮 Тренування</button>
       <button class="big go" data-a="go" data-v="english">🇬🇧 Англійська</button>
       <button class="big ghost" data-a="show">📸 Показати друзям</button>
@@ -272,6 +272,8 @@ const SCREENS = {
   },
   math: mathScreen,
   english: englishScreen,
+  yard: yardScreen,
+  bank: bankScreen,
   honor() {
     return `<h2>🛡️ Кодекс честі</h2><button class="big go" data-a="honorAdd">➕ Свій принцип</button>
       <div class="honor-list">${honorList().map(honorCard).join('')}</div>`;
@@ -360,6 +362,47 @@ async function finishMath() {
   }
   try { await b.commit(); } catch (e) { toast('⚠️ ' + e.message); }
   ms.summary = html; render();
+}
+
+// ---------- yards: bought vehicles and farm live on their own backgrounds (catalog.yards, items[].yard) ----------
+const yardItems = id => catalog.items.filter(i => i.yard === id);
+function yardScreen() {
+  const y = catalog.yards.find(x => x.id === S.yard);
+  const its = yardItems(y.id), have = its.filter(owned).sort((a, b) => (S.inventory[a.id]?.slot ?? 0) - (S.inventory[b.id]?.slot ?? 0));
+  // shortcut: items beyond the yard's slots are not drawn; add slots in catalog.json when a yard gets more items
+  const placed = [...have, ...its.filter(i => !owned(i))].slice(0, y.slots.length).map((it, n) => ({ it, at: y.slots[n] }));
+  const spark = S.spark; S.spark = null;
+  return `<div class="yardbox"><button class="yardback" data-a="go" data-v="base">⬅ База</button><h2 class="yardname">${y.icon} ${esc(y.name)}</h2>
+    <div class="yardwrap"><div class="yard" style="background-image:url('assets/backgrounds/${y.bg}')">
+    ${placed.sort((a, b) => a.at[1] - b.at[1]).map(({ it, at: [x, yy, sz] }, n) => {
+      const mine = owned(it), up = S.inventory[it.id]?.upgrade || 0;
+      return `<button class="spr ${mine ? '' : 'sil'} ${spark === it.id ? 'spark' : ''}" data-a="yardItem" data-v="${it.id}"
+        style="left:${x}%;top:${yy}%;width:${sz}%;--s:${sz};z-index:${Math.round(yy)};animation-delay:-${(n * 0.37) % 3}s">${itemPic(it, up, '')}
+        ${mine ? '' : `<small>??? ${farAhead(it) ? '' : `· ${it.price} 🪙`}</small>`}</button>`;
+    }).join('')}
+    </div></div></div>`;
+}
+
+// ---------- Bank (catalog.bank): deposits grow every week; everything is computed from kids/{kidId}/bank ----------
+const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+const dayName = s => `${+s.slice(8)} ${MONTHS[+s.slice(5, 7) - 1]}`;
+const bankPic = cls => { const bk = catalog.bank, st = Math.max(1, C.bank.stage); return pic(`buildings/${bk.stages[st]}`, bk.icon, cls); };
+function bankCard() {
+  const bk = catalog.bank;
+  return `<button class="building b-bank" data-a="go" data-v="bank">${bankPic('xl')}<b>${esc(bk.name)}</b><small>${esc(bk.stageNames[Math.max(1, C.bank.stage) - 1])}</small><span>🪙 ${C.bank.inBank}</span></button>`;
+}
+function bankScreen() {
+  const bk = catalog.bank, B = C.bank, f = [1, 4, 52].map(B.forecast);
+  const weeks = [...Array(12)].map((_, i) => B.forecast(i + 1)), max = Math.max(1, ...weeks);
+  const presets = bk.presets.map(p => [p, p === 'half' ? Math.floor(C.coins / 2) : p === 'all' ? C.coins : p, p === 'half' ? 'половину' : p === 'all' ? 'усе' : p]);
+  const deps = Object.values(S.bank).sort((a, b) => String(b.at).localeCompare(a.at));
+  return `<section class="bankscr"><div class="center bankhead">${bankPic('xxl')}<h1>У банку: ${B.inBank} 🪙</h1>
+      <p class="msg">💼 Вільних: ${C.coins} 🪙 · 💰 відсотків разом: ${B.interest} 🪙</p>
+      ${B.inBank ? `<p class="hint">📈 через тиждень ${f[0]} · через місяць ${f[1]} · через рік ≈${f[2]}</p>` : `<p class="hint">Поклади монети — і кожного тижня їх стане більше на ${Math.round(bk.rate * 100)}%!</p>`}</div>
+    ${B.inBank ? `<div class="grow">${weeks.map((w, i) => `<span style="height:${Math.round(100 * w / max)}%" title="${w}"><small>${i + 1}</small></span>`).join('')}</div>` : ''}
+    <h3>➕ Покласти</h3><div class="presets">${presets.map(([p, n, label]) => `<button class="go" data-a="deposit" data-v="${p}" ${n < bk.minDeposit || n > C.coins ? 'disabled' : ''}>${label}${typeof p === 'string' ? `<small>${n} 🪙</small>` : ' 🪙'}</button>`).join('')}</div>
+    ${B.inBank ? '<button class="big ghost" data-a="withdraw">🪙 Забрати все</button>' : ''}
+    ${deps.length ? `<h3>📜 Вклади</h3>${deps.map(x => `<div class="prow ${x.closedDay ? 'closed' : ''}">з ${dayName(x.day)}: ${x.amount} → <b>${depositValue(x, today(), bk)}</b> 🪙${x.closedDay ? ` · забрано ${dayName(x.closedDay)}` : ''}</div>`).join('')}` : ''}</section>`;
 }
 
 // ---------- English flashcards (english.json): flip, swipe ✅/🔁, browser voice ----------
@@ -544,6 +587,11 @@ function advice() {
   }
   const left = C.todayHabits.filter(h => !S.log[today()]?.[h.id] && !h.needsParent).length;
   out.unshift([a.barracks || ADVISORS[0], left ? `Капітане, сьогодні ще ${left} ${plural(left, 'місія', 'місії', 'місій')}. Вперед! 💪` : 'Усі місії на сьогодні виконано! Справжній командир 🎖️']);
+  const B = C.bank, wk = weekStart(today());
+  if (B.weekGain > 0 && localStorage.getItem('bankSaid') !== wk) { // once a week, first in the advisor queue
+    localStorage.setItem('bankSaid', wk);
+    out.unshift([a.academy || ADVISORS[1], `Твої ${B.inBank} 🪙 у банку принесли +${B.weekGain}! Не чіпай — наступного тижня буде ще більше 🏦`]);
+  }
   const goal = catalog.items.find(i => i.id === S.kid.goalItem);
   if (goal && !owned(goal)) out.push([a.workshop || ADVISORS[2], C.coins >= goal.price ? `Вистачає на ${alloy(goal.name)}! Біжи в магазин 🛒` : `До мрії «${alloy(goal.name)}» ще ${goal.price - C.coins} 🪙 — це десь ${Math.ceil((goal.price - C.coins) / COINS_PER_DAY)} дн.`]);
   return out;
@@ -679,7 +727,7 @@ function buy(it, kind) {
   b.set(fb.doc(db, 'kids', S.kidId, 'inventory', it.id), kind === 'buy'
     ? { boughtAt: iso(), upgrade: 0, customName: '', slot: Object.keys(S.inventory).length } : { upgrade: to }, { merge: true });
   b.set(fb.doc(db, 'kids', S.kidId, 'spend', crypto.randomUUID()), { itemId: it.id, kind, price, at: iso() });
-  b.commit().then(() => { sound(SND.buy); confetti(25); closeModal(); toast(kind === 'buy' ? `🎉 ${alloy(it.name)} — твій!` : `⭐ ${alloy(it.upgrades[to - 1])}!`); })
+  b.commit().then(() => { if (kind === 'upgrade') S.spark = it.id; sound(SND.buy); confetti(25); closeModal(); toast(kind === 'buy' ? `🎉 ${alloy(it.name)} — твій!` : `⭐ ${alloy(it.upgrades[to - 1])}!`); })
     .catch(e => toast('⚠️ ' + e.message));
 }
 const kidUpdate = data => fb.updateDoc(kref(db), data).catch(e => toast('⚠️ ' + e.message));
@@ -834,6 +882,28 @@ const A = {
     const b = fb.writeBatch(pdb());
     ['_en', '_uk'].forEach(x => b.delete(fb.doc(pdb(), 'kids', S.kidId, 'words', id + x)));
     b.commit().then(() => toast('⏮️ Слово скинуто')).catch(e => toast('⚠️ ' + e.message));
+  },
+  yard(d) {
+    S.yard = d.v; S.screen = 'yard'; sound([660]); render();
+    requestAnimationFrame(() => { const w = $('.yardwrap'); if (w) w.scrollLeft = (w.scrollWidth - w.clientWidth) / 2; }); // start centered
+  },
+  yardItem(d) {
+    const it = catalog.items.find(i => i.id === d.v);
+    if (!owned(it)) { S.shopTab = Object.keys(SHOP_TABS).find(t => SHOP_TABS[t][2].includes(it.category)); S.screen = 'shop'; render(); }
+    A.item(d);
+  },
+  deposit(d) {
+    const bk = catalog.bank, n = d.v === 'half' ? Math.floor(C.coins / 2) : d.v === 'all' ? C.coins : +d.v;
+    if (n < bk.minDeposit || n > C.coins) { sound(SND.no); return toast(n > C.coins ? `Монет не вистачає: є ${C.coins} 🪙` : `Мінімум ${bk.minDeposit} 🪙`); }
+    fb.setDoc(fb.doc(db, 'kids', S.kidId, 'bank', crypto.randomUUID()), { amount: n, day: today(), at: iso() })
+      .then(() => { sound(SND.buy); confetti(20); toast(`🏦 +${n} 🪙 у банку. Росте щотижня!`); }).catch(e => toast('⚠️ ' + e.message));
+  },
+  withdraw() {
+    const open = Object.entries(S.bank).filter(([, x]) => !x.closedDay);
+    if (!open.length || !confirm(`Забрати все (${C.bank.inBank} 🪙)? Відсотки за неповний тиждень не нарахуються, але твої монети не зменшаться.`)) return;
+    const b = fb.writeBatch(db);
+    open.forEach(([id]) => b.set(fb.doc(db, 'kids', S.kidId, 'bank', id), { closedDay: today() }, { merge: true }));
+    b.commit().then(() => { sound(SND.buy); toast(`🪙 ${C.bank.inBank} повернулися в гаманець`); }).catch(e => toast('⚠️ ' + e.message));
   },
   honorToggle(d, el) {
     S.honorOpen.has(d.v) ? S.honorOpen.delete(d.v) : S.honorOpen.add(d.v);

@@ -27,10 +27,14 @@ export const TROPHIES = [
   { id: 'hundred',  icon: '💯', name: 'Сотня' },
   { id: 'perfect',  icon: '🌟', name: 'Ідеальний тиждень' },
   { id: 'legend',   icon: '👑', name: 'Легенда' },
+  { id: 'bankFirst', icon: '🐷', name: 'Перший вклад' },
+  { id: 'bankInterest', icon: '💰', name: 'Перші відсотки' },
+  { id: 'bankPatient', icon: '⏳', name: 'Терплячий' },
+  { id: 'bankBanker', icon: '🏦', name: 'Банкір' },
 ];
 
 // habits: {id: habit}, log: {date: {habitId: entry}}, spend: [{price}], kid: {startDate, settings, starGifts}
-export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null }) {
+export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null }) {
   const start = kid.startDate || today;
   const vacation = new Set(kid.settings?.vacation || []);
   const list = Object.entries(habits).map(([id, h]) => ({ id, ...h }));
@@ -101,15 +105,19 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   const lvls = Object.values(lv);
   const sila = daily.filter(h => h.branch === 'sila');
   const bestSila = Math.max(0, ...sila.map(h => streaks[h.id].best));
+  const bankS = bankCfg ? bankState(bank, bankCfg, today) : null;
   const trophyOk = {
     first: total > 0, morning7: bestSila >= 7, iron: bestSila >= 30, scholar: scholarWeeks > 0,
     engineer: inzhDone > 0, builder: lvls.some(l => l >= 3), commander: lvls.every(l => l >= 3),
     hundred: total >= 100, perfect: perfectWeeks > 0, legend: lvls.some(l => l >= 10),
+    ...bankS?.trophies,
   };
   const trophies = TROPHIES.filter(t => trophyOk[t.id]).map(t => t.id);
 
   const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophies.length * COINS.trophy + (mathS?.coins || 0) + (engS?.coins || 0);
   const spent = spend.reduce((a, s) => a + (s.price || 0), 0);
+  // Money in the bank is not spendable: deposits leave the balance, closed ones come back with their interest
+  const banked = bankS ? bankS.deposited - bankS.returned : 0;
 
   // Visual-only morale flag: down if the last active morning mission before today was missed, up again once done
   const lastActive = h => { for (let s = addDays(today, -1); s >= start && s >= addDays(today, -31); s = addDays(s, -1)) if (isActive(h, s)) return s; };
@@ -117,8 +125,8 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
 
   return {
     xp, lv, heroLevel: lvls.reduce((a, b) => a + b, 0), total, streaks,
-    perfectWeeks, trophies, coins: earned - spent, earned, spent, flagDown,
-    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS,
+    perfectWeeks, trophies, coins: earned - spent - banked, earned, spent, flagDown,
+    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS,
     todayHabits: list.filter(h => h.active !== false && (h.weekly
       ? (h.days || []).includes(weekday(today)) && ![...Array(weekday(today) - 1)].some((_, i) => done(h, addDays(weekStart(today), i)))
       : isActive(h, today))).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
@@ -336,4 +344,30 @@ export function englishState(cards, sessions, cfg, today = ymd()) {
     topics, milestones, rewardedToday: paidDays.has(today),
     coins: paidDays.size * s.coins + milestones.length * s.milestoneCoins, xp: paidDays.size * s.xp,
     hard: started.filter(w => (cards[w.id + '_en']?.miss || 0) + (cards[w.id + '_uk']?.miss || 0) >= 3).map(w => w.id) };
+}
+
+// ---------- Bank (catalog.bank): deposits grow by rate every termDays, compound, at least +1 ----------
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+// Full terms a deposit has lain until `on` (a closed one stops at closedDay; an unfinished term pays nothing).
+export const depositTerms = (d, on, bank) => Math.max(0, Math.floor(daysBetween(d.day, d.closedDay && d.closedDay < on ? d.closedDay : on) / bank.termDays));
+export function depositValue(d, on, bank) {
+  let v = d.amount;
+  for (let i = depositTerms(d, on, bank); i > 0; i--) v += Math.max(1, Math.floor(v * bank.rate));
+  return v;
+}
+export function bankState(deposits, bank, today = ymd()) {
+  const open = deposits.filter(d => !d.closedDay);
+  const value = d => depositValue(d, today, bank);
+  const inBankOn = day => open.reduce((a, d) => a + depositValue(d, day, bank), 0);
+  const interest = deposits.reduce((a, d) => a + value(d) - d.amount, 0);
+  return {
+    inBank: inBankOn(today), interest,
+    returned: deposits.filter(d => d.closedDay).reduce((a, d) => a + value(d), 0),
+    deposited: deposits.reduce((a, d) => a + d.amount, 0),
+    stage: bank.stageAt.filter(x => interest >= x).length,
+    forecast: weeks => inBankOn(addDays(today, weeks * bank.termDays)),
+    weekGain: inBankOn(today) - open.reduce((a, d) => a + depositValue(d, addDays(today, -bank.termDays), bank), 0),
+    trophies: { bankFirst: deposits.length > 0, bankInterest: interest > 0,
+      bankPatient: deposits.some(d => depositTerms(d, today, bank) >= 4), bankBanker: interest >= 500 },
+  };
 }

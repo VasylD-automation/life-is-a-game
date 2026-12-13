@@ -1,11 +1,21 @@
 // ?demo — in-memory stand-in for the Firebase functions app.js uses. Lets you click through the game without an account.
-import { PARENT_UID } from './firebase-config.js';
+import { PARENT_UID, KID_ID } from './firebase-config.js';
+import { ymd, addDays } from './logic.js';
 
 const store = new Map(); // path -> data
 const listeners = new Set();
 const user = { uid: PARENT_UID, email: 'demo' };
 const notify = () => queueMicrotask(() => listeners.forEach(l => l()));
 const DELETE = Symbol('delete');
+
+// Demo data: a month of morning missions, a few bought things on every yard, and a deposit from a month ago.
+{
+  const k = `kids/${KID_ID}`, day = n => addDays(ymd(), -n);
+  for (let n = 1; n <= 40; n++) store.set(`${k}/log/${day(n)}`, { morning: { doneAt: day(n) + 'T08:00' } });
+  ['farm_hay', 'farm_corn', 'farm_chickens', 'motorcycle', 'jeep', 'biplane', 'fighter_spitfire', 'boat', 'steam_boat', 'robot_helper', 'robot_dog']
+    .forEach((id, slot) => store.set(`${k}/inventory/${id}`, { boughtAt: day(20 - slot), upgrade: slot % 3, customName: '', slot }));
+  store.set(`${k}/bank/demo1`, { amount: 100, day: day(30), at: day(30) + 'T10:00' });
+}
 
 export const initializeApp = () => ({});
 export const getAuth = () => ({ currentUser: user });
