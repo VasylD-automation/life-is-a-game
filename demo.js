@@ -22,6 +22,9 @@ const DELETE = Symbol('delete');
   store.set(`${k}/lab/c1`, { status: 'done', day: day(5), at: day(5) + 'T18:00' });
   store.set(`${k}/lab/c2`, { status: 'wanted', day: day(1), at: day(1) + 'T18:00', have: ['Кнопка/тумблер'] });
   store.set(`${k}/lab/m1`, { status: 'wanted', day: day(1), at: day(1) + 'T18:10' });
+  // routine: Mark planned English and a walk today, and Lab with dad tomorrow
+  store.set(`${k}/plan/${day(0)}`, { day: day(0), items: [{ a: 'english', start: '16:30' }, { a: 'outdoor', start: '11:00' }] });
+  store.set(`${k}/plan/${day(-1)}`, { day: day(-1), items: [{ a: 'lab', start: '17:00' }] });
   store.set(`${k}/bank/demo1`, { amount: 100, day: day(30), at: day(30) + 'T10:00' });
 }
 

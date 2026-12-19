@@ -520,3 +520,28 @@ export function labShopping(missions, lab) {
   const list = [...need.values()];
   return { list, total: list.reduce((a, p) => a + (p.uah || 0), 0) };
 }
+
+// ---------- Daily routine (routine.json): no coins, XP or ticks — just a predictable day ----------
+export const toMin = s => +s.slice(0, 2) * 60 + +s.slice(3, 5);
+export const fromMin = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+export const routineTemplate = (templates, day) => templates.find(t => (t.days || []).includes(weekday(day))) || null;
+// Dad's templates from prefs (when set) or routine.json; overrides[day] replaces the fixed items of one day.
+export function routineFixed(cfg, prefs, day) {
+  if (prefs?.overrides?.[day]) return prefs.overrides[day];
+  return routineTemplate(prefs?.templates?.length ? prefs.templates : cfg.templates, day)?.items || [];
+}
+// The day = fixed template items + Mark's free items from plan/{day}, by time; overlapping ones are marked, not blocked.
+export function routineDay(cfg, prefs, plan, day) {
+  const acts = Object.fromEntries(cfg.activities.map(a => [a.id, a]));
+  const items = [...routineFixed(cfg, prefs, day).map(i => ({ ...i, fixed: true })), ...(plan?.items || []).map((i, n) => ({ ...i, fixed: false, n }))]
+    .filter(i => acts[i.a]).map(i => ({ ...i, act: acts[i.a], from: toMin(i.start), to: toMin(i.start) + acts[i.a].dur }))
+    .sort((x, y) => x.from - y.from || y.fixed - x.fixed);
+  for (const x of items) x.overlap = items.some(y => y !== x && x.from < y.to && y.from < x.to);
+  return items;
+}
+// Current = the last item that has started, next = the first one still ahead (minutes since midnight).
+export function routineNow(items, min) {
+  const cur = items.filter(i => i.from <= min).at(-1) || null;
+  return { cur, next: items.find(i => i.from > min) || null };
+}
+export const canPlan = (day, today, cfg) => day >= today && day <= addDays(today, cfg.settings.planAheadDays);

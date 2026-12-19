@@ -327,3 +327,33 @@ console.log('math ok');
   assert.equal(new Set(real.list.map(p => p.name)).size, real.list.length);
   console.log('lab ok');
 }
+
+// ---------- Daily routine ----------
+{
+  const L = await import('./logic.js');
+  const rt = JSON.parse(readFileSync('./routine.json', 'utf8'));
+  assert.equal(L.routineTemplate(rt.templates, '2026-12-14').id, 'school'); // Monday
+  assert.equal(L.routineTemplate(rt.templates, '2026-12-19').id, 'weekend'); // Saturday
+  // dad's own templates win over routine.json; an override replaces one day
+  const prefs = { templates: [{ id: 'x', days: [1, 2, 3, 4, 5, 6, 7], items: [{ a: 'wake', start: '06:30' }] }], overrides: { '2026-12-15': [{ a: 'wake', start: '09:00' }] } };
+  assert.deepEqual(L.routineFixed(rt, prefs, '2026-12-14'), [{ a: 'wake', start: '06:30' }]);
+  assert.deepEqual(L.routineFixed(rt, prefs, '2026-12-15'), [{ a: 'wake', start: '09:00' }]);
+  assert.deepEqual(L.routineFixed(rt, { templates: [] }, '2026-12-14'), rt.templates[0].items);
+  // fixed + free merged by time; overlaps marked, unknown activity ids skipped
+  const day = L.routineDay(rt, null, { items: [{ a: 'english', start: '16:30' }, { a: 'outdoor', start: '10:00' }, { a: 'nope', start: '11:00' }] }, '2026-12-14');
+  assert.equal(day.length, rt.templates[0].items.length + 2);
+  assert.ok(day.every((x, i) => !i || day[i - 1].from <= x.from));
+  const eng = day.find(i => i.a === 'english'), home = day.find(i => i.a === 'homework'), out = day.find(i => i.a === 'outdoor');
+  assert.ok(eng.overlap && home.overlap && !eng.fixed && home.fixed); // homework 16:00–17:00 vs English 16:30
+  assert.ok(out.overlap); // 10:00 is in school time
+  assert.ok(!day.find(i => i.a === 'sleep').overlap);
+  // current and next
+  const n = L.routineNow(day, L.toMin('16:10'));
+  assert.equal(n.cur.a, 'homework'); assert.equal(n.next.a, 'english');
+  assert.equal(L.routineNow(day, L.toMin('05:00')).cur, null); assert.equal(L.routineNow(day, L.toMin('23:00')).next, null);
+  assert.equal(L.fromMin(L.toMin('07:30') + 30), '08:00');
+  // planning: today and planAheadDays ahead only
+  assert.ok(L.canPlan('2026-12-14', '2026-12-14', rt) && L.canPlan('2026-12-15', '2026-12-14', rt));
+  assert.ok(!L.canPlan('2026-12-16', '2026-12-14', rt) && !L.canPlan('2026-12-13', '2026-12-14', rt));
+  console.log('routine ok');
+}

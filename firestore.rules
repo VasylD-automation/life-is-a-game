@@ -2,7 +2,7 @@ rules_version = '2';
 // «Життя — це гра»: SPEC.md §9.
 // Батько — повний доступ. Мама: створи в консолі users/{її UID} = { role: "parent", kidId: "mark" }.
 // Дитина: читає свою базу; пише лише log за СЬОГОДНІ (по одній місії без needsParent), inventory, spend (тільки нові),
-// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні), bank (вклад за сьогодні й одне закриття), trips (похід за сьогодні й одне повернення), battles (один бій на тиждень, за сьогодні), repairs (ремонт підбитої техніки за сьогодні), lab (запит «хочу» і «є вдома» за сьогодні; «виконано» ставить батько) та імена/костюм/емблему в kids/{kidId}.
+// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні), bank (вклад за сьогодні й одне закриття), trips (похід за сьогодні й одне повернення), battles (один бій на тиждень, за сьогодні), repairs (ремонт підбитої техніки за сьогодні), lab (запит «хочу» і «є вдома» за сьогодні; «виконано» ставить батько), plan (свій розпорядок на сьогодні й завтра) та імена/костюм/емблему в kids/{kidId}.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -118,6 +118,26 @@ service cloud.firestore {
       match /lab/{missionId} {
         allow create: if isKid(kidId) && validLab(request.resource.data);
         allow update: if isKid(kidId) && resource.data.get('status', '') != 'done' && validLab(request.resource.data);
+      }
+
+      // Daily routine: the kid plans only today and tomorrow (planAheadDays = 1 in routine.json), keys day and items only.
+      // Each item is { a: string, start: "HH:MM" }; rules have no loops, so the 20 allowed slots are checked one by one.
+      function rtItem(l, i) {
+        return l.size() <= i || (l[i] is map && l[i].keys().hasOnly(['a', 'start']) && l[i].a is string
+          && l[i].start is string && l[i].start.matches('^[0-2][0-9]:[0-5][0-9]$'));
+      }
+      function validPlan(d, day) {
+        return d.keys().hasOnly(['day', 'items']) && d.day == day && d.items is list && d.items.size() <= 20
+          && rtItem(d.items, 0) && rtItem(d.items, 1) && rtItem(d.items, 2) && rtItem(d.items, 3) && rtItem(d.items, 4)
+          && rtItem(d.items, 5) && rtItem(d.items, 6) && rtItem(d.items, 7) && rtItem(d.items, 8) && rtItem(d.items, 9)
+          && rtItem(d.items, 10) && rtItem(d.items, 11) && rtItem(d.items, 12) && rtItem(d.items, 13) && rtItem(d.items, 14)
+          && rtItem(d.items, 15) && rtItem(d.items, 16) && rtItem(d.items, 17) && rtItem(d.items, 18) && rtItem(d.items, 19);
+      }
+      function planDayOk(day) { // from today (UTC+2) to tomorrow (UTC+3 + 1 day)
+        return day >= ymd(request.time + duration.value(2, 'h')) && day <= ymd(request.time + duration.value(27, 'h'));
+      }
+      match /plan/{day} {
+        allow create, update: if isKid(kidId) && planDayOk(day) && validPlan(request.resource.data, day);
       }
 
       // Bank: the kid opens a deposit only for today and closes it once (closedDay = today, nothing else changes). Deleting is for parents.

@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin } from './logic.js';
 import { setup, legalMoves, makeMove, status, inCheck, bestMove } from './chess.js';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -9,9 +9,9 @@ const auth = fb.getAuth(app), db = fb.getFirestore(app);
 // Second app instance = parent session on the kid's tablet (kid stays logged in), opened behind a PIN.
 const papp = DEMO ? app : fb.initializeApp(firebaseConfig, 'parent');
 const pauth = fb.getAuth(papp), pdbSecondary = fb.getFirestore(papp);
-const [catalog, dreamLib, honorLib, mathCfg, engCfg, exCfg, defCfg, labCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json', 'expeditions.json', 'defense.json', 'lab.json'].map(u => fetch(u).then(r => r.json())));
+const [catalog, dreamLib, honorLib, mathCfg, engCfg, exCfg, defCfg, labCfg, rtCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json', 'expeditions.json', 'defense.json', 'lab.json', 'routine.json'].map(u => fetch(u).then(r => r.json())));
 
-const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), battles: {}, repairs: {}, game: null, lab: {}, labTrack: null, labM: null, role: null, user: null,
+const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), battles: {}, repairs: {}, game: null, lab: {}, labTrack: null, labM: null, plans: {}, rtPrefs: null, rtDay: 'today', rtSel: null, rtEdit: null, rtOv: null, role: null, user: null,
   kidId: KID_ID, parentUser: null, parentOpen: false, shopTab: 'hero', dreamCat: 'transport', hint: 0, ptab: 'today' };
 let C = null, U = null; // computed state + unlocks
 if (DEMO) window.S = S; // ?demo: lets you set up a position from the console
@@ -129,6 +129,8 @@ fb.onAuthStateChanged(auth, async user => {
     fb.onSnapshot(kcol(db, 'battles'), asMap('battles')),
     fb.onSnapshot(kcol(db, 'repairs'), asMap('repairs')),
     fb.onSnapshot(kcol(db, 'lab'), asMap('lab')),
+    fb.onSnapshot(kcol(db, 'plan'), asMap('plans')),
+    fb.onSnapshot(kref(db, 'prefs', 'routine'), s => { S.rtPrefs = s.data() || null; render(); }),
     fb.onSnapshot(kref(db, 'prefs', 'english'), s => { S.engPrefs = s.data() || {}; render(); }),
     fb.onSnapshot(kcol(db, 'spend'), s => { S.spend = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }),
   ];
@@ -188,7 +190,7 @@ function draw() {
     <span class="res" id="r-sila">⚔️ ${C.xp.sila}</span><span class="res" id="r-rozum">📜 ${C.xp.rozum}</span><span class="res" id="r-inzh">⚙️ ${C.xp.inzh}</span>
     <span class="res coin" id="r-coins">🪙 ${C.coins}</span><span class="res">🦸 ${C.heroLevel}</span>
     ${sila ? `<span class="res">🔥 ${sila.cur}${sila.shield ? ' 🛡️' : ''}</span>` : ''}<span class="res">⭐ ${C.stars}</span>`;
-  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['math', '🧮', 'Тренування'], ['english', '🇬🇧', 'Англійська'], ['map', '🗺️', 'Експедиції'], ['defense', '🛡️', 'Оборона'], ['trophies', '🏆', 'Кубки'], ['lab', '🔬', 'Лабораторія'], ['tech', '🔬', 'Технології'],
+  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['math', '🧮', 'Тренування'], ['english', '🇬🇧', 'Англійська'], ['map', '🗺️', 'Експедиції'], ['defense', '🛡️', 'Оборона'], ['trophies', '🏆', 'Кубки'], ['routine', '🗓️', 'Розпорядок'], ['lab', '🔬', 'Лабораторія'], ['tech', '🔬', 'Технології'],
     ['shop', '🛒', 'Магазин'], ['hero', '🦸', 'Герой'], ['dreams', '🌈', 'Мрії'], ['honor', '🛡️', 'Кодекс'], ['parent', '👨', 'Тато']];
   const left = C.todayHabits.filter(h => !h.needsParent && !S.log[today()]?.[h.id]).length;
   $('#nav').innerHTML = nav.map(([id, i, t]) => `<button class="${S.screen === id ? 'on' : ''}" data-a="go" data-v="${id}">${i}<small>${t}</small>${id === 'today' && left ? `<b class="badge">${left}</b>` : ''}</button>`).join('');
@@ -221,6 +223,7 @@ const SCREENS = {
       <button class="big go" data-a="go" data-v="english">🇬🇧 Англійська</button>
       <button class="big go" data-a="go" data-v="map">🗺️ Експедиції</button>
       <button class="big go" data-a="go" data-v="defense">🛡️ Оборона</button>
+      <button class="big go" data-a="go" data-v="routine">🗓️ Розпорядок дня</button>
       <button class="big ghost" data-a="show">📸 Показати друзям</button>
     </section>`;
   },
@@ -291,6 +294,7 @@ const SCREENS = {
   map: mapScreen,
   defense: defenseScreen,
   lab: labScreen,
+  routine: routineScreen,
   finds: findsScreen,
   bank: bankScreen,
   honor() {
@@ -621,6 +625,65 @@ function labParent() {
     <h3>✅ Виконано</h3>${labCfg.missions.filter(m => LS.done.has(m.id)).map(m => `<div class="prow">${TRACK[m.track].icon} ${esc(m.title)} · ${S.lab[m.id].day || ''} · ⚙️ ${m.gears}</div>`).join('') || '<p>Ще нічого</p>'}`;
 }
 
+// ---------- Daily routine (routine.json): a strip of the day; nothing to tick, nothing to earn ----------
+const ACT = Object.fromEntries(rtCfg.activities.map(a => [a.id, a]));
+const RT_LINK = { missions: 'today', training: 'math' }; // routine.json link -> screen id where the names differ
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const rtDayOf = () => S.rtDay === 'tomorrow' ? addDays(today(), 1) : today();
+const rtItems = day => routineDay(rtCfg, S.rtPrefs, S.plans[day], day);
+const span = i => `${i.start}${i.act.dur ? `–${fromMin(i.to)}` : ''}`;
+function routineScreen() {
+  const day = rtDayOf(), items = rtItems(day), isToday = day === today(), edit = canPlan(day, today(), rtCfg);
+  const { cur, next } = isToday ? routineNow(items, nowMin()) : {}, st = rtCfg.settings, sel = S.rtSel;
+  const rows = [];
+  for (let m = toMin(st.dayStart); m <= toMin(st.dayEnd); m += st.stepMinutes) {
+    const here = items.filter(i => i.from >= m && i.from < m + st.stepMinutes);
+    rows.push(`<div class="rtrow"><span class="rttime">${fromMin(m)}</span><div class="rtcol">${here.map(i => {
+      const cls = [i === cur ? 'now' : i === next ? 'next' : cur && i.from < cur.from ? 'past' : '', i.overlap ? 'overlap' : '', i.fixed ? 'fixed' : 'free'].join(' ');
+      return `<div class="rtcard ${cls}"><span class="rticon">${i.act.icon}</span><div><b>${esc(i.act.name)}</b><small>${span(i)}${i === cur ? ' · зараз' : i === next ? ' · далі' : ''}</small></div>
+        ${i.fixed ? '<span class="lock" title="Ставить тато">🔒</span>' : edit ? `<button data-a="rtMove" data-v="${i.n}">✋</button><button data-a="rtDel" data-v="${i.n}">✖</button>` : ''}
+        ${i.act.link ? `<button class="go" data-a="go" data-v="${RT_LINK[i.act.link] || i.act.link}">▶ Перейти</button>` : ''}</div>`;
+    }).join('')}${sel && edit ? `<button class="rtslot" data-a="rtPlace" data-v="${fromMin(m)}">＋ ${sel.a ? ACT[sel.a].icon : '✋'} сюди</button>` : ''}</div></div>`);
+  }
+  const evening = isToday && nowMin() >= 18 * 60 && canPlan(addDays(today(), 1), today(), rtCfg);
+  return `<h2>🗓️ Розпорядок дня <span class="tabs"><button class="${isToday ? 'on' : ''}" data-a="rtDay" data-v="today">Сьогодні</button><button class="${isToday ? '' : 'on'}" data-a="rtDay" data-v="tomorrow">Завтра</button></span></h2>
+    <p class="hint">${dayName(day)}${S.rtPrefs?.overrides?.[day] ? ' · тато змінив час на цей день' : ''}</p>
+    ${evening ? '<div class="advisor" data-a="rtDay" data-v="tomorrow">🌙 Що буде завтра? Тапни — і сплануй!</div>' : ''}
+    ${sel ? `<div class="advisor">👇 Вибери час на стрічці ${sel.a ? `для «${esc(ACT[sel.a].name)}»` : ''} <button data-a="rtCancel">✖ Скасувати</button></div>`
+      : edit ? '<button class="big go rtadd" data-a="rtAdd">＋ Додати</button>' : ''}
+    <div class="rtstrip">${rows.join('')}</div>`;
+}
+const rtSave = (day, items) => fb.setDoc(kref(db, 'plan', day), { day, items }).catch(e => toast('⚠️ ' + e.message));
+const rtFree = day => (S.plans[day]?.items || []).map(({ a, start }) => ({ a, start }));
+// Morning advisor line: free items and the ones with a screen behind them
+function routineHint() {
+  const its = rtItems(today()).filter(i => !i.fixed || i.act.link);
+  return its.length ? `Сьогодні в тебе: ${its.map(i => i.act.name.toLowerCase()).join(', ')}! 🗓️` : null;
+}
+// Parent: templates (items, time, weekdays), time changes for one day, Mark's plan for today and tomorrow
+function routineParent() {
+  S.rtEdit ??= structuredClone(S.rtPrefs?.templates?.length ? S.rtPrefs.templates : rtCfg.templates);
+  const opts = sel => rtCfg.activities.map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${a.icon} ${esc(a.name)}${a.kind === 'free' ? ' (вільний)' : ''}</option>`).join('');
+  const rowsOf = (items, key) => items.map((i, n) => `<div class="prow rtedit" data-k="${key}"><select data-f="a">${opts(i.a)}</select><input type="time" data-f="start" value="${i.start}" step="300">
+    <button data-a="rtRow" data-v="${key}" data-f="${n}">✖</button></div>`).join('') + `<button data-a="rtRow" data-v="${key}">＋ пункт</button>`;
+  const ov = S.rtOv, plan = d => rtItems(d).map(i => `${i.start} ${i.act.icon} ${esc(i.act.name)}${i.fixed ? '' : ' ✋'}`).join(' · ') || '—';
+  return `<h3>📋 Шаблони</h3>${S.rtEdit.map((t, k) => `<div class="panel rttpl"><b>${esc(t.name || t.id)}</b>
+      <div class="chips">${DAYS.map((d, i) => `<label class="chip"><input type="checkbox" data-day="${k}" value="${i + 1}" ${t.days.includes(i + 1) ? 'checked' : ''}> ${d}</label>`).join('')}</div>
+      ${rowsOf(t.items, k)}</div>`).join('')}
+    <button class="go" data-a="rtSaveTpl">💾 Зберегти шаблони</button>
+    <h3>📅 Змінити час на один день</h3><div class="prow"><input type="date" id="rtOvDay" value="${ov?.day || addDays(today(), 1)}"><button data-a="rtOvOpen">✏️ Відкрити день</button></div>
+    ${ov ? `${rowsOf(ov.items, 'ov')}<div class="prow"><button class="go" data-a="rtOvSave">💾 Зберегти ${ov.day}</button><button data-a="rtOvReset">↩ Як у шаблоні</button></div>` : ''}
+    <h3>👀 План Марка</h3><p><b>Сьогодні:</b> ${plan(today())}</p><p><b>Завтра:</b> ${plan(addDays(today(), 1))}</p><p class="hint">✋ — пункти, які Марк додав сам</p>`;
+}
+// Read the editor rows back from the page (selects and time inputs) before any change or save
+function rtSync() {
+  const read = key => [...document.querySelectorAll(`.rtedit[data-k="${key}"]`)].map(r => ({ a: r.querySelector('[data-f=a]').value, start: r.querySelector('[data-f=start]').value }));
+  S.rtEdit?.forEach((t, k) => { if (!document.querySelector(`[data-day="${k}"]`)) return; t.items = read(k); t.days = [...document.querySelectorAll(`[data-day="${k}"]:checked`)].map(c => +c.value); });
+  if (S.rtOv && document.querySelector('.rtedit[data-k="ov"]')) S.rtOv.items = read('ov');
+}
+// Whole doc, no merge: a merge would keep a removed day in overrides
+const rtPrefsWrite = data => fb.setDoc(fb.doc(pdb(), 'kids', S.kidId, 'prefs', 'routine'), data).then(() => toast('💾 Збережено')).catch(e => toast('⚠️ ' + e.message));
+
 // ---------- Bank (catalog.bank): deposits grow every week; everything is computed from kids/{kidId}/bank ----------
 const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
 const dayName = s => `${+s.slice(8)} ${MONTHS[+s.slice(5, 7) - 1]}`;
@@ -826,6 +889,8 @@ function advice() {
   }
   const left = C.todayHabits.filter(h => !S.log[today()]?.[h.id] && !h.needsParent).length;
   out.unshift([a.barracks || ADVISORS[0], left ? `Капітане, сьогодні ще ${left} ${plural(left, 'місія', 'місії', 'місій')}. Вперед! 💪` : 'Усі місії на сьогодні виконано! Справжній командир 🎖️']);
+  const rt = new Date().getHours() < 12 && routineHint(); // morning only, one line, no pressure
+  if (rt) out.unshift([a.workshop || ADVISORS[2], rt]);
   if (weekday(today()) === 6 && !C.defense.played) out.unshift([a.barracks || ADVISORS[0], 'Ворог підходить до бази, капітане! 🛡️ Захисти її в Обороні.']);
   const B = C.bank, wk = weekStart(today());
   if (B.weekGain > 0 && localStorage.getItem('bankSaid') !== wk) { // once a week, first in the advisor queue
@@ -872,7 +937,7 @@ function checkCelebrations() {
 
 // ---------- parent panel ----------
 function parentScreen() {
-  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', english: '🇬🇧 Англійська', lab: '🔬 Лабораторія', spend: '🪙 Гроші' };
+  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', english: '🇬🇧 Англійська', lab: '🔬 Лабораторія', routine: '🗓️ Розпорядок', spend: '🪙 Гроші' };
   const body = {
     today() {
       const t = today();
@@ -936,6 +1001,7 @@ function parentScreen() {
           <button data-a="wreset">⏮️ Скинути</button></div>`;
     },
     lab: labParent,
+    routine: routineParent,
     spend() {
       const SRC = { habits: '✅ Звички', math: '🧮 Математика', english: '🇬🇧 Англійська', bank: '🏦 Відсотки', trips: '🗺️ Походи', defense: '🛡️ Оборона', trophies: '🏆 Кубки' };
       const wk = weeklyEarnings(calcInput());
@@ -1250,6 +1316,30 @@ const A = {
     fb.setDoc(fb.doc(pdb(), 'kids', S.kidId, 'lab', d.v), { status: 'done', day: today(), at: iso() }, { merge: true })
       .then(() => toast(`✅ ${MISSION[d.v].title}: +${MISSION[d.v].gears} ⚙️`)).catch(err => toast('⚠️ ' + err.message));
   },
+  rtDay(d) { S.rtDay = d.v; S.rtSel = null; sound([660]); render(); window.scrollTo(0, 0); },
+  rtAdd() {
+    modal(`<h2>＋ Що додамо?</h2><div class="grid">${rtCfg.activities.filter(a => a.kind === 'free').map(a => `<button class="card" data-a="rtPick" data-v="${a.id}"><span class="pic lg"><i>${a.icon}</i></span><b>${esc(a.name)}</b><small>${a.dur} хв</small></button>`).join('')}</div>`);
+  },
+  rtPick(d) { S.rtSel = { a: d.v }; closeModal(); sound([700]); render(); toast('👇 Тепер вибери час на стрічці'); },
+  rtMove(d) { S.rtSel = { n: +d.v }; sound([620]); render(); },
+  rtCancel() { S.rtSel = null; render(); },
+  rtDel(d) { const day = rtDayOf(), items = rtFree(day); items.splice(+d.v, 1); rtSave(day, items); sound([440]); },
+  rtPlace(d) {
+    const day = rtDayOf(), items = rtFree(day), sel = S.rtSel;
+    if (sel.a) { if (items.length >= 20) return toast('🗓️ На день вистачить 20 пунктів'); items.push({ a: sel.a, start: d.v }); }
+    else items[sel.n].start = d.v;
+    S.rtSel = null; rtSave(day, items); sound(SND.tick);
+  },
+  rtRow(d) {
+    rtSync();
+    const list = d.v === 'ov' ? S.rtOv.items : S.rtEdit[+d.v].items;
+    d.f != null ? list.splice(+d.f, 1) : list.push({ a: rtCfg.activities[0].id, start: '12:00' });
+    render();
+  },
+  rtSaveTpl() { rtSync(); rtPrefsWrite({ templates: S.rtEdit, overrides: S.rtPrefs?.overrides || {} }); },
+  rtOvOpen() { rtSync(); const day = $('#rtOvDay').value; if (day) { S.rtOv = { day, items: structuredClone(routineFixed(rtCfg, S.rtPrefs, day)) }; render(); } },
+  rtOvSave() { rtSync(); rtPrefsWrite({ templates: S.rtPrefs?.templates || [], overrides: { ...S.rtPrefs?.overrides, [S.rtOv.day]: S.rtOv.items } }); },
+  rtOvReset() { const o = { ...S.rtPrefs?.overrides }; delete o[S.rtOv.day]; S.rtOv = null; rtPrefsWrite({ templates: S.rtPrefs?.templates || [], overrides: o }); },
   labTrack(d) { S.labTrack = d.v || null; S.labM = null; sound([660]); render(); window.scrollTo(0, 0); },
   labMission(d) {
     if (!C.lab.open.has(d.v)) { sound(SND.no); return toast('🔒 Спершу зроби попередню місію'); }
