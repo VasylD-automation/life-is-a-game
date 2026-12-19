@@ -357,3 +357,26 @@ console.log('math ok');
   assert.ok(!L.canPlan('2026-12-16', '2026-12-14', rt) && !L.canPlan('2026-12-13', '2026-12-14', rt));
   console.log('routine ok');
 }
+{
+  const L = await import('./logic.js');
+  const fin = JSON.parse(readFileSync('finance.json', 'utf8'));
+  const pc = L.jarPcts(fin, null);
+  assert.deepEqual(pc, { save: 50, spend: 40, share: 10 });
+  assert.deepEqual(L.splitIn(40, pc), { save: 20, spend: 16, share: 4 });
+  assert.deepEqual(L.splitIn(33, pc), { save: 17, spend: 13, share: 3 }); // 16.5/13.2/3.3 -> leftover 1 to save
+  assert.deepEqual(L.splitIn(7, L.jarPcts(fin, { save: 0, spend: 70, share: 30 })), { save: 1, spend: 4, share: 2 }); // leftover goes to save even at 0%
+  const w = [
+    { type: 'in', amount: 40, day: '2026-12-01', at: '1' },
+    { type: 'in', amount: 100, split: { save: 100, spend: 0, share: 0 }, day: '2026-12-08', at: '2' },
+    { type: 'out', jar: 'spend', amount: 10, day: '2026-12-09', at: '3' },
+    { type: 'move', jar: 'share', to: 'save', amount: 50, day: '2026-12-10', at: '4' }, // only 4 there
+    { type: 'out', jar: 'spend', amount: 99, day: '2026-12-11', at: '5' }, // only 6 left
+  ];
+  assert.deepEqual(L.jarBalances(fin, w, null), { save: 124, spend: 0, share: 0 });
+  assert.deepEqual(L.jarBalances(fin, w.slice(0, 4), null), { save: 124, spend: 6, share: 0 });
+  // forecast: 120 saved in last 4 weeks -> 30/week; 300 left -> 10 weeks
+  assert.equal(L.jarWeeks(fin, w, null, 124, 424, '2026-12-14'), 10);
+  assert.equal(L.jarWeeks(fin, w, null, 124, 100, '2026-12-14'), 0);
+  assert.equal(L.jarWeeks(fin, w, null, 124, 424, '2027-03-01'), null); // nothing in 4 weeks
+  console.log('finance ok');
+}

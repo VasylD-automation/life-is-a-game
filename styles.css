@@ -328,3 +328,14 @@ label { font-size: .9em; }
 .rtadd { position: sticky; top: 70px; z-index: 3; }
 .rtedit input[type=time], .rtedit select { min-height: 48px; font-size: 18px; }
 @media (prefers-reduced-motion: reduce) { .rtcard.now { animation: none; } }
+
+/* ---------- Finances: three jars ---------- */
+.jars { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 12px 0; }
+.jar { background: #fffdf6; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  box-shadow: 0 6px 16px rgba(0,0,0,.12); border-top: 8px solid #ffb300; animation: pop .4s ease-out; }
+.jar.j-save { border-top-color: #ec407a; } .jar.j-spend { border-top-color: #42a5f5; } .jar.j-share { border-top-color: #66bb6a; }
+.jar .jicon { font-size: 72px; line-height: 1; }
+.jar big { font-size: 34px; font-weight: 800; }
+.jar small { opacity: .7; }
+.jar button { min-height: 64px; }
+.jarlog { background: #fffdf6; border-radius: 18px; padding: 8px 16px; margin-top: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.1); }

@@ -25,6 +25,13 @@ const DELETE = Symbol('delete');
   // routine: Mark planned English and a walk today, and Lab with dad tomorrow
   store.set(`${k}/plan/${day(0)}`, { day: day(0), items: [{ a: 'english', start: '16:30' }, { a: 'outdoor', start: '11:00' }] });
   store.set(`${k}/plan/${day(-1)}`, { day: day(-1), items: [{ a: 'lab', start: '17:00' }] });
+  // finances: allowance for 3 weeks, a gift, one purchase and Mark's own move into «save»
+  [21, 14, 7].forEach((n, i) => store.set(`${k}/wallet/in${i}`, { type: 'in', amount: 40, split: { save: 20, spend: 16, share: 4 }, note: 'Кишенькові', day: day(n), by: 'dad', at: day(n) + 'T19:00' }));
+  store.set(`${k}/wallet/gift`, { type: 'in', amount: 100, split: { save: 50, spend: 40, share: 10 }, note: 'Від бабусі', day: day(3), by: 'dad', at: day(3) + 'T12:00' });
+  store.set(`${k}/wallet/out1`, { type: 'out', jar: 'spend', amount: 25, note: 'Морозиво', day: day(2), by: 'dad', at: day(2) + 'T16:00' });
+  store.set(`${k}/wallet/mv1`, { type: 'move', jar: 'spend', to: 'save', amount: 10, note: '', day: day(1), by: 'kid', at: day(1) + 'T18:00' });
+  store.set(`${k}/prefs/jarGoal`, { title: 'Великий конструктор', price: 600 });
+  store.set(`${k}/financeHonor/save_first`, { fav: true, at: day(1) + 'T18:00' });
   store.set(`${k}/bank/demo1`, { amount: 100, day: day(30), at: day(30) + 'T10:00' });
 }
 

@@ -545,3 +545,33 @@ export function routineNow(items, min) {
   return { cur, next: items.find(i => i.from > min) || null };
 }
 export const canPlan = (day, today, cfg) => day >= today && day <= addDays(today, cfg.settings.planAheadDays);
+
+// ---------- Mark's finances (finance.json): real hryvnias in three jars, never mixed with game coins ----------
+export const jarPcts = (cfg, prefs) => Object.fromEntries(cfg.jars.map(j => [j.id, prefs?.[j.id] ?? j.defaultPct]));
+// Whole hryvnias per jar by percent; whatever rounding leaves over goes to «save».
+export function splitIn(amount, pcts) {
+  const out = Object.fromEntries(Object.entries(pcts).map(([id, p]) => [id, Math.floor(amount * p / 100)]));
+  out.save = (out.save || 0) + amount - Object.values(out).reduce((a, b) => a + b, 0);
+  return out;
+}
+// Balances from wallet records in time order; out/move never take a jar below zero.
+export function jarBalances(cfg, wallet, prefs) {
+  const bal = Object.fromEntries(cfg.jars.map(j => [j.id, 0]));
+  for (const w of [...wallet].sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
+    if (w.type === 'in') for (const [id, v] of Object.entries(w.split || splitIn(w.amount, jarPcts(cfg, prefs)))) bal[id] = (bal[id] || 0) + v;
+    else if (bal[w.jar] != null) {
+      const v = Math.min(w.amount, bal[w.jar]);
+      bal[w.jar] -= v;
+      if (w.type === 'move' && bal[w.to] != null) bal[w.to] += v;
+    }
+  }
+  return bal;
+}
+// Weeks to the dream at the average «save» income of the last 4 weeks; null when there is no income to go by.
+export function jarWeeks(cfg, wallet, prefs, saved, price, today) {
+  if (saved >= price) return 0;
+  const from = addDays(today, -27);
+  const got = wallet.filter(w => w.type === 'in' && w.day >= from && w.day <= today)
+    .reduce((a, w) => a + (w.split || splitIn(w.amount, jarPcts(cfg, prefs))).save, 0);
+  return got ? Math.ceil((price - saved) / (got / 4)) : null;
+}

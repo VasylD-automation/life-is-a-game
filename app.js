@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks } from './logic.js';
 import { setup, legalMoves, makeMove, status, inCheck, bestMove } from './chess.js';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -9,9 +9,9 @@ const auth = fb.getAuth(app), db = fb.getFirestore(app);
 // Second app instance = parent session on the kid's tablet (kid stays logged in), opened behind a PIN.
 const papp = DEMO ? app : fb.initializeApp(firebaseConfig, 'parent');
 const pauth = fb.getAuth(papp), pdbSecondary = fb.getFirestore(papp);
-const [catalog, dreamLib, honorLib, mathCfg, engCfg, exCfg, defCfg, labCfg, rtCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json', 'expeditions.json', 'defense.json', 'lab.json', 'routine.json'].map(u => fetch(u).then(r => r.json())));
+const [catalog, dreamLib, honorLib, mathCfg, engCfg, exCfg, defCfg, labCfg, rtCfg, finCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json', 'expeditions.json', 'defense.json', 'lab.json', 'routine.json', 'finance.json'].map(u => fetch(u).then(r => r.json())));
 
-const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), battles: {}, repairs: {}, game: null, lab: {}, labTrack: null, labM: null, plans: {}, rtPrefs: null, rtDay: 'today', rtSel: null, rtEdit: null, rtOv: null, role: null, user: null,
+const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), battles: {}, repairs: {}, game: null, lab: {}, labTrack: null, labM: null, plans: {}, rtPrefs: null, rtDay: 'today', rtSel: null, rtEdit: null, rtOv: null, fhonor: {}, wallet: {}, jarPrefs: null, jarGoal: null, finTab: 'principles', role: null, user: null,
   kidId: KID_ID, parentUser: null, parentOpen: false, shopTab: 'hero', dreamCat: 'transport', hint: 0, ptab: 'today' };
 let C = null, U = null; // computed state + unlocks
 if (DEMO) window.S = S; // ?demo: lets you set up a position from the console
@@ -130,6 +130,10 @@ fb.onAuthStateChanged(auth, async user => {
     fb.onSnapshot(kcol(db, 'repairs'), asMap('repairs')),
     fb.onSnapshot(kcol(db, 'lab'), asMap('lab')),
     fb.onSnapshot(kcol(db, 'plan'), asMap('plans')),
+    fb.onSnapshot(kcol(db, 'financeHonor'), asMap('fhonor')),
+    fb.onSnapshot(kcol(db, 'wallet'), asMap('wallet')),
+    fb.onSnapshot(kref(db, 'prefs', 'jars'), s => { S.jarPrefs = s.data() || null; render(); }),
+    fb.onSnapshot(kref(db, 'prefs', 'jarGoal'), s => { S.jarGoal = s.data() || null; render(); }),
     fb.onSnapshot(kref(db, 'prefs', 'routine'), s => { S.rtPrefs = s.data() || null; render(); }),
     fb.onSnapshot(kref(db, 'prefs', 'english'), s => { S.engPrefs = s.data() || {}; render(); }),
     fb.onSnapshot(kcol(db, 'spend'), s => { S.spend = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }),
@@ -191,7 +195,7 @@ function draw() {
     <span class="res coin" id="r-coins">🪙 ${C.coins}</span><span class="res">🦸 ${C.heroLevel}</span>
     ${sila ? `<span class="res">🔥 ${sila.cur}${sila.shield ? ' 🛡️' : ''}</span>` : ''}<span class="res">⭐ ${C.stars}</span>`;
   const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['math', '🧮', 'Тренування'], ['english', '🇬🇧', 'Англійська'], ['map', '🗺️', 'Експедиції'], ['defense', '🛡️', 'Оборона'], ['trophies', '🏆', 'Кубки'], ['routine', '🗓️', 'Розпорядок'], ['lab', '🔬', 'Лабораторія'], ['tech', '🔬', 'Технології'],
-    ['shop', '🛒', 'Магазин'], ['hero', '🦸', 'Герой'], ['dreams', '🌈', 'Мрії'], ['honor', '🛡️', 'Кодекс'], ['parent', '👨', 'Тато']];
+    ['shop', '🛒', 'Магазин'], ['hero', '🦸', 'Герой'], ['dreams', '🌈', 'Мрії'], ['finance', '💰', 'Фінанси'], ['honor', '🛡️', 'Кодекс'], ['parent', '👨', 'Тато']];
   const left = C.todayHabits.filter(h => !h.needsParent && !S.log[today()]?.[h.id]).length;
   $('#nav').innerHTML = nav.map(([id, i, t]) => `<button class="${S.screen === id ? 'on' : ''}" data-a="go" data-v="${id}">${i}<small>${t}</small>${id === 'today' && left ? `<b class="badge">${left}</b>` : ''}</button>`).join('');
   if (S.screen === 'parent' && !S.parentOpen) S.screen = 'base';
@@ -224,6 +228,7 @@ const SCREENS = {
       <button class="big go" data-a="go" data-v="map">🗺️ Експедиції</button>
       <button class="big go" data-a="go" data-v="defense">🛡️ Оборона</button>
       <button class="big go" data-a="go" data-v="routine">🗓️ Розпорядок дня</button>
+      <button class="big go" data-a="go" data-v="finance">💰 Фінанси</button>
       <button class="big ghost" data-a="show">📸 Показати друзям</button>
     </section>`;
   },
@@ -295,11 +300,12 @@ const SCREENS = {
   defense: defenseScreen,
   lab: labScreen,
   routine: routineScreen,
+  finance: financeScreen,
   finds: findsScreen,
   bank: bankScreen,
   honor() {
     return `<h2>🛡️ Кодекс честі</h2><button class="big go" data-a="honorAdd">➕ Свій принцип</button>
-      <div class="honor-list">${honorList().map(honorCard).join('')}</div>`;
+      <div class="honor-list">${honorList().map(p => honorCard(p)).join('')}</div>`;
   },
   parent: parentScreen,
 };
@@ -684,6 +690,49 @@ function rtSync() {
 // Whole doc, no merge: a merge would keep a removed day in overrides
 const rtPrefsWrite = data => fb.setDoc(fb.doc(pdb(), 'kids', S.kidId, 'prefs', 'routine'), data).then(() => toast('💾 Збережено')).catch(e => toast('⚠️ ' + e.message));
 
+// ---------- Mark's finances (finance.json): real hryvnias in jars, never mixed with game coins ----------
+const UAH = finCfg.settings.currency, JAR = Object.fromEntries(finCfg.jars.map(j => [j.id, j]));
+const walletArr = () => Object.entries(S.wallet).map(([id, w]) => ({ id, ...w }));
+function jarState() {
+  const w = walletArr(), bal = jarBalances(finCfg, w, S.jarPrefs), g = S.jarGoal;
+  return { bal, pcts: jarPcts(finCfg, S.jarPrefs), weeks: g?.price ? jarWeeks(finCfg, w, S.jarPrefs, bal.save, g.price, today()) : null };
+}
+const walletLine = w => w.type === 'in' ? `➕ ${w.amount} ${UAH} → ${finCfg.jars.map(j => `${j.icon} ${w.split?.[j.id] ?? '?'}`).join(' · ')}`
+  : w.type === 'out' ? `➖ ${w.amount} ${UAH} з ${JAR[w.jar]?.icon || ''}` : `🔁 ${w.amount} ${UAH} ${JAR[w.jar]?.icon || ''} → ${JAR[w.to]?.icon || ''}`;
+function financeScreen() {
+  const jars = S.finTab === 'jars';
+  return `<h2>💰 Фінанси <span class="tabs"><button class="${jars ? '' : 'on'}" data-a="finTab" data-v="principles">📜 Принципи</button><button class="${jars ? 'on' : ''}" data-a="finTab" data-v="jars">🐷 Баночки</button></span></h2>
+    ${jars ? jarsView() : `<button class="big go" data-a="honorAdd" data-k="fin">➕ Свій принцип</button><div class="honor-list">${honorList('fin').map(p => honorCard(p, 'fin')).join('')}</div>`}`;
+}
+function jarsView() {
+  const J = jarState(), g = S.jarGoal, recent = walletArr().sort((a, b) => String(b.at).localeCompare(a.at)).slice(0, 5);
+  return `<div class="jars">${finCfg.jars.map(j => `<div class="jar j-${j.id}"><span class="jicon">${j.icon}</span><b>${esc(j.name)}</b>
+      <big>${J.bal[j.id]} ${UAH}</big><small>${esc(j.about)}</small>
+      ${j.id !== 'save' && J.bal[j.id] > 0 ? `<button class="go" data-a="jarMove" data-v="${j.id}">➡️ ${JAR.save.icon} у «${esc(JAR.save.name)}»</button>` : ''}</div>`).join('')}</div>
+    ${g?.price ? `<div class="goal" data-a="jarGoal">🎯 <b>${esc(g.title)}</b> ${bar(J.bal.save, g.price)} ${J.bal.save}/${g.price} ${UAH}
+      <small>${J.weeks === 0 ? 'Уже вистачає! 🎉' : J.weeks ? `приблизно через ${J.weeks} ${plural(J.weeks, 'тиждень', 'тижні', 'тижнів')}` : ''}</small></div>`
+      : `<button class="big go" data-a="jarGoal">🎯 На що я збираю?</button>`}
+    ${recent.length ? `<div class="jarlog"><h3>📒 Куди йшли гроші</h3>${recent.map(w => `<div class="prow">${w.day.slice(8)}.${w.day.slice(5, 7)} · ${walletLine(w)} ${w.note ? `· ${esc(w.note)}` : ''}</div>`).join('')}</div>` : ''}`;
+}
+function finParent() {
+  const J = jarState(), opts = sel => finCfg.jars.map(j => `<option value="${j.id}" ${j.id === sel ? 'selected' : ''}>${j.icon} ${esc(j.name)} (${J.bal[j.id]})</option>`).join('');
+  const recs = walletArr().sort((a, b) => String(b.at).localeCompare(a.at)).slice(0, 30);
+  return `<p>${finCfg.jars.map(j => `${j.icon} ${esc(j.name)}: <b>${J.bal[j.id]} ${UAH}</b>`).join(' · ')}${S.jarGoal?.price ? ` · 🎯 ${esc(S.jarGoal.title)} ${S.jarGoal.price} ${UAH}` : ''}</p>
+    <h3>➕ Надходження</h3><div class="prow"><input type="number" id="finIn" min="1" value="${finCfg.settings.weeklyAllowance}" style="width:6em"> ${UAH}
+      <input id="finInNote" value="Кишенькові" maxlength="60">
+      ${finCfg.jars.map(j => `<label>${j.icon} <input type="number" class="finPct" data-j="${j.id}" min="0" max="100" value="${J.pcts[j.id]}" style="width:4em">%</label>`).join('')}
+      <label><input type="checkbox" id="finPctKeep">зберегти відсотки як типові</label><button class="go" data-a="finIn">💾 Записати</button></div>
+    <h3>➖ Витрата</h3><div class="prow"><select id="finOutJar">${opts('spend')}</select><input type="number" id="finOut" min="1" style="width:6em"> ${UAH}
+      <input id="finOutNote" placeholder="На що" maxlength="60"><button class="go" data-a="finOut">💾 Записати</button></div>
+    <h3>🔁 Перенести</h3><div class="prow"><select id="finMvFrom">${opts('save')}</select> → <select id="finMvTo">${opts('spend')}</select>
+      <input type="number" id="finMv" min="1" style="width:6em"> ${UAH}<button class="go" data-a="finMove">🔁 Перенести</button></div>
+    <h3>📒 Останні записи</h3>${recs.map(w => `<div class="prow">${w.day} · ${walletLine(w)} ${w.note ? `· ${esc(w.note)}` : ''}
+      <button class="ghost" data-a="finDel" data-v="${w.id}">🗑️</button></div>`).join('') || '<p>Записів ще немає</p>'}`;
+}
+// Whole hryvnias, positive, not more than the jar has (no minuses anywhere).
+const finAmount = (v, max) => { const n = Math.floor(+v); if (!(n > 0)) { toast('Вкажи суму 🙂'); return 0; } if (n > max) { toast(`У баночці лише ${max} ${UAH}`); return 0; } return n; };
+const walletAdd = (dbx, rec) => fb.setDoc(fb.doc(dbx, 'kids', S.kidId, 'wallet', crypto.randomUUID()), { ...rec, day: today(), at: iso() });
+
 // ---------- Bank (catalog.bank): deposits grow every week; everything is computed from kids/{kidId}/bank ----------
 const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
 const dayName = s => `${+s.slice(8)} ${MONTHS[+s.slice(5, 7) - 1]}`;
@@ -830,16 +879,18 @@ document.addEventListener('pointercancel', () => { if (drag) { drag.c.style.tran
 // ---------- honor code: principles from honor.json + the kid's own; no XP or coins here ----------
 const HONOR_ICONS = ['🛡️', '🔥', '⭐', '💪', '🦁', '🐺', '🦅', '⚓', '🎖️', '❤️', '🤝', '🧠', '⚡', '🌟', '🏔️', '🌱', '🔨', '👑', '🎯', '🕊️'];
 const whoAdded = uid => uid === KID_UID ? 'Марк' : uid === PARENT_UID ? 'тато' : 'мама'; // shortcut: any other parent is mom, extend when more parents join
-function honorList() {
-  const mine = Object.entries(S.honor).filter(([, h]) => h.custom).map(([id, h]) => ({ id, ...h.custom, fav: !!h.fav, addedBy: h.addedBy, at: h.at, custom: true }))
+// Finance principles (finance.json) reuse the honor-code cards; k picks the library and collection.
+const HK = { honor: { lib: honorLib, st: 'honor', col: 'honor', scr: 'honor' }, fin: { lib: finCfg, st: 'fhonor', col: 'financeHonor', scr: 'finance' } };
+function honorList(k = 'honor') {
+  const mine = Object.entries(S[HK[k].st]).filter(([, h]) => h.custom).map(([id, h]) => ({ id, ...h.custom, fav: !!h.fav, addedBy: h.addedBy, at: h.at, custom: true }))
     .sort((a, b) => String(a.at).localeCompare(b.at));
-  const lib = honorLib.principles.map(p => ({ ...p, fav: !!S.honor[p.id]?.fav }));
+  const lib = HK[k].lib.principles.map(p => ({ ...p, fav: !!S[HK[k].st][p.id]?.fav }));
   return [...mine, ...lib.filter(p => p.fav), ...lib.filter(p => !p.fav)];
 }
-function honorCard(p) {
-  return `<div class="honor ${S.honorOpen.has(p.id) ? 'open' : ''} ${p.fav ? 'fav' : ''}" id="h-${esc(p.id)}" data-a="honorToggle" data-v="${esc(p.id)}">
+function honorCard(p, k = 'honor') {
+  return `<div class="honor ${S.honorOpen.has(k + ':' + p.id) ? 'open' : ''} ${p.fav ? 'fav' : ''}" id="h-${k}-${esc(p.id)}" data-a="honorToggle" data-k="${k}" data-v="${esc(p.id)}">
     <div class="hhead"><span class="hicon">${esc(p.icon)}</span><b>${esc(p.title)}</b>
-      <button class="star" data-a="honorFav" data-v="${esc(p.id)}" aria-label="Мій принцип">${p.fav ? '⭐' : '☆'}</button></div>
+      <button class="star" data-a="honorFav" data-k="${k}" data-v="${esc(p.id)}" aria-label="Мій принцип">${p.fav ? '⭐' : '☆'}</button></div>
     <div class="hbody"><div>
       ${p.custom ? `<p class="hint">✍️ Додав: ${whoAdded(p.addedBy)}</p>` : ''}
       ${p.explain ? `<p>${esc(p.explain)}</p>` : ''}
@@ -889,6 +940,8 @@ function advice() {
   }
   const left = C.todayHabits.filter(h => !S.log[today()]?.[h.id] && !h.needsParent).length;
   out.unshift([a.barracks || ADVISORS[0], left ? `Капітане, сьогодні ще ${left} ${plural(left, 'місія', 'місії', 'місій')}. Вперед! 💪` : 'Усі місії на сьогодні виконано! Справжній командир 🎖️']);
+  const fl = honorList('fin'), fp = fl[Math.round(Date.parse(weekStart(today()) + 'T12:00Z') / (7 * 864e5)) % fl.length]; // one per week, in turn
+  if (fp) out[weekday(today()) === 1 ? 'unshift' : 'push']([a.academy || ADVISORS[1], `💰 Принцип тижня про гроші: ${fp.icon} «${fp.title}»`]);
   const rt = new Date().getHours() < 12 && routineHint(); // morning only, one line, no pressure
   if (rt) out.unshift([a.workshop || ADVISORS[2], rt]);
   if (weekday(today()) === 6 && !C.defense.played) out.unshift([a.barracks || ADVISORS[0], 'Ворог підходить до бази, капітане! 🛡️ Захисти її в Обороні.']);
@@ -937,7 +990,7 @@ function checkCelebrations() {
 
 // ---------- parent panel ----------
 function parentScreen() {
-  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', english: '🇬🇧 Англійська', lab: '🔬 Лабораторія', routine: '🗓️ Розпорядок', spend: '🪙 Гроші' };
+  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', english: '🇬🇧 Англійська', lab: '🔬 Лабораторія', routine: '🗓️ Розпорядок', finance: '💰 Фінанси', spend: '🪙 Гроші' };
   const body = {
     today() {
       const t = today();
@@ -986,9 +1039,8 @@ function parentScreen() {
         <button class="ghost" data-a="ddel" data-v="${d.id}">🗑️</button></div>`).join('') || '<p>Мрій ще немає</p>';
     },
     honor() {
-      const mine = honorList().filter(p => p.custom);
-      return mine.map(p => `<div class="prow">${esc(p.icon)} <b>${esc(p.title)}</b> · ${whoAdded(p.addedBy)}
-        <button class="ghost" data-a="honorDel" data-v="${esc(p.id)}">🗑️ Видалити</button></div>`).join('') || '<p>Своїх принципів ще немає</p>';
+      return ['honor', 'fin'].map(k => `<h3>${k === 'fin' ? '💰 Фінансові принципи' : '🛡️ Кодекс честі'}</h3>` + (honorList(k).filter(p => p.custom).map(p => `<div class="prow">${esc(p.icon)} <b>${esc(p.title)}</b> · ${whoAdded(p.addedBy)}
+        <button class="ghost" data-a="honorDel" data-k="${k}" data-v="${esc(p.id)}">🗑️ Видалити</button></div>`).join('') || '<p>Своїх принципів ще немає</p>')).join('');
     },
     english() {
       const E = C.english, started = engCfg.words.filter(w => S.words[w.id + '_en'] || S.words[w.id + '_uk']);
@@ -1002,6 +1054,7 @@ function parentScreen() {
     },
     lab: labParent,
     routine: routineParent,
+    finance: finParent,
     spend() {
       const SRC = { habits: '✅ Звички', math: '🧮 Математика', english: '🇬🇧 Англійська', bank: '🏦 Відсотки', trips: '🗺️ Походи', defense: '🛡️ Оборона', trophies: '🏆 Кубки' };
       const wk = weeklyEarnings(calcInput());
@@ -1261,37 +1314,89 @@ const A = {
       .then(() => { sound(SND.fanfare); confetti(30); toast(`🧭 ${itemName(it)} вирушає! Повернеться ${whenBack(days)}`); }).catch(e => toast('⚠️ ' + e.message));
     S.tp = null; closeModal();
   },
+  finTab(d) { S.finTab = d.v; sound([660]); render(); },
+  jarMove(d) {
+    const max = Math.min(jarState().bal[d.v], 1000), j = JAR[d.v];
+    modal(`<h2>${j.icon} → ${JAR.save.icon} у «${esc(JAR.save.name)}»</h2><p class="msg">У баночці ${max} ${UAH}</p>
+      <div class="chips">${[...new Set([5, 10, 20, max].filter(n => n <= max))].map(n => `<button data-a="jarMoveSet" data-v="${n}">${n === max ? 'усе ' : ''}${n}</button>`).join('')}</div>
+      <input type="number" id="jmAmt" min="1" max="${max}" value="${Math.min(5, max)}"><button class="big go" data-a="jarMoveGo" data-v="${d.v}">🐷 Перекласти</button>`);
+  },
+  jarMoveSet(d) { $('#jmAmt').value = d.v; sound([620]); },
+  jarMoveGo(d) {
+    const n = finAmount($('#jmAmt').value, Math.min(jarState().bal[d.v], 1000));
+    if (!n) return;
+    walletAdd(db, { type: 'move', jar: d.v, to: 'save', amount: n, note: '', by: S.user.uid })
+      .then(() => { sound(SND.buy); confetti(25); toast(`🐷 +${n} ${UAH} на мрію!`); }).catch(e => toast('⚠️ ' + e.message));
+    closeModal();
+  },
+  jarGoal() {
+    const g = S.jarGoal || {}, titles = [...new Set(Object.values(S.dreams).map(x => dreamInfo(x).title).filter(Boolean))].slice(0, 12);
+    modal(`<h2>🎯 На що я збираю?</h2>${titles.length ? `<div class="chips">${titles.map(t => `<button data-a="jarGoalPick" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+      <input id="jgTitle" placeholder="Моя мрія" maxlength="60" value="${esc(g.title || '')}">
+      <input type="number" id="jgPrice" min="1" max="1000000" placeholder="Скільки коштує, ${UAH}" value="${g.price || ''}">
+      <button class="big go" data-a="jarGoalSave">💾 Зберегти</button>`);
+  },
+  jarGoalPick(d) { $('#jgTitle').value = d.v; sound([620]); },
+  jarGoalSave() {
+    const title = $('#jgTitle').value.trim().slice(0, 60), price = Math.floor(+$('#jgPrice').value);
+    if (!title || !(price > 0 && price <= 1000000)) return toast('Напиши мрію і ціну ✏️');
+    fb.setDoc(kref(db, 'prefs', 'jarGoal'), { title, price }).then(() => { sound(SND.buy); toast('🎯 Мрія записана!'); }).catch(e => toast('⚠️ ' + e.message));
+    closeModal();
+  },
+  finIn() {
+    const n = finAmount($('#finIn').value, 1e7), pcts = Object.fromEntries([...document.querySelectorAll('.finPct')].map(i => [i.dataset.j, Math.max(0, Math.floor(+i.value))]));
+    if (!n) return;
+    if (Object.values(pcts).reduce((a, b) => a + b, 0) !== 100) return toast('Відсотки мають разом давати 100');
+    if ($('#finPctKeep').checked) fb.setDoc(fb.doc(pdb(), 'kids', S.kidId, 'prefs', 'jars'), pcts).catch(e => toast('⚠️ ' + e.message));
+    walletAdd(pdb(), { type: 'in', amount: n, split: splitIn(n, pcts), note: $('#finInNote').value.trim().slice(0, 60), by: puid() })
+      .then(() => toast(`💾 +${n} ${UAH}`)).catch(e => toast('⚠️ ' + e.message));
+  },
+  finOut() {
+    const jar = $('#finOutJar').value, n = finAmount($('#finOut').value, jarState().bal[jar]);
+    if (n) walletAdd(pdb(), { type: 'out', jar, amount: n, note: $('#finOutNote').value.trim().slice(0, 60), by: puid() }).then(() => toast(`💾 −${n} ${UAH}`)).catch(e => toast('⚠️ ' + e.message));
+  },
+  finMove() {
+    const jar = $('#finMvFrom').value, to = $('#finMvTo').value;
+    if (jar === to) return toast('Обери різні баночки');
+    const n = finAmount($('#finMv').value, jarState().bal[jar]);
+    if (n) walletAdd(pdb(), { type: 'move', jar, to, amount: n, note: '', by: puid() }).then(() => toast('🔁 Перенесено')).catch(e => toast('⚠️ ' + e.message));
+  },
+  finDel(d) {
+    if (confirm('Видалити цей запис?')) fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, 'wallet', d.v)).catch(e => toast('⚠️ ' + e.message));
+  },
   honorToggle(d, el) {
-    S.honorOpen.has(d.v) ? S.honorOpen.delete(d.v) : S.honorOpen.add(d.v);
-    el.classList.toggle('open', S.honorOpen.has(d.v)); // toggle in place so the CSS transition plays
+    const key = (d.k || 'honor') + ':' + d.v;
+    S.honorOpen.has(key) ? S.honorOpen.delete(key) : S.honorOpen.add(key);
+    el.classList.toggle('open', S.honorOpen.has(key)); // toggle in place so the CSS transition plays
     sound([620]);
   },
   honorFav(d) {
-    const fav = !S.honor[d.v]?.fav;
-    fb.setDoc(fb.doc(db, 'kids', S.kidId, 'honor', d.v), { fav, at: iso() }, { merge: true }).catch(e => toast('⚠️ ' + e.message));
+    const h = HK[d.k || 'honor'], fav = !S[h.st][d.v]?.fav;
+    fb.setDoc(fb.doc(db, 'kids', S.kidId, h.col, d.v), { fav, at: iso() }, { merge: true }).catch(e => toast('⚠️ ' + e.message));
     sound(fav ? SND.tick : SND.untick);
     if (fav) toast('⭐ Це мій принцип!');
   },
   honorShow(d) {
-    S.honorOpen.add(d.v); S.screen = 'honor'; sound([660]); render();
-    setTimeout(() => document.getElementById('h-' + d.v)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+    const k = d.k || 'honor';
+    S.honorOpen.add(k + ':' + d.v); S.screen = HK[k].scr; S.finTab = 'principles'; sound([660]); render();
+    setTimeout(() => document.getElementById(`h-${k}-${d.v}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
   },
-  honorAdd() {
+  honorAdd(d) {
     modal(`<h2>➕ Свій принцип</h2><input id="htitle" placeholder="Девіз: Я…" maxlength="80">
       <div class="chips">${HONOR_ICONS.map((i, n) => `<button class="${n ? '' : 'on'}" data-a="honorIcon" data-v="${i}">${i}</button>`).join('')}</div>
       <textarea id="hexplain" placeholder="Що це означає?" maxlength="200" rows="3"></textarea>
-      <button class="big go" data-a="honorSave">💾 Зберегти</button>`);
+      <button class="big go" data-a="honorSave" data-k="${d.k || 'honor'}">💾 Зберегти</button>`);
   },
   honorIcon(d, el) { el.parentNode.querySelectorAll('.on').forEach(b => b.classList.remove('on')); el.classList.add('on'); },
-  async honorSave() {
+  async honorSave(d) {
     const title = $('#htitle').value.trim(), explain = $('#hexplain').value.trim(), icon = $('#modal .chips .on')?.dataset.v || '🛡️';
     if (!title) return toast('Напиши девіз ✏️');
-    await fb.setDoc(fb.doc(db, 'kids', S.kidId, 'honor', crypto.randomUUID()),
+    await fb.setDoc(fb.doc(db, 'kids', S.kidId, HK[d.k || 'honor'].col, crypto.randomUUID()),
       { custom: { title, icon, explain }, fav: true, addedBy: S.user.uid, at: iso() }).catch(e => toast('⚠️ ' + e.message));
     closeModal(); sound(SND.buy); confetti(20); toast('🛡️ Новий принцип у Кодексі!');
   },
   honorDel(d) {
-    if (confirm('Видалити цей принцип?')) fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, 'honor', d.v)).catch(e => toast('⚠️ ' + e.message));
+    if (confirm('Видалити цей принцип?')) fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, HK[d.k || 'honor'].col, d.v)).catch(e => toast('⚠️ ' + e.message));
   },
   // parent
   async pin() {
