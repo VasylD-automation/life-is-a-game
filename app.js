@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, planCoinDays, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, planCoinDays, planOwnCount, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
 import { AI_URL } from './ai-config.js';
 import { setup, legalMoves, makeMove, status, inCheck, bestMove, sqName } from './chess.js';
 
@@ -724,7 +724,8 @@ const RT_MAX = 30;
 const rtSave = (day, items) => !canPlan(day, today(), rtCfg) ? toast('🗓️ Так далеко наперед ще не плануємо')
   : items.length > RT_MAX ? toast(`🗓️ На день вистачить ${RT_MAX} пунктів`) : fb.setDoc(kref(db, 'plan', day), planDoc(day, items)).then(() => planCheer([day])).catch(e => toast('⚠️ ' + e.message));
 // plannedAt: the server's time of the first save (firestore.rules allow only request.time or the old value), so it can't be backdated
-const planDoc = (day, items) => ({ day, items, own: true, plannedAt: S.plans[day]?.plannedAt || fb.serverTimestamp() });
+const planDoc = (day, items) => ({ day, items, own: true, plannedAt: S.plans[day]?.plannedAt || fb.serverTimestamp(),
+  ownMax: Math.min(30, Math.max(S.plans[day]?.ownMax || 0, planOwnCount(rtCfg, S.rtPrefs, S.myRt, day, items))) });
 // «Заплановано! +2 🪙» once a day newly counts; the plan may still be on its way to the server, so judge it with the time it will get
 function planCheer(days) {
   const st = rtCfg.settings, had = new Set(C.planDays), now = new Date();

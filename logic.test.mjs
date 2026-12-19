@@ -582,5 +582,12 @@ console.log('math ok');
   assert.deepEqual(L.planCoinDays(nine, { ...rt, settings: { ...rt.settings, planMaxDaysPerWeek: 5 } }).length, 6); // 5 + next Monday
   const w = L.weeklyEarnings({ habits: {}, log: {}, today: '2026-12-15', plans: { '2026-12-15': { items: two, plannedAt: '2026-12-14T20:00' } }, routineCfg: rt });
   assert.equal(w[0].by.plan, 2);
+  // sticky reward: ownMax keeps the most own items ever, so removing them later never takes the coins back
+  const save = (prev, items) => ({ ...prev, items, ownMax: Math.max(prev?.ownMax || 0, L.planOwnCount(rt, null, null, '2026-12-15', items)) });
+  let p = save({ plannedAt: '2026-12-14T20:00' }, two);
+  assert.equal(p.ownMax, 2); assert.equal(coins({ '2026-12-15': p }), 2); // added 2 own items → 2
+  p = save(p, []); assert.equal(p.ownMax, 2); assert.equal(coins({ '2026-12-15': p }), 2); // removed both → still 2
+  p = save(p, two); assert.equal(coins({ '2026-12-15': p }), 2); // added again next morning → no second payout for the same day
+  assert.equal(coins({ '2026-12-15': { items: [], ownMax: 2, plannedAt: '2026-12-15T10:00' } }), 0); // ownMax doesn't skip the time rule
   console.log('schedule ok');
 }

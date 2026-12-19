@@ -626,6 +626,11 @@ export const routineOwn = items => items.map(i => i.habit ? { habit: i.habit, st
 // (not habit items, not copies of the template) and was saved (plannedAt, server time) the day before or before planByHour that day.
 // At most planMaxDaysPerWeek days per week. Returns the earning days.
 export const planKey = i => JSON.stringify(i.custom ? [i.custom.name, i.custom.icon, i.dur, i.start] : [i.a, i.start]);
+// Different items Mark added or changed himself: not habit items, not copies of that day's template.
+export function planOwnCount(cfg, prefs, mine, day, items = []) {
+  const tpl = new Set(routineFixed(cfg, prefs, day, mine).map(planKey));
+  return new Set(items.filter(i => !i.habit && !Object.values(HABIT_ACT).includes(i.a)).map(planKey).filter(k => !tpl.has(k))).size;
+}
 export function planCoinDays(plans, cfg, prefs, mine) {
   const st = cfg?.settings || {};
   if (!st.planCoins) return [];
@@ -633,9 +638,8 @@ export function planCoinDays(plans, cfg, prefs, mine) {
     if (!p?.plannedAt) return false;
     const at = new Date(p.plannedAt), atDay = ymd(at), atTime = `${pad(at.getHours())}:${pad(at.getMinutes())}`;
     if (!(atDay < day || (atDay === day && atTime < (st.planByHour || '09:00')))) return false;
-    const tpl = new Set(routineFixed(cfg, prefs, day, mine).map(planKey));
-    const mineItems = new Set((p.items || []).filter(i => !i.habit && !Object.values(HABIT_ACT).includes(i.a)).map(planKey).filter(k => !tpl.has(k)));
-    return mineItems.size >= (st.planMinItems || 2);
+    // ownMax: the most own items the plan ever had, so removing items later never takes the coins back
+    return Math.max(p.ownMax || 0, planOwnCount(cfg, prefs, mine, day, p.items)) >= (st.planMinItems || 2);
   }).map(([day]) => day).sort();
   const perWeek = {};
   return ok.filter(d => (perWeek[weekStart(d)] = (perWeek[weekStart(d)] || 0) + 1) <= (st.planMaxDaysPerWeek || 7));
