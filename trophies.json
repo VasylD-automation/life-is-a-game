@@ -462,12 +462,12 @@
    "coins": 20
   },
   {
-   "id": "lego_25",
+   "id": "lego_26",
    "icon": "🏆",
    "name": "Майстер LEGO",
    "metric": "lego_done",
-   "n": 25,
-   "desc": "усі 25 завдань з LEGO",
+   "n": 26,
+   "desc": "усі 26 завдань з LEGO",
    "coins": 50
   },
   {
