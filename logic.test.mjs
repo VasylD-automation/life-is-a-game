@@ -591,3 +591,23 @@ console.log('math ok');
   assert.equal(coins({ '2026-12-15': { items: [], ownMax: 2, plannedAt: '2026-12-15T10:00' } }), 0); // ownMax doesn't skip the time rule
   console.log('schedule ok');
 }
+
+// ---------- Retell = a dictated note (retells), chat optional ----------
+{
+  const L = await import('./logic.js');
+  const cfg = JSON.parse(readFileSync('./reading.json', 'utf8'));
+  const long = 'Кіт пішов у ліс і знайшов там друга їжака, вони разом шукали гриби.', reading = [{ bookId: 'b1', day: '2026-12-18', minutes: 20 }];
+  const xp = cfg.settings.xpPer10Min * 2;
+  const st = (retells, chats = [], today = '2026-12-19') => L.readingState({}, reading, cfg, today, chats, retells);
+  assert.equal(st([{ bookId: 'b1', day: '2026-12-19', text: long }]).xp, xp); // XP from a note in retells
+  assert.equal(st([], [{ bookId: 'b1', day: '2026-12-18', q: long, a: '?' }]).xp, xp); // from an old book-mode chat
+  const none = st([]); assert.equal(none.xp, 0); assert.equal(none.pending.b1, xp); // no retell = waiting
+  assert.equal(st([{ bookId: 'b1', day: '2026-12-19', text: 'Кіт пішов у ліс.' }]).xp, 0); // under 40 characters doesn't count
+  assert.equal(st([{ bookId: 'b2', day: '2026-12-19', text: long }]).xp, 0); // another book
+  assert.equal(st([{ bookId: 'b1', day: '2026-12-22', text: long }], [], '2026-12-22').xp, 0); // after the 3-day window
+  // retells_total = days with a retell in retells or chat
+  const c = L.compute({ habits: {}, log: {}, today: '2026-12-19', reading, readingCfg: cfg, retells: [{ bookId: 'b1', day: '2026-12-19', text: long }], chats: [{ bookId: 'b1', day: '2026-12-18', q: long, a: '' }] });
+  assert.equal(c.metrics.retells_total, 2);
+  assert.equal(L.joinSpeechMax(1500, 'а'.repeat(1000), 'б'.repeat(1000)).length, 1500);
+  console.log('retell ok');
+}

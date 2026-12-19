@@ -40,7 +40,7 @@ export const TROPHIES = [
 
 // habits: {id: habit}, log: {date: {habitId: entry}}, spend: [{price}], kid: {startDate, settings, starGifts}
 export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null, trips = [], tripsCfg = null, inventory = {}, battles = [], repairs = [], defenseCfg = null, lab = {}, labCfg = null, books = {}, reading = [], readingCfg = null,
-  chats = [], plans = {}, builds = [], legoCfg = null, trophiesCfg = null, catalog = null, routineCfg = null, rtPrefs = null, myRoutine = null }) {
+  chats = [], retells = [], plans = {}, builds = [], legoCfg = null, trophiesCfg = null, catalog = null, routineCfg = null, rtPrefs = null, myRoutine = null }) {
   const start = kid.startDate || today;
   const list = Object.entries(habits).map(([id, h]) => ({ id, ...h })).filter(h => !RETIRED_HABITS.includes(h.id));
   const daily = list.filter(h => h.active !== false && !h.weekly);
@@ -67,7 +67,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   // Lab gears (⚙️) are Engineer XP, like math XP goes to the Academy
   const labS = labCfg ? labState(lab, labCfg) : null;
   if (labS) xp.inzh = (xp.inzh || 0) + labS.gears;
-  const readS = readingCfg ? readingState(books, reading, readingCfg, today, chats) : null;
+  const readS = readingCfg ? readingState(books, reading, readingCfg, today, chats, retells) : null;
   if (readS) xp[readS.branch] = (xp[readS.branch] || 0) + readS.xp;
   const legoS = legoCfg ? legoState(builds, legoCfg) : null;
   if (legoS) xp[legoCfg.settings.branch] = (xp[legoCfg.settings.branch] || 0) + legoS.xp;
@@ -422,7 +422,7 @@ export function weeklyEarnings(input, weeks = 4) {
       math: (input.math || []).filter(m => before(m.day)), english: (input.english || []).filter(x => before(x.day)),
       bank: (input.bank || []).filter(x => before(x.day)), trips: (input.trips || []).filter(x => before(x.day)),
       battles: (input.battles || []).filter(x => before(x.day)), repairs: (input.repairs || []).filter(x => before(x.day)),
-      reading: (input.reading || []).filter(x => before(x.day)), chats: (input.chats || []).filter(x => before(x.day)), builds: (input.builds || []).filter(x => before(x.day)),
+      reading: (input.reading || []).filter(x => before(x.day)), chats: (input.chats || []).filter(x => before(x.day)), retells: (input.retells || []).filter(x => before(x.day)), builds: (input.builds || []).filter(x => before(x.day)),
       plans: Object.fromEntries(Object.entries(input.plans || {}).filter(([, p]) => p?.plannedAt && before(ymd(new Date(p.plannedAt))))) }).earnedBy;
   };
   return [...Array(weeks)].map((_, k) => {
@@ -686,13 +686,16 @@ export const allTrophies = (cfg, tcfg) => [...TROPHIES, ...(cfg?.trophies || [])
 const LEGACY_READ_XP = 5; // records from before minutes were asked keep the old «5 XP per reading day»
 // XP per reading day: xpPer10Min for every 10 minutes, capped per day, and only once Mark retold that book to the advisor
 // (a chat message with its bookId, ≥ retellMinChars) within retellWindowDays; until then it waits as `pending`.
-export function readingState(books, reading, cfg, today, chats = []) {
+// Mark's retells of a book: dictated notes (retells) plus the old book-mode chat questions (chat with bookId), so nothing earlier is lost.
+export const retellList = (retells = [], chats = []) => [...retells.map(r => ({ bookId: r.bookId, day: r.day, text: String(r.text || ''), at: r.at })),
+  ...chats.filter(c => c.bookId).map(c => ({ bookId: c.bookId, day: c.day, text: String(c.q || ''), at: c.at, chat: true }))];
+export function readingState(books, reading, cfg, today, chats = [], retellsIn = []) {
   const s = cfg.settings, recs = reading.filter(r => r.day && r.day <= today);
   const days = new Set(recs.map(r => r.day));
   const done = Object.values(books).filter(b => b.status === 'done').length;
   // shortcut: reading.json says xpBranch "mind", the game's Academy branch is "rozum"; map unknown names to it
   const branch = BRANCH_BUILDING[s.xpBranch] ? s.xpBranch : 'rozum';
-  const retells = chats.filter(c => c.bookId && String(c.q || '').length >= s.retellMinChars && c.day <= today);
+  const retells = retellList(retellsIn, chats).filter(c => c.text.trim().length >= s.retellMinChars && c.day <= today);
   const retold = r => retells.some(c => c.bookId === r.bookId && c.day >= r.day && c.day <= addDays(r.day, s.retellWindowDays));
   let xp = 0;
   const pending = {};
@@ -733,7 +736,8 @@ export const chatBody = (advisor, msgs, book = '') => ({ advisor, messages: chat
 export const chatRecord = (day, advisor, q, a, at, bookId = '') => ({ day, advisor, q: String(q).slice(0, CHAT_Q_MAX), a: String(a).slice(0, CHAT_A_MAX), at, ...(bookId ? { bookId } : {}) });
 export const chatError = status => status === 429 ? 'На сьогодні питань досить, завтра спитаєш ще 🌙' : 'Радник зараз недоступний 🙈';
 // voice: dictated text grows from finished pieces plus the current guess; answers are read sentence by sentence
-export const joinSpeech = (...parts) => parts.map(p => String(p || '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(0, 300);
+export const joinSpeechMax = (max, ...parts) => parts.map(p => String(p || '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(0, max);
+export const joinSpeech = (...parts) => joinSpeechMax(300, ...parts);
 export const speakable = text => String(text).replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\u200d\ufe0f\u20e3*_#]/gu, '').replace(/\s+/g, ' ').trim();
 export const sentences = text => speakable(text).split(/(?<=[.!?…])\s+/).filter(Boolean);
 

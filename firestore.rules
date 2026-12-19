@@ -212,6 +212,13 @@ service cloud.firestore {
       }
 
       // Ask the advisor: every question/answer pair is logged for parents; the kid only adds today's. Deleting is for parents.
+      // Retells: Mark's dictated note about a book, only for today; read by both (generic rule), deleted only by a parent
+      match /retells/{id} {
+        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['bookId', 'day', 'text', 'minutes', 'at'])
+          && request.resource.data.bookId is string && request.resource.data.bookId.size() <= 40 && isToday(request.resource.data.day)
+          && request.resource.data.text is string && request.resource.data.text.size() <= 1500 && request.resource.data.at is string
+          && request.resource.data.get('minutes', 1) is int && request.resource.data.get('minutes', 1) >= 1 && request.resource.data.get('minutes', 1) <= 600;
+      }
       match /chat/{id} {
         allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['day', 'advisor', 'q', 'a', 'at', 'bookId'])
           && request.resource.data.get('bookId', '') is string && request.resource.data.get('bookId', '').size() <= 40

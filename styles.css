@@ -411,3 +411,13 @@ label { font-size: .9em; }
 .labphoto { margin: 8px 0; }
 .brh { flex-wrap: wrap; } .brh label { min-height: 48px; display: inline-flex; align-items: center; gap: 4px; }
 .jarlog button { min-width: 64px; min-height: 64px; }
+
+/* Retell: a dictated note about a book */
+.tellbook { display: flex; align-items: center; gap: 16px; margin: 8px 0 16px; font-size: 24px; }
+.micbig { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 160px; height: 160px; margin: 8px auto; border-radius: 50%; font-size: 64px; background: #fff; box-shadow: 0 6px 0 #c5cae9; }
+.micbig small { font-size: 20px; font-weight: 700; }
+.micbig.rec { background: #e53935; color: #fff; box-shadow: 0 6px 0 #b71c1c; animation: micpulse 1s ease-in-out infinite; }
+#tellQ { width: 100%; box-sizing: border-box; font-size: 22px; line-height: 1.4; border-radius: 16px; padding: 14px; min-height: 160px; margin: 12px 0; }
+.tellbtns { display: flex; gap: 12px; flex-wrap: wrap; }
+.tellbtns button { flex: 1 1 220px; min-height: 64px; }
+.telldone { text-align: center; } .telldone .bubble { text-align: left; white-space: pre-wrap; }

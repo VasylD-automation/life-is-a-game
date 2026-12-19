@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, planCoinDays, planOwnCount, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, planCoinDays, planOwnCount, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, joinSpeechMax, retellList, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
 import { AI_URL } from './ai-config.js';
 import { setup, legalMoves, makeMove, status, inCheck, bestMove, sqName } from './chess.js';
 
@@ -12,7 +12,7 @@ const papp = DEMO ? app : fb.initializeApp(firebaseConfig, 'parent');
 const pauth = fb.getAuth(papp), pdbSecondary = fb.getFirestore(papp);
 const [catalog, dreamLib, honorLib, mathCfg, engCfg, exCfg, defCfg, labCfg, rtCfg, finCfg, readCfg, trophyCfg, legoCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json', 'expeditions.json', 'defense.json', 'lab.json', 'routine.json', 'finance.json', 'reading.json', 'trophies.json', 'lego.json'].map(u => fetch(u).then(r => r.json())));
 
-const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), battles: {}, repairs: {}, game: null, lab: {}, labTrack: null, labM: null, plans: {}, rtPrefs: null, rtDay: 'today', rtSel: null, rtEdit: null, rtOv: null, fhonor: {}, wallet: {}, jarPrefs: null, jarGoal: null, finTab: 'principles', books: {}, reading: {}, chats: {}, chat: { adv: null, msgs: [], busy: false, err: '', left: null, book: null }, builds: {}, myRt: null, photos: {}, legoT: null, fin: null, role: null, user: null,
+const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), battles: {}, repairs: {}, game: null, lab: {}, labTrack: null, labM: null, plans: {}, rtPrefs: null, rtDay: 'today', rtSel: null, rtEdit: null, rtOv: null, fhonor: {}, wallet: {}, jarPrefs: null, jarGoal: null, finTab: 'principles', books: {}, reading: {}, chats: {}, retells: {}, tell: null, chat: { adv: null, msgs: [], busy: false, err: '', left: null, book: null }, builds: {}, myRt: null, photos: {}, legoT: null, fin: null, role: null, user: null,
   kidId: KID_ID, parentUser: null, parentOpen: false, shopTab: 'hero', dreamCat: 'transport', hint: 0, ptab: 'today' };
 let C = null, U = null; // computed state + unlocks
 if (DEMO) window.S = S; // ?demo: lets you set up a position from the console
@@ -142,6 +142,7 @@ fb.onAuthStateChanged(auth, async user => {
     fb.onSnapshot(kcol(db, 'books'), asMap('books')),
     fb.onSnapshot(kcol(db, 'reading'), asMap('reading')),
     fb.onSnapshot(kcol(db, 'chat'), asMap('chats')),
+    fb.onSnapshot(kcol(db, 'retells'), asMap('retells')),
     fb.onSnapshot(kcol(db, 'builds'), asMap('builds')),
     fb.onSnapshot(kref(db, 'prefs', 'myRoutine'), s => { S.myRt = s.data() || null; render(); }),
     fb.onSnapshot(kref(db, 'prefs', 'jars'), s => { S.jarPrefs = s.data() || null; render(); }),
@@ -190,7 +191,7 @@ const calcInput = () => ({ habits: S.habits, log: S.log, spend: S.spend, kid: S.
   cards: S.words, english: Object.values(S.english), englishCfg: engCfg, bank: Object.values(S.bank), bankCfg: catalog.bank,
   trips: tripsArr(), tripsCfg: exCfg, inventory: S.inventory,
   battles: battlesArr(), repairs: Object.values(S.repairs), defenseCfg: defCfg, lab: S.lab, labCfg, books: S.books, reading: Object.values(S.reading), readingCfg: readCfg,
-  chats: Object.values(S.chats), plans: planDocs(), builds: Object.values(S.builds), legoCfg, trophiesCfg: trophyCfg, catalog,
+  chats: Object.values(S.chats), retells: Object.values(S.retells), plans: planDocs(), builds: Object.values(S.builds), legoCfg, trophiesCfg: trophyCfg, catalog,
   routineCfg: rtCfg, rtPrefs: S.rtPrefs, myRoutine: S.myRt });
 // plannedAt comes as a Firestore Timestamp (null while the server time is pending); logic wants a Date
 const planDocs = () => Object.fromEntries(Object.entries(S.plans).map(([d, p]) => [d, p?.plannedAt?.toDate ? { ...p, plannedAt: p.plannedAt.toDate() } : p]));
@@ -214,7 +215,8 @@ function draw() {
   const left = C.todayHabits.filter(h => !h.needsParent && !S.log[today()]?.[h.id]).length;
   $('#nav').innerHTML = nav.map(([id, i, t]) => `<button class="${S.screen === id ? 'on' : ''}" data-a="go" data-v="${id}">${i}<small>${t}</small>${id === 'today' && left ? `<b class="badge">${left}</b>` : ''}</button>`).join('');
   if (S.screen === 'parent' && !S.parentOpen) S.screen = 'base';
-  if (S.screen !== 'ask' && (MIC || SAYING != null)) { micAbort(); sayStop(); } // no recording or reading on other screens
+  if (MIC && S.screen !== MIC.box.screen) micAbort(); // no recording or reading on other screens
+  if (S.screen !== 'ask' && SAYING != null) sayStop();
   $('#main').innerHTML = SCREENS[S.screen]();
   checkCelebrations();
   checkTrips();
@@ -327,6 +329,7 @@ const SCREENS = {
   finance: financeScreen,
   books: booksScreen,
   ask: askScreen,
+  tell: tellScreen,
   lego: legoScreen,
   finds: findsScreen,
   bank: bankScreen,
@@ -853,17 +856,19 @@ function bookCard(b) {
   const wait = C.reading.pending[b.id], told = retellsOf(b.id).length;
   return `<div class="book ${b.status === 'done' ? 'done' : ''}" style="--h:${hue}">${bookCover(b)}<b>${esc(b.title)}</b>${b.author ? `<small>${esc(b.author)}</small>` : ''}
     ${wait ? `<small class="wait">🎤 Розкажи, і отримаєш +${wait} 📜</small>` : ''}
-    <button class="go tell" data-a="bookTell" data-v="${b.id}">🎤 Розкажи радникові</button>
+    <button class="go tell" data-a="bookTell" data-v="${b.id}">🎤 Розкажи про книжку</button>
     ${told ? `<button class="ghost" data-a="bookTales" data-v="${b.id}">📝 Мої розповіді (${told})</button>` : ''}
     ${b.status === 'done' ? `<small>✅ ${b.doneDay ? b.doneDay.slice(8) + '.' + b.doneDay.slice(5, 7) : ''}${b.note ? ` · 💬 «${esc(b.note)}»` : ''}</small>`
       : b.finished ? '<small>⏳ чекає розмови з татом чи мамою</small>' : `<button class="go" data-a="bookDone" data-v="${b.id}">🎉 Дочитав!</button>`}</div>`;
 }
-// Mark's own words about a book: his messages in book mode, oldest first
-const retellsOf = id => Object.values(S.chats).filter(c => c.bookId === id).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+// Mark's own words about a book: dictated notes and old book-mode chat questions, oldest first; a chat that starts from a note isn't shown twice
+const retellsOf = id => retellList(Object.values(S.retells), Object.values(S.chats)).filter(c => c.bookId === id)
+  .filter((c, i, all) => !c.chat || !all.some(x => !x.chat && x.day === c.day && x.text.startsWith(c.text.slice(0, 60))))
+  .sort((a, b) => String(a.at).localeCompare(String(b.at)));
 function booksScreen() {
   const R = C.reading, all = bookArr(), now = all.filter(b => b.status !== 'done'), done = all.filter(b => b.status === 'done');
   return `<h2>📚 Книжкова полиця <small>📅 днів: ${R.days.size} · ⏱️ ${R.minutes} хв · ✅ книжок: ${R.done}</small></h2>
-    ${R.readToday ? '<div class="advisor">📖 Сьогодні ти вже читав. Молодець! Розкажи радникові, що прочитав 🎤</div>'
+    ${R.readToday ? '<div class="advisor">📖 Сьогодні ти вже читав. Молодець! Розкажи про книжку 🎤</div>'
       : now.length ? `<button class="big go readbtn" data-a="readToday">📖 Я читав сьогодні</button>` : ''}
     <button class="big" data-a="bookAdd">＋ Книжка</button>
     <h3>📖 Читаю</h3><div class="shelf">${now.map(bookCard).join('') || '<p class="hint">Додай книжку, яку читаєш 🙂</p>'}</div>
@@ -886,18 +891,21 @@ function booksParent() {
 // ---------- Ask the advisor (worker/, Socratic method): no rewards, every pair is saved for parents ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const chatAdv = () => S.chat.adv || (ADVISORS.includes(S.kid.advisors?.academy) ? S.kid.advisors.academy : ADVISORS[1]);
-// Mic: tap to talk, tap again to send. Android ends a session after a pause, so we restart it while still listening.
+// Mic: tap to talk, tap again to stop. Android ends a session after a pause, so we restart it while still listening.
+// box: where the words go — { screen, id (textarea), max, put(text), done() after stop }.
+const CHAT_BOX = { screen: 'ask', id: 'chatQ', max: 300, put: t => { S.chat.draft = t; },
+  done: () => { if (S.chat.draft?.trim()) A.chatSend(); else { sound(SND.no); toast('🎤 Не почув. Спробуй ще раз'); } } };
 let MIC = null;
-function micStart() {
+function micStart(box = CHAT_BOX) {
   if (window.speechSynthesis?.speaking) sayStop();
-  const rec = new SR(), m = MIC = { rec, listening: true, base: $('#chatQ')?.value || '', part: '', tmp: '', ended: null };
+  const rec = new SR(), m = MIC = { rec, box, listening: true, base: $('#' + box.id)?.value || '', part: '', tmp: '', ended: null };
   rec.lang = 'uk-UA'; rec.continuous = true; rec.interimResults = true;
   rec.onresult = e => {
     if (MIC !== m) return;
     const rs = [...e.results], fin = rs.filter(r => r.isFinal), tmp = rs.filter(r => !r.isFinal), txt = l => l.map(r => r[0].transcript).join(' ');
     m.part = txt(fin); m.tmp = txt(tmp);
-    S.chat.draft = joinSpeech(m.base, m.part, m.tmp);
-    const q = $('#chatQ'); if (q) q.value = S.chat.draft;
+    const t = joinSpeechMax(box.max, m.base, m.part, m.tmp); box.put(t);
+    const q = $('#' + box.id); if (q) q.value = t;
   };
   rec.onerror = e => {
     if (MIC !== m || e.error === 'no-speech' || e.error === 'aborted') return;
@@ -906,7 +914,7 @@ function micStart() {
   };
   rec.onend = () => {
     if (MIC !== m) return;
-    m.base = joinSpeech(m.base, m.part, m.tmp); m.part = m.tmp = ''; // keep what was heard before the pause
+    m.base = joinSpeechMax(box.max, m.base, m.part, m.tmp); m.part = m.tmp = ''; // keep what was heard before the pause
     if (m.listening) setTimeout(() => { if (MIC === m && m.listening) try { rec.start(); } catch { } }, 150);
     else m.ended?.();
   };
@@ -920,7 +928,7 @@ async function micSend() {
   await new Promise(res => { m.ended = res; try { m.rec.stop(); } catch { res(); } setTimeout(res, 800); });
   if (MIC !== m) return; // aborted while waiting
   MIC = null; render();
-  if (S.chat.draft?.trim()) A.chatSend(); else { sound(SND.no); toast('🎤 Не почув. Спробуй ще раз'); }
+  m.box.done();
 }
 function micAbort() {
   const m = MIC; if (!m) return;
@@ -951,6 +959,21 @@ function sayUk(text, i) {
       speechSynthesis.speak(u);
     });
   }, 60);
+}
+// ---------- Retell: a dictated note about a book (kids/{kidId}/retells); XP for reading waits for it, the chat is optional ----------
+const TELL_MAX = 1500, TELL_BOX = { screen: 'tell', id: 'tellQ', max: TELL_MAX, put: t => { if (S.tell) S.tell.text = t; }, done: () => {} };
+function tellScreen() {
+  const t = S.tell, b = t && S.books[t.bookId];
+  if (!b) { S.screen = 'books'; return booksScreen(); }
+  const head = `<div class="tellbook">${bookCover(b)}<b>${esc(b.title)}</b></div>`;
+  if (t.saved) return `${head}<div class="telldone"><h1>📖 Розповідь збережена!</h1>${t.saved.wait ? `<p class="msg">+${t.saved.wait} 📜 за читання 🎉</p>` : ''}
+      <p class="bubble me">${esc(t.text)}</p>
+      <div class="tellbtns">${AI_URL ? '<button class="big go" data-a="tellChat">💬 Хочеш, радник спитає про це?</button>' : ''}<button class="big" data-a="tellCancel">📚 До полиці</button></div></div>`;
+  return `<h2>🎤 Розкажи про книжку</h2>${head}
+    ${SR ? `<button class="micbig ${MIC ? 'rec' : ''}" data-a="tellMic" aria-label="${MIC ? 'Стоп' : 'Говорити'}">${MIC ? '⏹️' : '🎤'}<small>${MIC ? 'Стоп' : 'Говори'}</small></button>
+      ${MIC ? '<p class="michint">🔴 Говори… натисни ще раз, коли скінчиш</p>' : ''}` : ''}
+    <textarea id="tellQ" maxlength="${TELL_MAX}" rows="6" placeholder="Хто там був і що сталося? Можна голосом 🎤 або написати">${esc(t.text)}</textarea>
+    <div class="tellbtns"><button class="big go" data-a="tellSave">✅ Готово</button><button class="big" data-a="tellCancel">✖ Скасувати</button></div>`;
 }
 const SEEN = new WeakSet(); // chat messages already drawn once
 function askScreen() {
@@ -992,6 +1015,12 @@ async function askAdvisor(q) {
   } finally { clearTimeout(timer); c.busy = false; render(); }
 }
 function chatParent() {
+  const tells = Object.entries(S.retells).map(([id, x]) => ({ id, ...x })).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 30);
+  return `<h3>📖 Розповіді</h3>${tells.map(x => `<div class="prow chatrow"><small>${esc(x.day)} · 📖 «${esc(S.books[x.bookId]?.title || '?')}»${x.minutes ? ` · ⏱️ ${x.minutes} хв` : ''}</small>
+    <div>${esc(x.text)}</div><button class="ghost" data-a="retellDel" data-v="${x.id}">🗑️</button></div>`).join('') || '<p>Розповідей ще немає</p>'}
+    <h3>💬 Розмови з радником</h3>${chatList()}`;
+}
+function chatList() {
   const list = Object.entries(S.chats).map(([id, x]) => ({ id, ...x })).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 30);
   return list.map(x => `<div class="prow chatrow"><small>${esc(x.day)} · 🧑 ${esc(x.advisor)}${x.bookId ? ` · 📖 розповідь про «${esc(S.books[x.bookId]?.title || '?')}»` : ''}</small><div>❓ <b>${esc(x.q)}</b></div><div>💬 ${esc(x.a)}</div>
     <button class="ghost" data-a="chatDel" data-v="${x.id}">🗑️</button></div>`).join('') || '<p>Розмов ще не було</p>';
@@ -1727,17 +1756,33 @@ const A = {
     const st = readCfg.settings, minutes = +d.v, bookId = $('#modal .readbook .on')?.dataset.v || bookArr().filter(x => x.status !== 'done').at(-1)?.id || '';
     fb.setDoc(kref(db, 'reading', crypto.randomUUID()), { bookId, day: today(), minutes, at: iso() }).catch(e => toast('⚠️ ' + e.message));
     closeModal(); confetti(60); sound(SND.fanfare);
-    toast(`📖 ${minutes} хв читання! 🎤 Розкажи радникові — і буде +${Math.min(st.maxXpPerDay, Math.floor(minutes / 10) * st.xpPer10Min)} 📜`);
+    toast(`📖 ${minutes} хв читання! 🎤 Розкажи про книжку — і буде +${Math.min(st.maxXpPerDay, Math.floor(minutes / 10) * st.xpPer10Min)} 📜`);
   },
-  bookTell(d) {
-    const b = S.books[d.v];
-    micAbort(); sayStop();
-    S.chat = { ...S.chat, msgs: [], err: '', book: { id: d.v, title: b.title } };
-    S.screen = 'ask'; sound([660]); render(); window.scrollTo(0, 0);
+  bookTell(d) { micAbort(); sayStop(); S.tell = { bookId: d.v, text: '', saved: null }; S.screen = 'tell'; sound([660]); render(); window.scrollTo(0, 0); },
+  tellMic() { if (MIC) micSend(); else micStart(TELL_BOX); },
+  tellCancel() { micAbort(); S.tell = null; S.screen = 'books'; render(); },
+  async tellSave() {
+    if (MIC) await micSend();
+    const t = S.tell, text = ($('#tellQ')?.value ?? t.text).trim().slice(0, TELL_MAX), min = readCfg.settings.retellMinChars;
+    if (!text) { sound(SND.no); return toast('🎤 Розкажи голосом або напиши 🙂'); }
+    if (text.length < min) { sound(SND.no); return toast('📖 Розкажи трохи більше: хто там був і що сталося?'); }
+    const minutes = Object.values(S.reading).filter(r => r.bookId === t.bookId && r.day === today()).reduce((a, r) => a + (r.minutes || 0), 0);
+    const wait = C.reading.pending[t.bookId] || 0;
+    try { await fb.setDoc(kref(db, 'retells', crypto.randomUUID()), { bookId: t.bookId, day: today(), text, ...(minutes ? { minutes } : {}), at: iso() }); }
+    catch (e) { return toast('⚠️ ' + e.message); }
+    S.tell = { ...t, text, saved: { wait } }; sound(SND.fanfare); confetti(wait ? 60 : 30); render();
+    if (wait) setTimeout(() => fly($('.telldone h1'), '📜', `#r-${C.reading.branch}`), 300);
   },
+  tellChat() {
+    const t = S.tell, b = S.books[t.bookId];
+    S.chat = { ...S.chat, msgs: [], err: '', draft: '', book: { id: t.bookId, title: b.title } };
+    S.tell = null; S.screen = 'ask'; render(); window.scrollTo(0, 0);
+    askAdvisor(t.text.slice(0, 300)); // the advisor reads 300 characters; one question about Mark's own words
+  },
+  retellDel(d) { if (confirm('Видалити цю розповідь?')) fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, 'retells', d.v)).catch(e => toast('⚠️ ' + e.message)); },
   bookTales(d) {
     const b = S.books[d.v];
-    modal(`<h2>📝 Мої розповіді: «${esc(b.title)}»</h2><div class="tales">${retellsOf(d.v).map(c => `<div class="bubble me"><small>${dayName(c.day)}</small><br>${esc(c.q)}</div>`).join('')}</div>`);
+    modal(`<h2>📝 Мої розповіді: «${esc(b.title)}»</h2><div class="tales">${retellsOf(d.v).map(c => `<div class="bubble me"><small>${dayName(c.day)}</small><br>${esc(c.text)}</div>`).join('')}</div>`);
   },
   legoPick(d) { S.legoT = d.v || null; sound([700]); render(); window.scrollTo(0, 0); },
   legoDel(d) {
@@ -2053,7 +2098,7 @@ document.addEventListener('click', e => {
   e.preventDefault();
   A[el.dataset.a]?.(el.dataset, el);
 });
-document.addEventListener('input', e => { if (e.target.id === 'chatQ') S.chat.draft = e.target.value; }); // survive re-renders from snapshots
+document.addEventListener('input', e => { if (e.target.id === 'chatQ') S.chat.draft = e.target.value; if (e.target.id === 'tellQ' && S.tell) S.tell.text = e.target.value; }); // survive re-renders from snapshots
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'engNew') return fb.setDoc(fb.doc(pdb(), 'kids', S.kidId, 'prefs', 'english'), { newPerDay: +el.value }).then(() => toast(`✨ ${el.value} нових слів на день`)).catch(err => toast('⚠️ ' + err.message));
