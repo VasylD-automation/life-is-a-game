@@ -18,6 +18,10 @@ const DELETE = Symbol('delete');
   store.set(`${k}/trips/demo2`, { itemId: 'jeep', type: 'rescue', days: 2, day: day(1), at: day(1) + 'T09:00' });     // back tomorrow
   // last week's defense: a win over level 1, the armored car was hit and waits for the workshop
   store.set(`${k}/battles/${weekId(day(7))}`, { day: day(7), enemyLevel: 1, result: 'win', lost: ['armored_car'], plies: 41, at: day(7) + 'T17:00' });
+  // lab: first mission done, two requests waiting for dad (one part already at home)
+  store.set(`${k}/lab/c1`, { status: 'done', day: day(5), at: day(5) + 'T18:00' });
+  store.set(`${k}/lab/c2`, { status: 'wanted', day: day(1), at: day(1) + 'T18:00', have: ['Кнопка/тумблер'] });
+  store.set(`${k}/lab/m1`, { status: 'wanted', day: day(1), at: day(1) + 'T18:10' });
   store.set(`${k}/bank/demo1`, { amount: 100, day: day(30), at: day(30) + 'T10:00' });
 }
 

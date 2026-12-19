@@ -288,3 +288,22 @@ label { font-size: .9em; }
   background: #e53935; border-radius: 20px; pointer-events: none; animation: checkpop 1.4s ease-out forwards; z-index: 2; }
 @keyframes checkpop { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 20% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
 @media (orientation: portrait) { .chessboard { width: 100%; } }
+
+/* Lab */
+.labtop { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.badgepic { display: flex; flex-direction: column; align-items: center; }
+.stairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; align-items: end; }
+.stair { transform: translateY(calc(var(--i) * -18px)); margin-top: 60px; } /* steps go up like stairs */
+.stair.done { box-shadow: inset 0 0 0 4px #43a047; }
+.labm { background: #fffffff0; border-radius: 24px; padding: 16px 20px; }
+.labhero { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.labhero > div { flex: 1; min-width: 240px; }
+.adult { display: inline-block; padding: 6px 14px; border-radius: 99px; background: #ffe082; font-weight: 700; }
+.steps { font-size: 22px; line-height: 1.5; padding-left: 32px; }
+.part { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 64px; cursor: pointer; }
+.part input { width: 36px; height: 36px; }
+.part small { color: #666; } .part span { margin-left: auto; }
+.labbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.safety { font-size: 22px; line-height: 1.6; text-align: left; list-style: none; padding: 0; }
+#labPick { min-height: 64px; font-size: 18px; max-width: 100%; }
+@media (orientation: portrait) { .labbtns { grid-template-columns: 1fr; } }

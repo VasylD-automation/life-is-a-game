@@ -303,3 +303,27 @@ console.log('math ok');
   assert.equal(c.coins, 35 + 60 - 38);
   console.log('defense ok');
 }
+
+// ---------- Lab ----------
+{
+  const L = await import('./logic.js');
+  const lab = JSON.parse(readFileSync('./lab.json', 'utf8'));
+  const first = lab.tracks.map(t => lab.missions.find(m => m.track === t.id).id);
+  const s0 = L.labState({}, lab);
+  assert.deepEqual([...s0.open].sort(), first.sort()); assert.equal(s0.gears, 0);
+  // c1 done opens c2 only; c3 stays closed
+  const s1 = L.labState({ c1: { status: 'done' }, c2: { status: 'wanted' }, m1: { status: 'wanted', have: ['Магніти керамічні'] } }, lab);
+  assert.ok(s1.open.has('c2') && !s1.open.has('c3')); assert.equal(s1.gears, 10); assert.deepEqual(s1.wanted.map(m => m.id), ['c2', 'm1']);
+  // gears add up and go to Engineer XP; the first done mission gives «Юний інженер»
+  const s2 = L.labState({ c1: { status: 'done' }, c2: { status: 'done' }, m3: { status: 'done' } }, lab);
+  assert.equal(s2.gears, 10 + 10 + lab.missions.find(m => m.id === 'm3').gears);
+  const c = L.compute({ habits: {}, log: {}, kid: { startDate: '2026-12-13' }, today: '2026-12-13', lab: { c1: { status: 'done' } }, labCfg: lab });
+  assert.equal(c.xp.inzh, 10); assert.ok(c.trophies.includes('engineer'));
+  // shopping: no repeats by name, the largest quantity, «at home» removed everywhere, total sum
+  const ms = [{ parts: [{ name: 'A', qty: 2, uah: 10 }, { name: 'B', qty: 1, uah: 5 }] }, { parts: [{ name: 'A', qty: 5, uah: 0 }, { name: 'C', qty: 1, uah: 7 }] }];
+  const sh = L.labShopping(ms, { x: { have: ['C'] } });
+  assert.deepEqual(sh.list.map(p => [p.name, p.qty, p.uah]), [['A', 5, 10], ['B', 1, 5]]); assert.equal(sh.total, 15);
+  const real = L.labShopping(lab.missions.filter(m => ['c1', 'c3'].includes(m.id)), {});
+  assert.equal(new Set(real.list.map(p => p.name)).size, real.list.length);
+  console.log('lab ok');
+}

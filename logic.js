@@ -34,7 +34,7 @@ export const TROPHIES = [
 ];
 
 // habits: {id: habit}, log: {date: {habitId: entry}}, spend: [{price}], kid: {startDate, settings, starGifts}
-export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null, trips = [], tripsCfg = null, inventory = {}, battles = [], repairs = [], defenseCfg = null }) {
+export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null, trips = [], tripsCfg = null, inventory = {}, battles = [], repairs = [], defenseCfg = null, lab = {}, labCfg = null }) {
   const start = kid.startDate || today;
   const vacation = new Set(kid.settings?.vacation || []);
   const list = Object.entries(habits).map(([id, h]) => ({ id, ...h }));
@@ -59,6 +59,9 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   if (mathS) xp[mathCfg.session.branch] = (xp[mathCfg.session.branch] || 0) + mathS.xp;
   const engS = englishCfg ? englishState(cards, english, englishCfg, today) : null;
   if (engS) xp[englishCfg.settings.branch] = (xp[englishCfg.settings.branch] || 0) + engS.xp;
+  // Lab gears (⚙️) are Engineer XP, like math XP goes to the Academy
+  const labS = labCfg ? labState(lab, labCfg) : null;
+  if (labS) xp.inzh = (xp.inzh || 0) + labS.gears;
 
   // Streaks with a weekly shield: one missed active day per week does not break the streak
   const streaks = {};
@@ -110,7 +113,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   const defS = defenseCfg ? defenseState(battles, repairs, defenseCfg, today) : null;
   const trophyOk = {
     first: total > 0, morning7: bestSila >= 7, iron: bestSila >= 30, scholar: scholarWeeks > 0,
-    engineer: inzhDone > 0, builder: lvls.some(l => l >= 3), commander: lvls.every(l => l >= 3),
+    engineer: inzhDone > 0 || !!labS?.done.size, builder: lvls.some(l => l >= 3), commander: lvls.every(l => l >= 3),
     hundred: total >= 100, perfect: perfectWeeks > 0, legend: lvls.some(l => l >= 10),
     ...bankS?.trophies,
   };
@@ -131,7 +134,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
     earnedBy: { habits: total * COINS.mission + streakBonuses * COINS.streak7, math: mathS?.coins || 0, english: engS?.coins || 0,
       bank: bankS?.interest || 0, trips: tripS?.tripCoins || 0, defense: defS?.battleCoins || 0,
       trophies: trophies.length * COINS.trophy + (tripS ? tripS.coins - tripS.tripCoins : 0) + (defS ? defS.coins - defS.battleCoins : 0) }, flagDown,
-    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS, trips: tripS, defense: defS,
+    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS, trips: tripS, defense: defS, lab: labS,
     todayHabits: list.filter(h => h.active !== false && (h.weekly
       ? (h.days || []).includes(weekday(today)) && ![...Array(weekday(today) - 1)].some((_, i) => done(h, addDays(weekStart(today), i)))
       : isActive(h, today))).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
@@ -495,4 +498,25 @@ export function defenseState(battles, repairs, cfg, today = ymd()) {
     coins: battleCoinsSum + trophies.reduce((a, t) => a + t.coins, 0), repairSpent: repairs.reduce((a, r) => a + (r.cost || 0), 0),
     week, played: battles.find(b => b.id === week) || null, level: enemyLevel(battles, cfg, week),
   };
+}
+
+// ---------- Lab (lab.json): electronics missions with dad, gears for done ones ----------
+// lab: { missionId: { status?: 'wanted' | 'done', day, at, have?: [part names at home] } }
+export function labState(lab, cfg) {
+  const done = new Set(Object.keys(lab).filter(id => lab[id]?.status === 'done'));
+  const open = new Set(); // first mission of a track is always open, the next one once the previous is done
+  for (const t of cfg.tracks) cfg.missions.filter(m => m.track === t.id).forEach((m, i, arr) => { if (!i || done.has(arr[i - 1].id)) open.add(m.id); });
+  const wanted = cfg.missions.filter(m => lab[m.id]?.status === 'wanted');
+  return { done, open, wanted, gears: cfg.missions.filter(m => done.has(m.id)).reduce((a, m) => a + m.gears, 0), shopping: labShopping(wanted, lab) };
+}
+// Parts of the given missions without repeats (by name, the largest quantity and price), minus what is marked «at home» on any mission.
+export function labShopping(missions, lab) {
+  const home = new Set(Object.values(lab).flatMap(r => r?.have || [])), need = new Map();
+  for (const p of missions.flatMap(m => m.parts)) {
+    if (home.has(p.name)) continue;
+    const o = need.get(p.name); // a repeat in a later mission often has uah 0 (reused), so keep the largest price too
+    need.set(p.name, o ? { ...o, qty: Math.max(o.qty, p.qty), uah: Math.max(o.uah || 0, p.uah || 0) } : p);
+  }
+  const list = [...need.values()];
+  return { list, total: list.reduce((a, p) => a + (p.uah || 0), 0) };
 }
