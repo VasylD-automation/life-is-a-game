@@ -442,6 +442,33 @@
    "n": 50,
    "desc": "50 запитань радникові",
    "coins": 20
+  },
+  {
+   "id": "lego_1",
+   "icon": "🧱",
+   "name": "Перша збірка",
+   "metric": "lego_done",
+   "n": 1,
+   "desc": "перше завдання з LEGO",
+   "coins": 10
+  },
+  {
+   "id": "lego_10",
+   "icon": "🏗️",
+   "name": "Конструктор",
+   "metric": "lego_done",
+   "n": 10,
+   "desc": "10 завдань з LEGO",
+   "coins": 20
+  },
+  {
+   "id": "lego_25",
+   "icon": "🏆",
+   "name": "Майстер LEGO",
+   "metric": "lego_done",
+   "n": 25,
+   "desc": "усі 25 завдань з LEGO",
+   "coins": 50
   }
  ]
 }
