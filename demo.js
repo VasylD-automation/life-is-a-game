@@ -36,7 +36,13 @@ const DELETE = Symbol('delete');
   store.set(`${k}/books/b1`, { title: 'Пес Мані', author: 'Бодо Шефер', cover: '📗', status: 'done', addedBy: 'dad', at: day(20) + 'T18:00', doneDay: day(6), note: 'Гроші треба відкладати на мрію' });
   store.set(`${k}/books/b2`, { title: 'Динозаври: велика енциклопедія', cover: '🦖', status: 'reading', addedBy: 'kid', at: day(5) + 'T18:00' });
   store.set(`${k}/books/b3`, { title: 'Маленький принц', author: 'Антуан де Сент-Екзюпері', cover: '🚀', status: 'reading', addedBy: 'dad', at: day(9) + 'T18:00', finished: day(1) });
-  [1, 2, 4, 5, 8].forEach(n => store.set(`${k}/reading/r${n}`, { bookId: 'b2', day: day(n), at: day(n) + 'T20:00' }));
+  [4, 5, 8].forEach(n => store.set(`${k}/reading/r${n}`, { bookId: 'b2', day: day(n), at: day(n) + 'T20:00' })); // old records, before minutes
+  store.set(`${k}/reading/r2`, { bookId: 'b2', day: day(2), minutes: 30, at: day(2) + 'T20:00' }); // retold below: XP counted
+  store.set(`${k}/reading/r1`, { bookId: 'b3', day: day(1), minutes: 20, at: day(1) + 'T20:00' }); // not retold yet: XP waits
+  store.set(`${k}/chat/t1`, { day: day(1), advisor: 'Матвій', bookId: 'b2', q: 'Я прочитав про тиранозавра, він був дуже великий і мав маленькі лапки.', a: 'Цікаво! Як думаєш, навіщо йому такі маленькі лапки?', at: day(1) + 'T20:10' });
+  // LEGO: one confirmed task, one waiting for dad (no photo in the demo store, so a 📷 placeholder shows)
+  store.set(`${k}/builds/lb1`, { taskId: 'l1_house', photoId: 'nophoto1', day: day(3), at: day(3) + 'T17:00', confirmedBy: 'dad', confirmedAt: day(3) + 'T19:00' });
+  store.set(`${k}/builds/lb2`, { taskId: 'l1_car', photoId: 'nophoto2', day: day(0), at: day(0) + 'T17:00' });
   store.set(`${k}/chat/c1`, { day: day(1), advisor: 'Давид', q: 'Чому магніт притягує залізо?', a: 'Гарне питання! А що буде, якщо піднести магніт до алюмінієвої ложки? Спробуй і скажи мені 🧲', at: day(1) + 'T19:00' });
   store.set(`${k}/bank/demo1`, { amount: 100, day: day(30), at: day(30) + 'T10:00' });
 }

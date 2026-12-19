@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, sentences, weekFoe, placeOk } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
 import { AI_URL } from './ai-config.js';
 import { setup, legalMoves, makeMove, status, inCheck, bestMove, sqName } from './chess.js';
 
@@ -10,9 +10,9 @@ const auth = fb.getAuth(app), db = fb.getFirestore(app);
 // Second app instance = parent session on the kid's tablet (kid stays logged in), opened behind a PIN.
 const papp = DEMO ? app : fb.initializeApp(firebaseConfig, 'parent');
 const pauth = fb.getAuth(papp), pdbSecondary = fb.getFirestore(papp);
-const [catalog, dreamLib, honorLib, mathCfg, engCfg, exCfg, defCfg, labCfg, rtCfg, finCfg, readCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json', 'expeditions.json', 'defense.json', 'lab.json', 'routine.json', 'finance.json', 'reading.json'].map(u => fetch(u).then(r => r.json())));
+const [catalog, dreamLib, honorLib, mathCfg, engCfg, exCfg, defCfg, labCfg, rtCfg, finCfg, readCfg, trophyCfg, legoCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json', 'expeditions.json', 'defense.json', 'lab.json', 'routine.json', 'finance.json', 'reading.json', 'trophies.json', 'lego.json'].map(u => fetch(u).then(r => r.json())));
 
-const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), battles: {}, repairs: {}, game: null, lab: {}, labTrack: null, labM: null, plans: {}, rtPrefs: null, rtDay: 'today', rtSel: null, rtEdit: null, rtOv: null, fhonor: {}, wallet: {}, jarPrefs: null, jarGoal: null, finTab: 'principles', books: {}, reading: {}, chats: {}, chat: { adv: null, msgs: [], busy: false, err: '', left: null }, role: null, user: null,
+const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), battles: {}, repairs: {}, game: null, lab: {}, labTrack: null, labM: null, plans: {}, rtPrefs: null, rtDay: 'today', rtSel: null, rtEdit: null, rtOv: null, fhonor: {}, wallet: {}, jarPrefs: null, jarGoal: null, finTab: 'principles', books: {}, reading: {}, chats: {}, chat: { adv: null, msgs: [], busy: false, err: '', left: null, book: null }, builds: {}, myRt: null, photos: {}, legoT: null, fin: null, role: null, user: null,
   kidId: KID_ID, parentUser: null, parentOpen: false, shopTab: 'hero', dreamCat: 'transport', hint: 0, ptab: 'today' };
 let C = null, U = null; // computed state + unlocks
 if (DEMO) window.S = S; // ?demo: lets you set up a position from the console
@@ -30,11 +30,16 @@ const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 const SHOP_TABS = { hero: ['🦸', 'Герой', ['outfit', 'gadget']], vehicle: ['🚜', 'Техніка', ['vehicle']], farm: ['🐔', 'Ферма', ['farm']], decor: ['🌳', 'Декор', ['decor']] };
 // shortcut: gadgets live next to outfits, family next to decor; change here if the art folders change
 const FOLDER = { outfit: 'outfits', gadget: 'outfits', vehicle: 'vehicles', farm: 'decor', decor: 'decor' };
-const TROPHY_LIST = allTrophies(readCfg);
+const TROPHY_LIST = allTrophies(readCfg, trophyCfg);
 const TROPHY_HOW = { first: 'перша галочка', morning7: '7 днів зарядки поспіль', iron: '30 днів зарядки поспіль', scholar: 'школа й домашка весь тиждень',
-  engineer: 'перша місія з електроніки чи з Лабораторії', builder: 'будівля 3-го рівня', commander: 'усі будівлі 3-го рівня', hundred: '100 галочок',
+  engineer: 'перша місія Лабораторії', builder: 'будівля 3-го рівня', commander: 'усі будівлі 3-го рівня', hundred: '100 галочок',
   perfect: 'усі місії тижня', legend: 'будівля 10-го рівня',
   bankFirst: 'перший вклад у банк', bankInterest: 'перші відсотки', bankPatient: 'вклад пролежав 4 тижні', bankBanker: '500 🪙 відсотків разом' };
+// trophies.json groups on the cabinet screen, by metric
+const TROPHY_THEMES = { '✅ Звички': ['checks_total', 'streak_charge', 'perfect_weeks'], '🏰 База й досвід': ['xp_total', 'building_max_level', 'building_min_level', 'techs_done'],
+  '🚜 Техніка й походи': ['vehicles_owned', 'trips_total', 'longest_trip_days'], '🛡️ Оборона': ['battles_won', 'defense_level_won', 'battles_clean_won', 'factions_beaten'],
+  '🧠 Навчання': ['words_known', 'math_solved', 'lab_done'], '📚 Читання': ['reading_days', 'reading_minutes', 'retells_total'],
+  '🗓️ Планування й запитання': ['plan_days', 'advisor_questions'], '🧱 LEGO': ['lego_done', 'lego_levels'] };
 const SHAPES = ['shield', 'circle', 'star', 'hex', 'diamond'];
 const COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#212121', '#00acc1'];
 const SYMBOLS = ['⚡', '🔨', '⭐', '🦁', '🐺', '🦅', '🐉', '⚓', '🚀', '🔥', '❄️', '👑', '☢️', '⚠️'];
@@ -137,6 +142,8 @@ fb.onAuthStateChanged(auth, async user => {
     fb.onSnapshot(kcol(db, 'books'), asMap('books')),
     fb.onSnapshot(kcol(db, 'reading'), asMap('reading')),
     fb.onSnapshot(kcol(db, 'chat'), asMap('chats')),
+    fb.onSnapshot(kcol(db, 'builds'), asMap('builds')),
+    fb.onSnapshot(kref(db, 'prefs', 'myRoutine'), s => { S.myRt = s.data() || null; render(); }),
     fb.onSnapshot(kref(db, 'prefs', 'jars'), s => { S.jarPrefs = s.data() || null; render(); }),
     fb.onSnapshot(kref(db, 'prefs', 'jarGoal'), s => { S.jarGoal = s.data() || null; render(); }),
     fb.onSnapshot(kref(db, 'prefs', 'routine'), s => { S.rtPrefs = s.data() || null; render(); }),
@@ -151,14 +158,13 @@ async function seed() {
   b.set(fb.doc(db, 'users', KID_UID), { name: 'Марк', role: 'child', kidId: KID_ID });
   b.set(fb.doc(db, 'kids', KID_ID), { name: 'Марк', createdAt: iso(), startDate: today(), baseName: 'Англія', heroName: 'Громовержець',
     outfitId: 'outfit_start', biome: 'forest', emblem: { shape: 'shield', color: '#e53935', symbol: '⚡' }, alloyName: '',
-    advisors: { barracks: 'Тьома', academy: 'Матвій', workshop: 'Давид' }, settings: { vacation: [] }, starGifts: 0, goalItem: null,
-    parentHabits: ['electronics'] });
+    advisors: { barracks: 'Тьома', academy: 'Матвій', workshop: 'Давид' }, settings: { breaks: [] }, starGifts: 0, goalItem: null,
+    parentHabits: [] });
   const all = [1, 2, 3, 4, 5, 6, 7], wd = [1, 2, 3, 4, 5];
   const habits = {
     morning: { title: 'Зарядка', icon: '☀️', branch: 'sila', xp: 15, days: all, needsParent: false, active: true, order: 1 },
     school: { title: 'Був у школі', icon: '🏫', branch: 'rozum', xp: 10, days: wd, needsParent: false, active: true, order: 2 },
     homework: { title: 'Домашка', icon: '📚', branch: 'rozum', xp: 10, days: wd, needsParent: false, active: true, order: 3 },
-    electronics: { title: 'Місія тижня: електроніка', icon: '🔧', branch: 'inzh', xp: 100, days: all, needsParent: true, weekly: true, active: true, order: 4 },
   };
   for (const [id, h] of Object.entries(habits)) b.set(fb.doc(db, 'kids', KID_ID, 'habits', id), h);
   await b.commit();
@@ -183,7 +189,8 @@ function render() {
 const calcInput = () => ({ habits: S.habits, log: S.log, spend: S.spend, kid: S.kid, today: today(), math: Object.values(S.math), mathCfg,
   cards: S.words, english: Object.values(S.english), englishCfg: engCfg, bank: Object.values(S.bank), bankCfg: catalog.bank,
   trips: tripsArr(), tripsCfg: exCfg, inventory: S.inventory,
-  battles: battlesArr(), repairs: Object.values(S.repairs), defenseCfg: defCfg, lab: S.lab, labCfg, books: S.books, reading: Object.values(S.reading), readingCfg: readCfg });
+  battles: battlesArr(), repairs: Object.values(S.repairs), defenseCfg: defCfg, lab: S.lab, labCfg, books: S.books, reading: Object.values(S.reading), readingCfg: readCfg,
+  chats: Object.values(S.chats), plans: S.plans, builds: Object.values(S.builds), legoCfg, trophiesCfg: trophyCfg, catalog });
 const tripsArr = () => Object.entries(S.trips).map(([id, t]) => ({ id, ...t }));
 function draw() {
   if (!S.kid) return;
@@ -199,7 +206,7 @@ function draw() {
     <span class="res" id="r-sila">⚔️ ${C.xp.sila}</span><span class="res" id="r-rozum">📜 ${C.xp.rozum}</span><span class="res" id="r-inzh">⚙️ ${C.xp.inzh}</span>
     <span class="res coin" id="r-coins">🪙 ${C.coins}</span><span class="res">🦸 ${C.heroLevel}</span>
     ${sila ? `<span class="res">🔥 ${sila.cur}${sila.shield ? ' 🛡️' : ''}</span>` : ''}<span class="res">⭐ ${C.stars}</span>`;
-  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['math', '🧮', 'Тренування'], ['english', '🇬🇧', 'Англійська'], ['books', '📚', 'Книжки'], ['ask', '💬', 'Спитай'], ['map', '🗺️', 'Експедиції'], ['defense', '🛡️', 'Оборона'], ['trophies', '🏆', 'Кубки'], ['routine', '🗓️', 'Розпорядок'], ['lab', '🔬', 'Лабораторія'], ['tech', '🔬', 'Технології'],
+  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['math', '🧮', 'Тренування'], ['english', '🇬🇧', 'Англійська'], ['books', '📚', 'Книжки'], ['ask', '💬', 'Спитай'], ['lego', '🧱', 'Збудуй'], ['map', '🗺️', 'Експедиції'], ['defense', '🛡️', 'Оборона'], ['trophies', '🏆', 'Кубки'], ['routine', '🗓️', 'Розпорядок'], ['lab', '🔬', 'Лабораторія'], ['tech', '🔬', 'Технології'],
     ['shop', '🛒', 'Магазин'], ['hero', '🦸', 'Герой'], ['dreams', '🌈', 'Мрії'], ['finance', '💰', 'Фінанси'], ['honor', '🛡️', 'Кодекс'], ['parent', '👨', 'Тато']];
   const left = C.todayHabits.filter(h => !h.needsParent && !S.log[today()]?.[h.id]).length;
   $('#nav').innerHTML = nav.map(([id, i, t]) => `<button class="${S.screen === id ? 'on' : ''}" data-a="go" data-v="${id}">${i}<small>${t}</small>${id === 'today' && left ? `<b class="badge">${left}</b>` : ''}</button>`).join('');
@@ -253,10 +260,16 @@ const SCREENS = {
     }).join('')}</div>`;
   },
   trophies() {
-    return `<h2>🏆 Шафа з кубками</h2><div class="grid">${TROPHY_LIST.map(t => {
+    const M = C.metrics, goals = TROPHY_LIST.filter(t => t.metric), cup = t => { const on = C.trophies.includes(t.id), v = M[t.metric];
+      return `<div class="card trophy ${on ? '' : 'locked'}"><span class="pic xl"><i>${t.icon}</i></span><b>${esc(t.name)}</b><small>${esc(t.desc)}</small>
+        <small>${on ? `✅ +${t.coins} 🪙` : v != null ? `${Math.min(v, t.n)} / ${t.n} · ${t.coins} 🪙` : `${t.coins} 🪙`}</small></div>`; };
+    const themes = Object.entries(TROPHY_THEMES).map(([title, ms]) => [title, goals.filter(t => ms.includes(t.metric))]).filter(([, l]) => l.length);
+    return `<h2>🏆 Шафа з кубками <small>${C.trophies.length} 🏆</small></h2>
+      <h3>⭐ Перші кубки</h3><div class="grid">${TROPHY_LIST.filter(t => !t.metric).map(t => {
       const on = C.trophies.includes(t.id);
       return `<div class="card trophy ${on ? '' : 'locked'}">${t.id === 'engineer' ? pic('lab/lab_badge.png', t.icon, 'xl') : `<span class="pic xl"><i>${t.icon}</i></span>`}<b>${t.name}</b><small>${TROPHY_HOW[t.id] || `${t.books} ${plural(t.books, 'прочитана книжка', 'прочитані книжки', 'прочитаних книжок')}`}</small></div>`;
-    }).join('')}${C.math.trained.map(id => { const k = skillOf(id); return `<div class="card trophy"><span class="pic xl"><i>🏅</i></span><b>Майстер: ${esc(k.name)}</b><small>${k.icon} 🧮</small></div>`; }).join('')}${C.english.milestones.map(n => `<div class="card trophy"><span class="pic xl"><i>📚</i></span><b>Знаю ${n} ${plural(n, 'слово', 'слова', 'слів')}</b><small>🇬🇧</small></div>`).join('')}${[...C.trips.trophies, ...C.defense.trophies].map(t => `<div class="card trophy"><span class="pic xl"><i>${t.icon}</i></span><b>${esc(t.name)}</b><small>📦 +${t.coins} 🪙</small></div>`).join('')}</div>`;
+    }).join('')}${C.math.trained.map(id => { const k = skillOf(id); return `<div class="card trophy"><span class="pic xl"><i>🏅</i></span><b>Майстер: ${esc(k.name)}</b><small>${k.icon} 🧮</small></div>`; }).join('')}${C.english.milestones.map(n => `<div class="card trophy"><span class="pic xl"><i>📚</i></span><b>Знаю ${n} ${plural(n, 'слово', 'слова', 'слів')}</b><small>🇬🇧</small></div>`).join('')}${[...C.trips.trophies, ...C.defense.trophies].map(t => `<div class="card trophy"><span class="pic xl"><i>${t.icon}</i></span><b>${esc(t.name)}</b><small>📦 +${t.coins} 🪙</small></div>`).join('')}</div>
+      ${themes.map(([title, list]) => `<h3>${title} <small>${list.filter(t => C.trophies.includes(t.id)).length}/${list.length}</small></h3><div class="grid">${list.map(cup).join('')}</div>`).join('')}`;
   },
   tech() {
     return `<h2>🔬 Технології <small>Академія ${C.lv.academy}</small></h2><div class="tree">${catalog.techBranches.map(br => `
@@ -298,7 +311,8 @@ const SCREENS = {
         <span class="stars">${'⭐'.repeat(fill[d.id] || 0)}${'☆'.repeat(d.starsNeeded - (fill[d.id] || 0))}</span>
         <small>${d.status === 'wish' ? '⏳ чекає, поки тато погодить' : d.status === 'planned' ? `🗓️ ${esc(d.plannedDate)}` : ''}</small></button>`).join('')}
         ${active.length < 6 ? `<button class="dream add" data-a="dreamLib">➕<b>Додати мрію</b></button>` : ''}</div>
-      ${done.length ? `<h3>✅ Здійснені мрії</h3><div class="grid">${done.map(d => `<div class="card done">${d.photoUrl ? `<img class="photo" src="${esc(d.photoUrl)}" alt="">` : dreamPic(d, 'lg')}<b>${esc(d.title)}</b><small>${esc((d.doneAt || '').slice(0, 10))}</small></div>`).join('')}</div>` : ''}`;
+      ${done.length ? `<h3>✅ Здійснені мрії</h3><div class="grid">${done.map(d => `<div class="card done">${d.photoId ? photoImg(d.photoId, 'photo') : d.photoUrl ? `<img class="photo" src="${esc(d.photoUrl)}" alt="">` : dreamPic(d, 'lg')}<b>${esc(d.title)}</b><small>${esc((d.doneAt || '').slice(0, 10))}</small>
+        ${photoBtn('dream:' + d.id, d.photoId ? '📷 Інше фото' : '📷 Фото', 'ghost')}</div>`).join('')}</div>` : ''}`;
   },
   math: mathScreen,
   english: englishScreen,
@@ -310,6 +324,7 @@ const SCREENS = {
   finance: financeScreen,
   books: booksScreen,
   ask: askScreen,
+  lego: legoScreen,
   finds: findsScreen,
   bank: bankScreen,
   honor() {
@@ -442,7 +457,7 @@ function mapScreen() {
 function tripSheet() {
   const { type, item, days } = S.tp, ty = TYPE[type], it = catalog.items.find(i => i.id === item), up = S.inventory[item]?.upgrade || 0;
   modal(`${itemPic(it, up, 'xxl')}<h2>${esc(itemName(it))} → ${ty.icon} ${esc(ty.name)}</h2><p>На скільки днів?</p>
-    <div class="presets days">${exCfg.settings.days.map(d => `<button class="${d === days ? 'go' : ''}" data-a="tdays" data-v="${d}">${d} ${plural(d, 'день', 'дні', 'днів')}<small>≈ ${Math.min(tripCoins(ty, d, up, exCfg), exCfg.settings.dailyCapCoins)} 🪙</small></button>`).join('')}</div>
+    <div class="presets days">${exCfg.settings.days.map(d => `<button class="${d === days ? 'go' : ''}" data-a="tdays" data-v="${d}">${d} ${plural(d, 'день', 'дні', 'днів')}<small>≈ ${Math.min(tripCoins(ty, d, up, exCfg, it.price), exCfg.settings.dailyCapCoins)} 🪙</small></button>`).join('')}</div>
     <button class="big go" data-a="tgo">🚀 Вирушити!</button>`);
 }
 function checkTrips() {
@@ -633,6 +648,7 @@ function labScreen() {
       <h3>🧰 Що потрібно</h3>${m.parts.map(p => `<label class="prow part"><input type="checkbox" data-a="labHave" data-v="${m.id}" data-f="${esc(p.name)}" ${have.has(p.name) ? 'checked' : ''} ${done ? 'disabled' : ''}>
         <b>${esc(p.name)}</b> × ${p.qty}<small>${p.uah ? `≈ ${p.uah} грн` : 'вже є з іншої місії'}</small><span>${have.has(p.name) ? '🏠 є вдома' : ''}</span></label>`).join('')}
       <div class="advisor">🧑 <b>${esc(advisor)}:</b> А як ти думаєш: ${esc(m.ask)} Спробуй — і подивись, що вийде! 🔍</div>
+      ${r.photoId ? `<div class="labphoto">${photoImg(r.photoId, 'thumb big')}</div>` : ''}${done ? '' : photoBtn('lab:' + m.id, r.photoId ? '📷 Інше фото схеми' : '📷 Фото схеми', 'big')}
       ${done ? `<div class="advisor">✅ Виконано${r.day ? ` ${dayName(r.day)}` : ''}! +${m.gears} ⚙️</div>` : `<div class="labbtns">
         ${wanted ? '<button class="big ghost" disabled>⏳ Чекає тата</button>' : '<button class="big go" data-a="labWant">🙋 Хочу це зробити</button>'}
         <button class="big go" data-a="labDone">🎉 Зробили!</button></div>`}</section>`;
@@ -657,7 +673,7 @@ function labSafety() {
 // Parent: Mark's requests with a confirm button, and «what to buy» for all wanted missions
 function labParent() {
   const LS = C.lab;
-  return `<h3>🙋 Запити Марка</h3>${LS.wanted.map(m => `<div class="prow">${TRACK[m.track].icon} <b>${esc(m.title)}</b> · ⚙️ ${m.gears}${m.adult ? ' · 🧑‍🔧' : ''}
+  return `<h3>🙋 Запити Марка</h3>${LS.wanted.map(m => `<div class="prow">${photoImg(S.lab[m.id]?.photoId)} ${TRACK[m.track].icon} <b>${esc(m.title)}</b> · ⚙️ ${m.gears}${m.adult ? ' · 🧑‍🔧' : ''}
       <button class="go" data-a="labConfirm" data-v="${m.id}">✅ Підтвердити</button></div>`).join('') || '<p>Запитів немає</p>'}
     <h3>🛒 Що купити (орієнтовно)</h3>${LS.shopping.list.map(p => `<div class="prow">${esc(p.name)} × ${p.qty} · ≈ ${p.uah || 0} грн</div>`).join('') || '<p>Нічого — усе є вдома 🎉</p>'}
     <p><b>Разом орієнтовно: ≈ ${LS.shopping.total} грн</b> <small class="hint">ціни орієнтовні, перевірте перед покупкою</small></p>
@@ -668,8 +684,10 @@ function labParent() {
 const ACT = Object.fromEntries(rtCfg.activities.map(a => [a.id, a]));
 const RT_LINK = { missions: 'today', training: 'math' }; // routine.json link -> screen id where the names differ
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
-const rtDayOf = () => S.rtDay === 'tomorrow' ? addDays(today(), 1) : today();
-const rtItems = day => routineDay(rtCfg, S.rtPrefs, S.plans[day], day);
+// S.rtDay: 'today' or a date up to planAheadDays ahead
+const rtDayOf = () => /^\d{4}-/.test(S.rtDay) && S.rtDay >= today() ? S.rtDay : today();
+const rtItems = day => routineDay(rtCfg, S.rtPrefs, S.plans[day], day, S.myRt);
+const RT_ICONS = ['🧱', '⚽', '🎨', '🚲', '🏊', '🎵', '🐶', '🧩', '🎬', '🍪', '🛁', '🏃', '🎲', '🚂', '✈️', '🌟'];
 const span = i => `${i.start}${i.act.dur ? `–${fromMin(i.to)}` : ''}`;
 function routineScreen() {
   const day = rtDayOf(), items = rtItems(day), isToday = day === today(), edit = canPlan(day, today(), rtCfg);
@@ -678,22 +696,28 @@ function routineScreen() {
   for (let m = toMin(st.dayStart); m <= toMin(st.dayEnd); m += st.stepMinutes) {
     const here = items.filter(i => i.from >= m && i.from < m + st.stepMinutes);
     rows.push(`<div class="rtrow"><span class="rttime">${fromMin(m)}</span><div class="rtcol">${here.map(i => {
-      const cls = [i === cur ? 'now' : i === next ? 'next' : cur && i.from < cur.from ? 'past' : '', i.overlap ? 'overlap' : '', i.fixed ? 'fixed' : 'free'].join(' ');
-      return `<div class="rtcard ${cls}"><span class="rticon">${i.act.icon}</span><div><b>${esc(i.act.name)}</b><small>${span(i)}${i === cur ? ' · зараз' : i === next ? ' · далі' : ''}</small></div>
-        ${i.fixed ? '<span class="lock" title="Ставить тато">🔒</span>' : edit ? `<button data-a="rtMove" data-v="${i.n}">✋</button><button data-a="rtDel" data-v="${i.n}">✖</button>` : ''}
+      const cls = [i === cur ? 'now' : i === next ? 'next' : cur && i.from < cur.from ? 'past' : '', i.overlap ? 'overlap' : '', i.fixed ? 'fixed' : 'free'].join(' '), k = items.indexOf(i);
+      return `<div class="rtcard ${cls}"><span class="rticon">${esc(i.act.icon)}</span><div><b>${esc(i.act.name)}</b><small>${span(i)}${i === cur ? ' · зараз' : i === next ? ' · далі' : ''}</small></div>
+        ${edit ? `<button data-a="rtMove" data-v="${k}">✋</button><button data-a="rtDel" data-v="${k}">✖</button>` : ''}
         ${i.act.link ? `<button class="go" data-a="go" data-v="${RT_LINK[i.act.link] || i.act.link}">▶ Перейти</button>` : ''}</div>`;
-    }).join('')}${sel && edit ? `<button class="rtslot" data-a="rtPlace" data-v="${fromMin(m)}">＋ ${sel.a ? ACT[sel.a].icon : '✋'} сюди</button>` : ''}</div></div>`);
+    }).join('')}${sel && edit ? `<button class="rtslot" data-a="rtPlace" data-v="${fromMin(m)}">＋ ${sel.a ? ACT[sel.a].icon : sel.custom ? esc(sel.custom.icon) : '✋'} сюди</button>` : ''}</div></div>`);
   }
   const evening = isToday && nowMin() >= 18 * 60 && canPlan(addDays(today(), 1), today(), rtCfg);
-  return `<h2>🗓️ Розпорядок дня <span class="tabs"><button class="${isToday ? 'on' : ''}" data-a="rtDay" data-v="today">Сьогодні</button><button class="${isToday ? '' : 'on'}" data-a="rtDay" data-v="tomorrow">Завтра</button></span></h2>
-    <p class="hint">${dayName(day)}${S.rtPrefs?.overrides?.[day] ? ' · тато змінив час на цей день' : ''}</p>
-    ${evening ? '<div class="advisor" data-a="rtDay" data-v="tomorrow">🌙 Що буде завтра? Тапни — і сплануй!</div>' : ''}
-    ${sel ? `<div class="advisor">👇 Вибери час на стрічці ${sel.a ? `для «${esc(ACT[sel.a].name)}»` : ''} <button data-a="rtCancel">✖ Скасувати</button></div>`
-      : edit ? '<button class="big go rtadd" data-a="rtAdd">＋ Додати</button>' : ''}
+  const days = [...Array(rtCfg.settings.planAheadDays + 1)].map((_, i) => addDays(today(), i));
+  return `<h2>🗓️ Розпорядок дня</h2>
+    <div class="tabs rtdays">${days.map((d, i) => `<button class="${d === day ? 'on' : ''}" data-a="rtDay" data-v="${d}">${i === 0 ? 'Сьогодні' : i === 1 ? 'Завтра' : DAYS[weekday(d) - 1]}<small>${+d.slice(8)}</small></button>`).join('')}</div>
+    <p class="hint">${dayName(day)}${S.rtPrefs?.overrides?.[day] ? ' · тато змінив час на цей день' : ''}${S.plans[day]?.own ? ' · ✋ твій план' : ''}</p>
+    ${evening ? `<div class="advisor" data-a="rtDay" data-v="${addDays(today(), 1)}">🌙 Що буде завтра? Тапни — і сплануй!</div>` : ''}
+    ${sel ? `<div class="advisor">👇 Вибери час на стрічці ${sel.a ? `для «${esc(ACT[sel.a].name)}»` : sel.custom ? `для «${esc(sel.custom.name)}»` : ''} <button data-a="rtCancel">✖ Скасувати</button></div>`
+      : edit ? `<div class="rtbtns"><button class="big go rtadd" data-a="rtAdd">＋ Додати</button><button class="big" data-a="rtCopy">📋 Скопіювати на…</button>
+        <button class="big" data-a="rtMine">💾 Мій звичайний день</button></div>` : ''}
     <div class="rtstrip">${rows.join('')}</div>`;
 }
-const rtSave = (day, items) => !canPlan(day, today(), rtCfg) ? toast('🗓️ Так далеко наперед ще не плануємо') : fb.setDoc(kref(db, 'plan', day), { day, items }).catch(e => toast('⚠️ ' + e.message));
-const rtFree = day => (S.plans[day]?.items || []).map(({ a, start }) => ({ a, start }));
+// Mark's change makes the day his own: the whole day (template items included) is saved, no locks.
+const RT_MAX = 30;
+const rtSave = (day, items) => !canPlan(day, today(), rtCfg) ? toast('🗓️ Так далеко наперед ще не плануємо')
+  : items.length > RT_MAX ? toast(`🗓️ На день вистачить ${RT_MAX} пунктів`) : fb.setDoc(kref(db, 'plan', day), { day, items, own: true }).catch(e => toast('⚠️ ' + e.message));
+const rtOwnList = day => routineOwn(rtItems(day));
 // Morning advisor line: free items and the ones with a screen behind them
 function routineHint() {
   const its = rtItems(today()).filter(i => !i.fixed || i.act.link);
@@ -731,22 +755,57 @@ function jarState() {
   return { bal, pcts: jarPcts(finCfg, S.jarPrefs), weeks: g?.price ? jarWeeks(finCfg, w, S.jarPrefs, bal.save, g.price, today()) : null };
 }
 const walletLine = w => w.type === 'in' ? `➕ ${w.amount} ${UAH} → ${finCfg.jars.map(j => `${j.icon} ${w.split?.[j.id] ?? '?'}`).join(' · ')}`
-  : w.type === 'out' ? `➖ ${w.amount} ${UAH} з ${JAR[w.jar]?.icon || ''}` : `🔁 ${w.amount} ${UAH} ${JAR[w.jar]?.icon || ''} → ${JAR[w.to]?.icon || ''}`;
+  : w.type === 'out' ? `➖ ${w.amount} ${UAH} з ${JAR[w.jar]?.icon || ''}` : w.type === 'fix' ? `✏️ ${w.amount > 0 ? '+' : ''}${w.amount} ${UAH} у ${JAR[w.jar]?.icon || ''}`
+  : `🔁 ${w.amount} ${UAH} ${JAR[w.jar]?.icon || ''} → ${JAR[w.to]?.icon || ''}`;
+const byKid = w => w.by === 'kid' || w.by === KID_UID;
 function financeScreen() {
   const jars = S.finTab === 'jars';
   return `<h2>💰 Фінанси <span class="tabs"><button class="${jars ? '' : 'on'}" data-a="finTab" data-v="principles">📜 Принципи</button><button class="${jars ? 'on' : ''}" data-a="finTab" data-v="jars">🐷 Баночки</button></span></h2>
     ${jars ? jarsView() : `<button class="big go" data-a="honorAdd" data-k="fin">➕ Свій принцип</button><div class="honor-list">${honorList('fin').map(p => honorCard(p, 'fin')).join('')}</div>`}`;
 }
 function jarsView() {
-  const J = jarState(), g = S.jarGoal, recent = walletArr().sort((a, b) => String(b.at).localeCompare(a.at)).slice(0, 5);
+  const J = jarState(), g = S.jarGoal, recent = walletArr().sort((a, b) => String(b.day + b.at).localeCompare(a.day + a.at)).slice(0, 8);
   return `<div class="jars">${finCfg.jars.map(j => `<div class="jar j-${j.id}"><span class="jicon">${j.icon}</span><b>${esc(j.name)}</b>
       <big>${J.bal[j.id]} ${UAH}</big><small>${esc(j.about)}</small>
-      ${j.id !== 'save' && J.bal[j.id] > 0 ? `<button class="go" data-a="jarMove" data-v="${j.id}">➡️ ${JAR.save.icon} у «${esc(JAR.save.name)}»</button>` : ''}</div>`).join('')}</div>
+      </div>`).join('')}</div>
+    <div class="finbtns"><button class="big go" data-a="finOpen" data-v="in">➕ Отримав</button><button class="big go" data-a="finOpen" data-v="out">➖ Витратив</button>
+      <button class="big" data-a="finOpen" data-v="move">🔁 Переклав</button><button class="big" data-a="finOpen" data-v="fix">✏️ Виправити</button></div>
     ${g?.price ? `<div class="goal" data-a="jarGoal">🎯 <b>${esc(g.title)}</b> ${bar(J.bal.save, g.price)} ${J.bal.save}/${g.price} ${UAH}
       <small>${J.weeks === 0 ? 'Уже вистачає! 🎉' : J.weeks ? `приблизно через ${J.weeks} ${plural(J.weeks, 'тиждень', 'тижні', 'тижнів')}` : ''}</small></div>`
       : `<button class="big go" data-a="jarGoal">🎯 На що я збираю?</button>`}
-    ${recent.length ? `<div class="jarlog"><h3>📒 Куди йшли гроші</h3>${recent.map(w => `<div class="prow">${w.day.slice(8)}.${w.day.slice(5, 7)} · ${walletLine(w)} ${w.note ? `· ${esc(w.note)}` : ''}</div>`).join('')}</div>` : ''}`;
+    ${recent.length ? `<div class="jarlog"><h3>📒 Куди йшли гроші</h3>${recent.map(w => `<div class="prow">${w.day.slice(8)}.${w.day.slice(5, 7)} · ${walletLine(w)} ${w.note ? `· ${esc(w.note)}` : ''}${byKid(w) ? '' : ' · 👨'}
+      ${walletKidCan(w, today()) ? `<button class="ghost" data-a="finEdit" data-v="${w.id}">✏️</button>` : ''}</div>`).join('')}</div>` : ''}`;
 }
+// Mark's own record: big buttons, quick sums and a number pad, a date up to 7 days back, auto split on income.
+const FIN_TITLE = { in: '➕ Отримав', out: '➖ Витратив', move: '🔁 Переклав', fix: '✏️ Виправити' };
+function finSheet() {
+  const f = S.fin, n = +f.amount || 0, bal = jarBalances(finCfg, walletArr().filter(w => w.id !== f.id), S.jarPrefs);
+  const jarChips = (key, skip) => `<div class="chips finjar">${finCfg.jars.filter(j => j.id !== skip).map(j => `<button class="${f[key] === j.id ? 'on' : ''}" data-a="finSet" data-f="${key}" data-v="${j.id}">${j.icon} ${esc(j.name)}<small>${bal[j.id]} ${UAH}</small></button>`).join('')}</div>`;
+  const sp = finSplit(), days = [...Array(8)].map((_, i) => addDays(today(), -i));
+  modal(`<h2>${FIN_TITLE[f.type]}</h2>
+    <div class="finamt">${f.type === 'fix' ? `<button class="ghost" data-a="finSign">${f.sign < 0 ? '➖' : '➕'}</button>` : ''}<b>${n}</b> ${UAH}</div>
+    <div class="chips finquick">${[5, 10, 20, 50, 100].map(q => `<button data-a="finQuick" data-v="${q}">${q}</button>`).join('')}</div>
+    <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, '⌫'].map(k => `<button data-a="finKey" data-v="${k}">${k}</button>`).join('')}</div>
+    ${f.type === 'in' ? `<h3>Розкласти по баночках</h3><div class="finsplit">${finCfg.jars.map(j => `<div class="prow">${j.icon} <b>${sp[j.id]}</b> ${UAH}
+      ${j.id === 'save' ? '<small>решта</small>' : `<button data-a="finSplit" data-v="${j.id}" data-f="-1">➖</button><button data-a="finSplit" data-v="${j.id}" data-f="1">➕</button>`}</div>`).join('')}</div>` : ''}
+    ${f.type === 'out' ? `<h3>З якої баночки?</h3>${jarChips('jar')}` : ''}
+    ${f.type === 'move' ? `<h3>Звідки?</h3>${jarChips('jar')}<h3>Куди?</h3>${jarChips('to', f.jar)}` : ''}
+    ${f.type === 'fix' ? `<h3>Яка баночка?</h3>${jarChips('jar')}` : ''}
+    <h3>Коли?</h3><div class="chips findays">${days.map((d, i) => `<button class="${f.day === d ? 'on' : ''}" data-a="finSet" data-f="day" data-v="${d}">${i === 0 ? 'Сьогодні' : i === 1 ? 'Вчора' : `${DAYS[weekday(d) - 1]} ${+d.slice(8)}`}</button>`).join('')}</div>
+    <input id="finNote" maxlength="60" placeholder="${f.type === 'fix' ? 'Чому? (необов\'язково)' : 'На що / від кого (необов\'язково)'}" value="${esc(f.note || '')}">
+    <button class="big go" data-a="finSave">💾 Записати</button>${f.id ? '<button class="big ghost" data-a="finKidDel">🗑️ Видалити запис</button>' : ''}`);
+}
+// Income split: the suggestion from the jar percents until Mark moves a hryvnia himself; «save» takes the rest.
+function finSplit() {
+  const n = +S.fin.amount || 0;
+  if (!S.fin.split) return splitIn(n, jarPcts(finCfg, S.jarPrefs));
+  const out = {}; let left = n;
+  for (const j of finCfg.jars) if (j.id !== 'save') { out[j.id] = Math.max(0, Math.min(S.fin.split[j.id] || 0, left)); left -= out[j.id]; }
+  out.save = left;
+  return out;
+}
+const finNoteSync = () => { if ($('#finNote')) S.fin.note = $('#finNote').value; };
+
 function finParent() {
   const J = jarState(), opts = sel => finCfg.jars.map(j => `<option value="${j.id}" ${j.id === sel ? 'selected' : ''}>${j.icon} ${esc(j.name)} (${J.bal[j.id]})</option>`).join('');
   const recs = walletArr().sort((a, b) => String(b.at).localeCompare(a.at)).slice(0, 30);
@@ -759,7 +818,9 @@ function finParent() {
       <input id="finOutNote" placeholder="На що" maxlength="60"><button class="go" data-a="finOut">💾 Записати</button></div>
     <h3>🔁 Перенести</h3><div class="prow"><select id="finMvFrom">${opts('save')}</select> → <select id="finMvTo">${opts('spend')}</select>
       <input type="number" id="finMv" min="1" style="width:6em"> ${UAH}<button class="go" data-a="finMove">🔁 Перенести</button></div>
-    <h3>📒 Останні записи</h3>${recs.map(w => `<div class="prow">${w.day} · ${walletLine(w)} ${w.note ? `· ${esc(w.note)}` : ''}
+    <h3>🧮 Звірити з готівкою</h3><div class="prow">${finCfg.jars.map(j => `<label>${j.icon} <input type="number" class="finReal" data-j="${j.id}" min="0" placeholder="${J.bal[j.id]}" style="width:5em"></label>`).join('')}
+      <button class="go" data-a="finReconcile">🧮 Звірити</button><small class="hint">впишіть, скільки насправді в баночці; різниця запишеться як виправлення</small></div>
+    <h3>📒 Останні записи</h3>${recs.map(w => `<div class="prow">${w.day} · ${walletLine(w)} ${w.note ? `· ${esc(w.note)}` : ''} · ${byKid(w) ? '✍️ записав Марк' : '👨'}
       <button class="ghost" data-a="finDel" data-v="${w.id}">🗑️</button></div>`).join('') || '<p>Записів ще немає</p>'}`;
 }
 // Whole hryvnias, positive, not more than the jar has (no minuses anywhere).
@@ -771,14 +832,20 @@ const bookArr = () => Object.entries(S.books).map(([id, b]) => ({ id, ...b })).s
 const bookCover = (b, cls = 'lg') => /^https?:\/\//.test(b.cover || '') ? `<img class="pic ${cls}" src="${esc(b.cover)}" alt="">` : `<span class="pic ${cls}"><i>${esc(b.cover || '📘')}</i></span>`;
 function bookCard(b) {
   const hue = [...b.id].reduce((a, c) => a + c.charCodeAt(0), 0) * 47 % 360; // a stable spine colour per book
+  const wait = C.reading.pending[b.id], told = retellsOf(b.id).length;
   return `<div class="book ${b.status === 'done' ? 'done' : ''}" style="--h:${hue}">${bookCover(b)}<b>${esc(b.title)}</b>${b.author ? `<small>${esc(b.author)}</small>` : ''}
+    ${wait ? `<small class="wait">🎤 Розкажи, і отримаєш +${wait} 📜</small>` : ''}
+    <button class="go tell" data-a="bookTell" data-v="${b.id}">🎤 Розкажи радникові</button>
+    ${told ? `<button class="ghost" data-a="bookTales" data-v="${b.id}">📝 Мої розповіді (${told})</button>` : ''}
     ${b.status === 'done' ? `<small>✅ ${b.doneDay ? b.doneDay.slice(8) + '.' + b.doneDay.slice(5, 7) : ''}${b.note ? ` · 💬 «${esc(b.note)}»` : ''}</small>`
       : b.finished ? '<small>⏳ чекає розмови з татом чи мамою</small>' : `<button class="go" data-a="bookDone" data-v="${b.id}">🎉 Дочитав!</button>`}</div>`;
 }
+// Mark's own words about a book: his messages in book mode, oldest first
+const retellsOf = id => Object.values(S.chats).filter(c => c.bookId === id).sort((a, b) => String(a.at).localeCompare(String(b.at)));
 function booksScreen() {
   const R = C.reading, all = bookArr(), now = all.filter(b => b.status !== 'done'), done = all.filter(b => b.status === 'done');
-  return `<h2>📚 Книжкова полиця <small>📅 днів читання: ${R.days.size} · ✅ книжок: ${R.done}</small></h2>
-    ${R.readToday ? '<div class="advisor">📖 Сьогодні ти вже читав. Молодець! 📜 +' + readCfg.settings.xpPerReadingDay + '</div>'
+  return `<h2>📚 Книжкова полиця <small>📅 днів: ${R.days.size} · ⏱️ ${R.minutes} хв · ✅ книжок: ${R.done}</small></h2>
+    ${R.readToday ? '<div class="advisor">📖 Сьогодні ти вже читав. Молодець! Розкажи радникові, що прочитав 🎤</div>'
       : now.length ? `<button class="big go readbtn" data-a="readToday">📖 Я читав сьогодні</button>` : ''}
     <button class="big" data-a="bookAdd">＋ Книжка</button>
     <h3>📖 Читаю</h3><div class="shelf">${now.map(bookCard).join('') || '<p class="hint">Додай книжку, яку читаєш 🙂</p>'}</div>
@@ -867,14 +934,18 @@ function sayUk(text, i) {
     });
   }, 60);
 }
+const SEEN = new WeakSet(); // chat messages already drawn once
 function askScreen() {
   if (!AI_URL) return `<div class="center"><div class="logo">😴</div><p class="msg">Радник ще спить. Спитай пізніше!</p></div>`;
   const c = S.chat, adv = chatAdv();
-  return `<h2>💬 Спитай радника</h2>
+  const fresh = m => { if (SEEN.has(m)) return ''; SEEN.add(m); return 'new'; }; // only a bubble that just appeared animates
+  return `<h2>💬 ${c.book ? 'Розкажи про книжку' : 'Спитай радника'}</h2>
+    ${c.book ? `<div class="advisor bookmode">📖 «${esc(c.book.title)}» <button class="ghost" data-a="chatBookOff">✖ Звичайні запитання</button></div>` : ''}
     <div class="chips advpick">${ADVISORS.map(n => `<button class="${n === adv ? 'on' : ''}" data-a="chatAdv" data-v="${n}">🧑 ${n}</button>`).join('')}</div>
-    <div class="chatlog">${c.msgs.map((m, i) => `<div class="bubble ${m.role === 'user' ? 'me' : 'adv'}">${m.role === 'user' ? '' : `<b>${esc(m.adv || adv)}:</b> `}${esc(m.content)}
+    <div class="chatlog">${c.msgs.map((m, i) => `<div class="bubble ${m.role === 'user' ? 'me' : 'adv'} ${fresh(m)}">${m.role === 'user' ? '' : `<b>${esc(m.adv || adv)}:</b> `}${esc(m.content)}
       ${m.role === 'assistant' ? `<button class="sayb" data-a="chatSay" data-v="${i}" aria-label="${SAYING === i ? 'Зупинити' : 'Озвучити'}">${SAYING === i ? '⏹️' : '🔊'}</button>` : ''}</div>`).join('')
-      || `<p class="hint">Спитай про техніку, природу, історію, числа чи гроші. ${esc(adv)} допоможе додуматись самому 🧠</p>`}
+      || (c.book ? `<p class="hint">Розкажи своїми словами, що ти прочитав: хто там був і що сталося. Можна голосом 🎤</p>`
+        : `<p class="hint">Спитай про техніку, природу, історію, числа чи гроші. ${esc(adv)} допоможе додуматись самому 🧠</p>`)}
       ${c.busy ? `<div class="bubble adv thinking">${esc(adv)} думає… 🤔</div>` : ''}${c.err ? `<div class="bubble err">${esc(c.err)}</div>` : ''}</div>
     <div class="askrow"><textarea id="chatQ" maxlength="300" rows="2" placeholder="Твоє запитання…">${esc(c.draft || '')}</textarea>
       ${SR ? `<button class="big ${MIC ? 'rec' : ''}" data-a="chatMic" aria-label="${MIC ? 'Відправити' : 'Сказати голосом'}">${MIC ? '⏺️' : '🎤'}</button>` : ''}
@@ -889,21 +960,90 @@ async function askAdvisor(q) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
   try {
     const r = await fetch(AI_URL, { method: 'POST', signal: ctl.signal,
-      headers: { 'Authorization': 'Bearer ' + await S.user.getIdToken(), 'Content-Type': 'application/json' }, body: JSON.stringify(chatBody(adv, c.msgs)) });
+      headers: { 'Authorization': 'Bearer ' + await S.user.getIdToken(), 'Content-Type': 'application/json' }, body: JSON.stringify(chatBody(adv, c.msgs, c.book?.title)) });
     if (!r.ok) throw { status: r.status };
     const { text, left } = await r.json();
     if (!text) throw { status: 0 };
     c.msgs = chatTrim([...c.msgs, { role: 'assistant', content: text, adv }]); c.left = left ?? null; sound([660, 880]);
     if (chatAuto() && S.screen === 'ask') sayUk(text, c.msgs.length - 1);
-    fb.setDoc(kref(db, 'chat', crypto.randomUUID()), chatRecord(today(), adv, q, text, iso())).catch(e => console.warn('chat log', e));
+    const book = c.book, wait = book && q.length >= readCfg.settings.retellMinChars ? C.reading.pending[book.id] : 0;
+    fb.setDoc(kref(db, 'chat', crypto.randomUUID()), chatRecord(today(), adv, q, text, iso(), book?.id)).catch(e => console.warn('chat log', e));
+    if (wait) { confetti(40); toast(`📖 Дякую за розповідь! +${wait} 📜 за читання`); }
   } catch (e) {
     c.msgs = prev; c.err = chatError(e?.status); c.draft = q; sound(SND.no); // history as before the question; the question goes back into the box
   } finally { clearTimeout(timer); c.busy = false; render(); }
 }
 function chatParent() {
   const list = Object.entries(S.chats).map(([id, x]) => ({ id, ...x })).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 30);
-  return list.map(x => `<div class="prow chatrow"><small>${esc(x.day)} · 🧑 ${esc(x.advisor)}</small><div>❓ <b>${esc(x.q)}</b></div><div>💬 ${esc(x.a)}</div>
+  return list.map(x => `<div class="prow chatrow"><small>${esc(x.day)} · 🧑 ${esc(x.advisor)}${x.bookId ? ` · 📖 розповідь про «${esc(S.books[x.bookId]?.title || '?')}»` : ''}</small><div>❓ <b>${esc(x.q)}</b></div><div>💬 ${esc(x.a)}</div>
     <button class="ghost" data-a="chatDel" data-v="${x.id}">🗑️</button></div>`).join('') || '<p>Розмов ще не було</p>';
+}
+
+// ---------- Photos: compressed on the tablet, kept as a dataURL in kids/{kidId}/photos (Storage needs a paid plan) ----------
+// Loaded one by one, only for what the open screen shows; never the whole collection.
+function photoImg(id, cls = 'thumb') {
+  if (!id) return '';
+  const p = S.photos[id];
+  if (p === undefined) { S.photos[id] = null; fb.getDoc(kref(db, 'photos', id)).then(d => { S.photos[id] = d.data()?.img || ''; render(); }).catch(() => { S.photos[id] = ''; }); }
+  return p ? `<img class="${cls}" src="${p}" alt="📷">` : `<span class="${cls} ph">📷</span>`;
+}
+// The camera button: what happens after the photo is saved is picked by `ref` ('lego:<id>' | 'lab:<id>' | 'dream:<id>' | 'free').
+const photoBtn = (ref, label = '📷 Додати фото', cls = 'big go') => `<label class="${cls} photobtn">${label}<input type="file" accept="image/*" capture="environment" data-photo="${ref}" hidden></label>`;
+async function shrinkPhoto(file) {
+  const img = await createImageBitmap(file), k = Math.min(1, 800 / Math.max(img.width, img.height));
+  const cv = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  let q = 0.7, url = cv.toDataURL('image/jpeg', q);
+  while (url.length > 200000 && q > 0.3) url = cv.toDataURL('image/jpeg', q -= 0.1); // the rules allow 200 000 characters
+  return url.length <= 200000 ? url : null;
+}
+async function savePhoto(ref, file) {
+  const img = await shrinkPhoto(file).catch(() => null);
+  if (!img) return toast('📷 Не вийшло зберегти фото. Спробуй ще раз');
+  const d = db, id = crypto.randomUUID();
+  await fb.setDoc(fb.doc(d, 'kids', S.kidId, 'photos', id), { ref, img, day: today(), by: S.role === 'parent' ? 'parent' : 'kid', at: iso() });
+  S.photos[id] = img;
+  const [kind, key] = ref.split(':');
+  if (kind === 'lego' || kind === 'free') {
+    await fb.setDoc(kref(db, 'builds', crypto.randomUUID()), { taskId: kind === 'free' ? 'free' : key, photoId: id, day: today(), at: iso() });
+    S.legoT = null; confetti(50); sound(SND.fanfare); toast('🧱 Супер! Тато подивиться фото й підтвердить');
+  } else if (kind === 'lab') { await labWrite(key, { photoId: id }); sound(SND.tick); toast('📷 Фото схеми збережено. Тато побачить його'); }
+  else if (kind === 'dream') { await fb.updateDoc(fb.doc(d, 'kids', S.kidId, 'dreams', key), { photoId: id }); sound(SND.tick); toast('📷 Фото мрії збережено'); }
+  render();
+}
+document.addEventListener('change', e => {
+  const ref = e.target.dataset?.photo, file = e.target.files?.[0];
+  if (ref && file) { toast('📷 Зберігаю…'); savePhoto(ref, file).catch(err => toast('⚠️ ' + err.message)); e.target.value = ''; }
+});
+
+// ---------- LEGO builder (lego.json): pick a task, build, photo, dad confirms; ⚙️ once per task ----------
+const LEGO = Object.fromEntries(legoCfg.tasks.map(t => [t.id, t]));
+const buildArr = () => Object.entries(S.builds).map(([id, b]) => ({ id, ...b })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+function legoScreen() {
+  const L = C.lego, st = legoCfg.settings, builds = buildArr(), t = LEGO[S.legoT];
+  const wait = id => builds.some(b => b.taskId === id && !b.confirmedBy);
+  if (t) return `<h2><button class="ghost" data-a="legoPick">⬅ Завдання</button> ${t.icon} ${esc(t.name)}</h2>
+    <div class="legohero"><span class="pic xxl"><i>${t.icon}</i></span><div><p class="msg">${esc(t.task)}</p>
+      <p>⚙️ +${t.xp}${L.done.has(t.id) ? ' · ✅ вже зроблено (повтор без ⚙️)' : ''}</p></div></div>
+    ${wait(t.id) ? '<p class="advisor">⏳ Фото вже в тата, чекає підтвердження</p>' : ''}${photoBtn('lego:' + t.id, '📷 Я зробив!')}`;
+  const freeWeek = builds.some(b => b.taskId === 'free' && b.confirmedBy && weekStart(b.day) === weekStart(today()));
+  return `<h2>🧱 Збудуй <small>⚙️ ${L.xp} · ✅ ${L.done.size}/${legoCfg.tasks.length}</small></h2>
+    ${Object.entries(legoCfg.levels).map(([l, name]) => { l = +l; const open = L.open.has(l);
+      return `<h3>${open ? '' : '🔒 '}Рівень ${l}: ${esc(name)} <small>${L.doneIn(l)}/${legoCfg.tasks.filter(x => x.level === l).length}</small></h3>
+        ${open ? '' : `<p class="hint">Відкриється, коли зробиш ${st.unlockNextLevelAfter} завдання рівня ${l - 1}</p>`}
+        <div class="grid">${legoCfg.tasks.filter(x => x.level === l).map(x => `<button class="card ${open ? '' : 'locked'} ${L.done.has(x.id) ? 'done' : ''}" data-a="legoPick" data-v="${x.id}" ${open ? '' : 'disabled'}>
+          <span class="pic lg"><i>${x.icon}</i></span><b>${esc(x.name)}</b><small>${L.done.has(x.id) ? '✅' : wait(x.id) ? '⏳ чекає тата' : `⚙️ ${x.xp}`}</small></button>`).join('')}</div>`; }).join('')}
+    <h3>🆓 Вільна збірка</h3><p class="hint">Збудуй що завгодно! ⚙️ ${st.freeBuild.xp} раз на тиждень${freeWeek ? ' · цього тижня вже є ✅' : ''}</p>${photoBtn('free', '📷 Моя вигадка')}
+    ${builds.length ? `<h3>🖼️ Мої збірки</h3><div class="grid gallery">${builds.slice(0, 12).map(b => `<div class="card">${photoImg(b.photoId)}
+      <b>${b.taskId === 'free' ? '🆓 Вільна' : `${LEGO[b.taskId]?.icon || ''} ${esc(LEGO[b.taskId]?.name || '')}`}</b><small>${dayName(b.day)} · ${b.confirmedBy ? '✅' : '⏳'}</small>
+      ${!b.confirmedBy && b.day >= addDays(today(), -7) ? `<button class="ghost" data-a="legoDel" data-v="${b.id}">🗑️</button>` : ''}</div>`).join('')}</div>` : ''}`;
+}
+function legoParent() {
+  const list = buildArr(), wait = list.filter(b => !b.confirmedBy), done = list.filter(b => b.confirmedBy).slice(0, 12);
+  const name = b => b.taskId === 'free' ? '🆓 Вільна збірка' : `${LEGO[b.taskId]?.icon || ''} ${esc(LEGO[b.taskId]?.name || b.taskId)} · ⚙️ ${LEGO[b.taskId]?.xp || 0}`;
+  return `<h3>🧱 Підтвердити збірку</h3>${wait.map(b => `<div class="prow">${photoImg(b.photoId, 'thumb big')} <b>${name(b)}</b> · ${b.day}
+      <button class="go" data-a="legoOk" data-v="${b.id}">✅ Підтвердити збірку</button><button class="ghost" data-a="legoPDel" data-v="${b.id}">🗑️</button></div>`).join('') || '<p>Немає нових збірок</p>'}
+    <h3>✅ Підтверджені</h3>${done.map(b => `<div class="prow">${photoImg(b.photoId)} ${name(b)} · ${b.day}</div>`).join('') || '<p>Ще немає</p>'}`;
 }
 
 // ---------- Bank (catalog.bank): deposits grow every week; everything is computed from kids/{kidId}/bank ----------
@@ -1155,7 +1295,7 @@ function checkCelebrations() {
   sound(SND.fanfare); confetti(60);
   modal(`<div class="celebrate">
     ${up.map(b => `${buildingPic(b, C.lv[b.id], 'xxl')}<h1>${b.name} — рівень ${C.lv[b.id]}! 🎉</h1><p>${esc(stageName(b, C.lv[b.id]))}</p>`).join('')}
-    ${newT.map(id => { const t = TROPHY_LIST.find(x => x.id === id); return `<div class="pic xxl"><i>${t.icon}</i></div><h1>Новий кубок: ${t.name}! 🏆</h1><p>+20 🪙</p>`; }).join('')}
+    ${newT.map(id => { const t = TROPHY_LIST.find(x => x.id === id); return `<div class="pic xxl"><i>${t.icon}</i></div><h1>Новий кубок: ${t.name}! 🏆</h1><p>+${t.coins ?? 20} 🪙</p>`; }).join('')}
     ${newTech.length ? `<h3>🔬 Нові технології</h3><div class="chips">${newTech.map(t => `<span class="chip">${esc(alloy(t.name))}</span>`).join('')}</div>` : ''}
     ${newItems.length ? `<h3>🛒 Відкрилося в магазині</h3><div class="grid">${newItems.map(i => `<div class="card">${itemPic(i, 0, 'lg')}<b>${esc(alloy(i.name))}</b></div>`).join('')}</div>` : ''}
   </div>`);
@@ -1163,11 +1303,11 @@ function checkCelebrations() {
 
 // ---------- parent panel ----------
 function parentScreen() {
-  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', english: '🇬🇧 Англійська', lab: '🔬 Лабораторія', routine: '🗓️ Розпорядок', finance: '💰 Фінанси', books: '📚 Книжки', chat: '💬 Розмови', spend: '🪙 Гроші' };
+  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', english: '🇬🇧 Англійська', lab: '🔬 Лабораторія', routine: '🗓️ Розпорядок', finance: '💰 Фінанси', books: '📚 Книжки', lego: '🧱 LEGO', chat: '💬 Розмови', spend: '🪙 Гроші' };
   const body = {
     today() {
       const t = today();
-      const need = Object.entries(S.habits).filter(([, h]) => h.needsParent && h.active !== false);
+      const need = Object.entries(S.habits).filter(([id, h]) => h.needsParent && h.active !== false && !RETIRED_HABITS.includes(id));
       return `<h3>Місії, які підтверджує тато</h3>${need.map(([id, h]) => {
         const doneWeek = [...Array(7)].map((_, i) => addDays(weekStart(t), i)).find(d => S.log[d]?.[id]?.confirmedBy);
         return `<div class="prow">${esc(h.icon)} <b>${esc(h.title)}</b> ${doneWeek ? `✅ ${doneWeek}` : `${h.branch === 'inzh' ? `<select id="labPick"><option value="">🔬 Місія з Лабораторії (необов'язково)</option>${labCfg.missions.filter(m => C.lab.open.has(m.id) && !C.lab.done.has(m.id)).map(m => `<option value="${m.id}">${TRACK[m.track].icon} ${esc(m.title)}</option>`).join('')}</select>` : ''}<button class="go" data-a="ptick" data-d="${t}" data-v="${id}">✅ Виконано сьогодні</button>`}</div>`;
@@ -1175,18 +1315,17 @@ function parentScreen() {
       <h3>⭐ Зірка мрій за особливий вчинок</h3><div class="prow">Подаровано: ${S.kid.starGifts || 0} <button class="go" data-a="starGift">⭐ +1 зірка</button></div>
       <h3>🧮 Математика</h3><div class="prow">Освоєно навичок: ${C.math.mastered.size} з ${mathCfg.skills.length}
         <button data-a="mathReset">🔁 Перезапустити перевірку рівня</button></div>
-      <h3>🏖️ Канікули / вихідний</h3><div class="prow"><input type="date" id="vac" value="${t}"><button data-a="vacation">🏖️ Додати / прибрати день</button></div>
-      <p class="hint">${(S.kid.settings?.vacation || []).slice().sort().reverse().slice(0, 14).join(' · ') || 'Днів канікул немає'}</p>
+      ${breaksParent()}
       <button class="ghost" data-a="logout">🚪 Вийти з акаунта на цьому пристрої</button>${S.role !== 'parent' ? ' <button class="ghost" data-a="plogout">🔒 Закрити панель</button>' : ''}`;
     },
     history() {
       const hs = Object.entries(S.habits).sort((a, b) => (a[1].order ?? 0) - (b[1].order ?? 0));
-      const vac = new Set(S.kid.settings?.vacation || []);
+      const set = S.kid.settings, paused = d => hs.some(([id]) => onBreak(set, id, d)), vac = { has: paused };
       const rows = [...Array(28)].map((_, i) => addDays(today(), -i)).filter(d => d >= addDays(S.kid.startDate || today(), -7));
       return `<p class="hint">Тап по клітинці — поставити або зняти галочку за будь-який день.</p><table class="hist"><tr><th></th>${hs.map(([, h]) => `<th>${esc(h.icon)}</th>`).join('')}</tr>
         ${rows.map(d => `<tr class="${vac.has(d) ? 'vac' : ''}"><td>${DAYS[weekday(d) - 1]} ${d.slice(5)}${vac.has(d) ? ' 🏖️' : ''}</td>${hs.map(([id, h]) => {
-          const e = S.log[d]?.[id], on = !!e && (!h.needsParent || e.confirmedBy), act = (h.days || []).includes(weekday(d));
-          return `<td><button class="cell ${act ? '' : 'off'}" data-a="ptick" data-d="${d}" data-v="${id}">${on ? '✅' : e ? '⏳' : act ? '▫️' : '·'}</button></td>`;
+          const e = S.log[d]?.[id], on = !!e && (!h.needsParent || e.confirmedBy), act = (h.days || []).includes(weekday(d)), br = onBreak(set, id, d);
+          return `<td><button class="cell ${act && !br ? '' : 'off'}" data-a="ptick" data-d="${d}" data-v="${id}">${on ? '✅' : e ? '⏳' : br && act ? '⏸️' : act ? '▫️' : '·'}</button></td>`;
         }).join('')}</tr>`).join('')}</table>`;
     },
     habits() {
@@ -1229,6 +1368,7 @@ function parentScreen() {
     routine: routineParent,
     finance: finParent,
     books: booksParent,
+    lego: legoParent,
     chat: chatParent,
     spend() {
       const SRC = { habits: '✅ Звички', math: '🧮 Математика', english: '🇬🇧 Англійська', bank: '🏦 Відсотки', trips: '🗺️ Походи', defense: '🛡️ Оборона', trophies: '🏆 Кубки' };
@@ -1244,6 +1384,20 @@ function parentScreen() {
   };
   return `<h2>👨 Батьківська панель</h2><div class="tabs">${Object.entries(tabs).map(([id, t]) => `<button class="${S.ptab === id ? 'on' : ''}" data-a="ptab" data-v="${id}">${t}</button>`).join('')}</div>
     <div class="panel">${body[S.ptab]()}</div>`;
+}
+
+// Pauses: a period and the habits it pauses (or all); quick picks only tick the boxes, «Додати» saves.
+function breaksParent() {
+  const list = (S.kid.settings?.breaks || []).map((b, i) => ({ ...b, i })).filter(b => b.to >= today()).sort((a, b) => a.from.localeCompare(b.from));
+  const hs = Object.entries(S.habits).filter(([id, h]) => h.active !== false && !RETIRED_HABITS.includes(id)).sort((a, b) => (a[1].order ?? 0) - (b[1].order ?? 0));
+  const names = b => b.habits === 'all' ? 'усі місії' : b.habits.map(id => S.habits[id] ? `${S.habits[id].icon} ${esc(S.habits[id].title)}` : id).join(', ');
+  return `<h3>⏸️ Паузи (канікули, хвороба, вихідний)</h3>
+    <div class="prow"><label>з <input type="date" id="brFrom" value="${today()}"></label><label>по <input type="date" id="brTo" value="${today()}"></label>
+      <button data-a="brQuick" data-v="holiday">🏖️ Канікули</button><button data-a="brQuick" data-v="all">🤒 Хворіє / вихідний</button></div>
+    <div class="prow brh"><label><input type="checkbox" id="brAll"> усі</label>${hs.map(([id, h]) => `<label><input type="checkbox" class="brH" value="${id}"> ${esc(h.icon)} ${esc(h.title)}</label>`).join('')}</div>
+    <div class="prow"><input id="brNote" placeholder="Примітка (необов'язково)" maxlength="60"><button class="go" data-a="breakAdd">⏸️ Додати паузу</button></div>
+    ${list.map(b => `<div class="prow">⏸️ ${b.from.slice(5)} — ${b.to.slice(5)} · ${names(b)}${b.note ? ` · ${esc(b.note)}` : ''}<button class="ghost" data-a="breakDel" data-v="${b.i}">🗑️</button></div>`).join('') || '<p class="hint">Пауз немає</p>'}
+    ${S.kid.settings?.vacation?.length ? `<p class="hint">Старі дні канікул (усе на паузі): ${S.kid.settings.vacation.slice().sort().reverse().slice(0, 14).join(' · ')}</p>` : ''}`;
 }
 
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('liag:' + s)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -1543,13 +1697,45 @@ const A = {
       .then(() => { sound(SND.buy); confetti(20); toast('📚 Книжка на полиці!'); }).catch(e => toast('⚠️ ' + e.message));
     closeModal();
   },
-  readToday(_d, el) {
+  readToday() {
     if (C.reading.readToday) return;
-    const b = bookArr().filter(x => x.status !== 'done').at(-1); // the newest book Mark is reading
-    fb.setDoc(kref(db, 'reading', crypto.randomUUID()), { bookId: b?.id || '', day: today(), at: iso() }).catch(e => toast('⚠️ ' + e.message));
-    fly(el, '📜', '#r-rozum'); confetti(60); sound(SND.fanfare);
-    toast(`📖 Читач дня! +${readCfg.settings.xpPerReadingDay} 📜 Академії`);
+    const now = bookArr().filter(x => x.status !== 'done'), sel = now.at(-1)?.id; // the newest book Mark is reading is picked first
+    modal(`<h2>📖 Що читав?</h2>${now.length > 1 ? `<div class="chips readbook">${now.map(b => `<button class="${b.id === sel ? 'on' : ''}" data-a="honorIcon" data-v="${b.id}">${esc(b.cover)} ${esc(b.title)}</button>`).join('')}</div>` : ''}
+      <h3>⏱️ Скільки хвилин?</h3><div class="presets mins">${readCfg.settings.minuteChoices.map(m => `<button class="go" data-a="readGo" data-v="${m}">${m}<small>хв</small></button>`).join('')}</div>`);
   },
+  readGo(d) {
+    const st = readCfg.settings, minutes = +d.v, bookId = $('#modal .readbook .on')?.dataset.v || bookArr().filter(x => x.status !== 'done').at(-1)?.id || '';
+    fb.setDoc(kref(db, 'reading', crypto.randomUUID()), { bookId, day: today(), minutes, at: iso() }).catch(e => toast('⚠️ ' + e.message));
+    closeModal(); confetti(60); sound(SND.fanfare);
+    toast(`📖 ${minutes} хв читання! 🎤 Розкажи радникові — і буде +${Math.min(st.maxXpPerDay, Math.floor(minutes / 10) * st.xpPer10Min)} 📜`);
+  },
+  bookTell(d) {
+    const b = S.books[d.v];
+    micAbort(); sayStop();
+    S.chat = { ...S.chat, msgs: [], err: '', book: { id: d.v, title: b.title } };
+    S.screen = 'ask'; sound([660]); render(); window.scrollTo(0, 0);
+  },
+  bookTales(d) {
+    const b = S.books[d.v];
+    modal(`<h2>📝 Мої розповіді: «${esc(b.title)}»</h2><div class="tales">${retellsOf(d.v).map(c => `<div class="bubble me"><small>${dayName(c.day)}</small><br>${esc(c.q)}</div>`).join('')}</div>`);
+  },
+  legoPick(d) { S.legoT = d.v || null; sound([700]); render(); window.scrollTo(0, 0); },
+  legoDel(d) {
+    const b = S.builds[d.v];
+    if (!confirm('Прибрати цю збірку?')) return;
+    fb.deleteDoc(kref(db, 'builds', d.v)).then(() => b.photoId && fb.deleteDoc(kref(db, 'photos', b.photoId))).catch(e => toast('⚠️ ' + e.message));
+  },
+  legoOk(d) {
+    const b = S.builds[d.v], bt = fb.writeBatch(pdb());
+    bt.set(fb.doc(pdb(), 'kids', S.kidId, 'builds', d.v), { confirmedBy: puid(), confirmedAt: iso() }, { merge: true });
+    if (b.photoId) bt.set(fb.doc(pdb(), 'kids', S.kidId, 'photos', b.photoId), { locked: true }, { merge: true }); // Mark can't delete a confirmed photo
+    bt.commit().then(() => toast('✅ Збірку підтверджено')).catch(e => toast('⚠️ ' + e.message));
+  },
+  legoPDel(d) {
+    const b = S.builds[d.v];
+    if (confirm('Видалити збірку і фото?')) fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, 'builds', d.v)).then(() => b.photoId && fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, 'photos', b.photoId))).catch(e => toast('⚠️ ' + e.message));
+  },
+  chatBookOff() { S.chat = { ...S.chat, book: null, msgs: [], err: '' }; render(); },
   bookDone(d) {
     const b = S.books[d.v], qs = [...readCfg.questions].sort(() => Math.random() - .5).slice(0, 2 + (Math.random() < .5));
     modal(`<div class="pic xxl"><i>${esc(b.cover)}</i></div><h2>🎉 Ти дочитав «${esc(b.title)}»!</h2>
@@ -1578,19 +1764,46 @@ const A = {
     if (confirm('Видалити книжку?')) fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, 'books', d.v)).catch(e => toast('⚠️ ' + e.message));
   },
   finTab(d) { S.finTab = d.v; sound([660]); render(); },
-  jarMove(d) {
-    const max = Math.min(jarState().bal[d.v], 1000), j = JAR[d.v];
-    modal(`<h2>${j.icon} → ${JAR.save.icon} у «${esc(JAR.save.name)}»</h2><p class="msg">У баночці ${max} ${UAH}</p>
-      <div class="chips">${[...new Set([5, 10, 20, max].filter(n => n <= max))].map(n => `<button data-a="jarMoveSet" data-v="${n}">${n === max ? 'усе ' : ''}${n}</button>`).join('')}</div>
-      <input type="number" id="jmAmt" min="1" max="${max}" value="${Math.min(5, max)}"><button class="big go" data-a="jarMoveGo" data-v="${d.v}">🐷 Перекласти</button>`);
+  finOpen(d) {
+    S.fin = { type: d.v, amount: '', day: today(), sign: d.v === 'fix' ? -1 : 1, note: '', jar: d.v === 'fix' ? 'save' : 'spend', to: 'save', split: null };
+    finSheet(); sound([700]);
   },
-  jarMoveSet(d) { $('#jmAmt').value = d.v; sound([620]); },
-  jarMoveGo(d) {
-    const n = finAmount($('#jmAmt').value, Math.min(jarState().bal[d.v], 1000));
-    if (!n) return;
-    walletAdd(db, { type: 'move', jar: d.v, to: 'save', amount: n, note: '', by: S.user.uid })
-      .then(() => { sound(SND.buy); confetti(25); toast(`🐷 +${n} ${UAH} на мрію!`); }).catch(e => toast('⚠️ ' + e.message));
-    closeModal();
+  finEdit(d) {
+    const w = S.wallet[d.v];
+    S.fin = { id: d.v, type: w.type, amount: String(Math.abs(w.amount)), sign: w.amount < 0 ? -1 : 1, day: w.day, note: w.note || '', jar: w.jar || 'spend', to: w.to || 'save', split: w.split ? { ...w.split } : null };
+    finSheet();
+  },
+  finKey(d) {
+    finNoteSync(); const f = S.fin;
+    f.amount = d.v === 'C' ? '' : d.v === '⌫' ? f.amount.slice(0, -1) : String(Math.min(5000, +(f.amount + d.v))); sound([600]); finSheet();
+  },
+  finQuick(d) { finNoteSync(); S.fin.amount = d.v; sound([620]); finSheet(); },
+  finSign() { finNoteSync(); S.fin.sign *= -1; finSheet(); },
+  finSet(d) { finNoteSync(); S.fin[d.f] = d.v; if (d.f === 'jar' && S.fin.to === d.v) S.fin.to = finCfg.jars.find(j => j.id !== d.v).id; sound([620]); finSheet(); },
+  finSplit(d) {
+    finNoteSync(); const f = S.fin, sp = finSplit();
+    sp[d.v] = Math.max(0, Math.min(+f.amount || 0, sp[d.v] + +d.f)); f.split = sp; sound([620]); finSheet();
+  },
+  finSave() {
+    finNoteSync(); const f = S.fin, n = Math.floor(+f.amount || 0), bal = jarBalances(finCfg, walletArr().filter(w => w.id !== f.id), S.jarPrefs);
+    if (!(n > 0)) return toast('Вкажи суму 🙂');
+    if ((f.type === 'out' || f.type === 'move') && n > bal[f.jar]) { sound(SND.no); return toast(`У баночці лише ${bal[f.jar]} ${UAH}`); }
+    if (f.type === 'move' && f.jar === f.to) return toast('Обери різні баночки');
+    const rec = { type: f.type, amount: f.type === 'fix' ? f.sign * n : n, note: f.note.trim().slice(0, 60), day: f.day, by: 'kid', at: f.id ? S.wallet[f.id].at : iso(),
+      ...(f.type === 'in' ? { split: finSplit() } : { jar: f.jar }), ...(f.type === 'move' ? { to: f.to } : {}) };
+    fb.setDoc(kref(db, 'wallet', f.id || crypto.randomUUID()), rec).then(() => { sound(SND.buy); confetti(20); toast('💾 Записано!'); }).catch(e => toast('⚠️ ' + e.message));
+    S.fin = null; closeModal();
+  },
+  finKidDel() {
+    if (!confirm('Видалити цей запис?')) return;
+    fb.deleteDoc(kref(db, 'wallet', S.fin.id)).catch(e => toast('⚠️ ' + e.message));
+    S.fin = null; closeModal();
+  },
+  finReconcile() {
+    const bal = jarState().bal, recs = [...document.querySelectorAll('.finReal')].filter(i => i.value !== '').map(i => [i.dataset.j, Math.floor(+i.value) - bal[i.dataset.j]]).filter(([, d]) => d);
+    if (!recs.length) return toast('Усе збігається 👍');
+    Promise.all(recs.map(([jar, amount]) => walletAdd(pdb(), { type: 'fix', jar, amount, note: 'Звірка з готівкою', by: 'parent' })))
+      .then(() => toast('🧮 Звірено')).catch(e => toast('⚠️ ' + e.message));
   },
   jarGoal() {
     const g = S.jarGoal || {}, titles = [...new Set(Object.values(S.dreams).map(x => dreamInfo(x).title).filter(Boolean))].slice(0, 12);
@@ -1611,18 +1824,18 @@ const A = {
     if (!n) return;
     if (Object.values(pcts).reduce((a, b) => a + b, 0) !== 100) return toast('Відсотки мають разом давати 100');
     if ($('#finPctKeep').checked) fb.setDoc(fb.doc(pdb(), 'kids', S.kidId, 'prefs', 'jars'), pcts).catch(e => toast('⚠️ ' + e.message));
-    walletAdd(pdb(), { type: 'in', amount: n, split: splitIn(n, pcts), note: $('#finInNote').value.trim().slice(0, 60), by: puid() })
+    walletAdd(pdb(), { type: 'in', amount: n, split: splitIn(n, pcts), note: $('#finInNote').value.trim().slice(0, 60), by: 'parent' })
       .then(() => toast(`💾 +${n} ${UAH}`)).catch(e => toast('⚠️ ' + e.message));
   },
   finOut() {
     const jar = $('#finOutJar').value, n = finAmount($('#finOut').value, jarState().bal[jar]);
-    if (n) walletAdd(pdb(), { type: 'out', jar, amount: n, note: $('#finOutNote').value.trim().slice(0, 60), by: puid() }).then(() => toast(`💾 −${n} ${UAH}`)).catch(e => toast('⚠️ ' + e.message));
+    if (n) walletAdd(pdb(), { type: 'out', jar, amount: n, note: $('#finOutNote').value.trim().slice(0, 60), by: 'parent' }).then(() => toast(`💾 −${n} ${UAH}`)).catch(e => toast('⚠️ ' + e.message));
   },
   finMove() {
     const jar = $('#finMvFrom').value, to = $('#finMvTo').value;
     if (jar === to) return toast('Обери різні баночки');
     const n = finAmount($('#finMv').value, jarState().bal[jar]);
-    if (n) walletAdd(pdb(), { type: 'move', jar, to, amount: n, note: '', by: puid() }).then(() => toast('🔁 Перенесено')).catch(e => toast('⚠️ ' + e.message));
+    if (n) walletAdd(pdb(), { type: 'move', jar, to, amount: n, note: '', by: 'parent' }).then(() => toast('🔁 Перенесено')).catch(e => toast('⚠️ ' + e.message));
   },
   finDel(d) {
     if (confirm('Видалити цей запис?')) fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, 'wallet', d.v)).catch(e => toast('⚠️ ' + e.message));
@@ -1686,17 +1899,49 @@ const A = {
   },
   rtDay(d) { S.rtDay = d.v; S.rtSel = null; sound([660]); render(); window.scrollTo(0, 0); },
   rtAdd() {
-    modal(`<h2>＋ Що додамо?</h2><div class="grid">${rtCfg.activities.filter(a => a.kind === 'free').map(a => `<button class="card" data-a="rtPick" data-v="${a.id}"><span class="pic lg"><i>${a.icon}</i></span><b>${esc(a.name)}</b><small>${a.dur} хв</small></button>`).join('')}</div>`);
+    modal(`<h2>＋ Що додамо?</h2><div class="grid">${rtCfg.activities.map(a => `<button class="card" data-a="rtPick" data-v="${a.id}"><span class="pic lg"><i>${a.icon}</i></span><b>${esc(a.name)}</b><small>${a.dur} хв</small></button>`).join('')}
+      <button class="card" data-a="rtCustom"><span class="pic lg"><i>➕</i></span><b>Свій пункт</b><small>назва й емодзі</small></button></div>`);
+  },
+  rtCustom() {
+    modal(`<h2>➕ Свій пункт</h2><input id="rtcName" placeholder="Як назвемо?" maxlength="30">
+      <div class="chips rtcicon">${RT_ICONS.map((c, n) => `<button class="${n ? '' : 'on'}" data-a="honorIcon" data-v="${c}">${c}</button>`).join('')}</div>
+      <h3>⏱️ Скільки часу?</h3><div class="presets mins">${[15, 30, 45, 60, 90].map(m => `<button class="go" data-a="rtCustomGo" data-v="${m}">${m}<small>хв</small></button>`).join('')}</div>`);
+  },
+  rtCustomGo(d) {
+    const name = $('#rtcName').value.trim().slice(0, 30), icon = $('#modal .rtcicon .on')?.dataset.v || RT_ICONS[0];
+    if (!name) return toast('Напиши назву ✏️');
+    S.rtSel = { custom: { name, icon }, dur: +d.v }; closeModal(); sound([700]); render(); toast('👇 Тепер вибери час на стрічці');
   },
   rtPick(d) { S.rtSel = { a: d.v }; closeModal(); sound([700]); render(); toast('👇 Тепер вибери час на стрічці'); },
   rtMove(d) { S.rtSel = { n: +d.v }; sound([620]); render(); },
   rtCancel() { S.rtSel = null; render(); },
-  rtDel(d) { const day = rtDayOf(), items = rtFree(day); items.splice(+d.v, 1); rtSave(day, items); sound([440]); },
+  rtDel(d) { const day = rtDayOf(), items = rtOwnList(day); items.splice(+d.v, 1); rtSave(day, items); sound([440]); },
   rtPlace(d) {
-    const day = rtDayOf(), items = rtFree(day), sel = S.rtSel;
-    if (sel.a) { if (items.length >= 20) return toast('🗓️ На день вистачить 20 пунктів'); items.push({ a: sel.a, start: d.v }); }
+    const day = rtDayOf(), items = rtOwnList(day), sel = S.rtSel;
+    if (sel.a) items.push({ a: sel.a, start: d.v });
+    else if (sel.custom) items.push({ custom: sel.custom, dur: sel.dur, start: d.v });
     else items[sel.n].start = d.v;
     S.rtSel = null; rtSave(day, items); sound(SND.tick);
+  },
+  rtCopy() {
+    const from = rtDayOf(), days = [...Array(rtCfg.settings.planAheadDays + 1)].map((_, i) => addDays(today(), i)).filter(d => d !== from);
+    modal(`<h2>📋 Такий самий день на…</h2><div class="chips rtcopy">${days.map(d => `<label class="chip"><input type="checkbox" value="${d}"> ${DAYS[weekday(d) - 1]} ${+d.slice(8)}</label>`).join('')}</div>
+      <button class="big go" data-a="rtCopyGo">📋 Скопіювати</button>`);
+  },
+  rtCopyGo() {
+    const items = rtOwnList(rtDayOf()), to = [...document.querySelectorAll('.rtcopy input:checked')].map(c => c.value);
+    if (!to.length) return toast('Познач дні 🙂');
+    const b = fb.writeBatch(db);
+    to.forEach(day => b.set(kref(db, 'plan', day), { day, items, own: true }));
+    b.commit().then(() => { sound(SND.buy); confetti(25); toast(`📋 Скопійовано на ${to.length} ${plural(to.length, 'день', 'дні', 'днів')}`); }).catch(e => toast('⚠️ ' + e.message));
+    closeModal();
+  },
+  rtMine() {
+    const day = rtDayOf(), tplDays = routineTemplate(S.rtPrefs?.templates?.length ? S.rtPrefs.templates : rtCfg.templates, day)?.days || [weekday(day)];
+    const tpl = { id: 'my' + tplDays.join(''), name: 'Мій звичайний день', days: tplDays, items: rtOwnList(day) };
+    const templates = [...(S.myRt?.templates || []).filter(t => !t.days.some(x => tplDays.includes(x))), tpl];
+    fb.setDoc(kref(db, 'prefs', 'myRoutine'), { templates }).then(() => { sound(SND.buy); toast(`💾 Тепер так буде кожен ${tplDays.map(x => DAYS[x - 1]).join(', ')}, поки ти не зміниш`); })
+      .catch(e => toast('⚠️ ' + e.message));
   },
   rtRow(d) {
     rtSync();
@@ -1727,11 +1972,21 @@ const A = {
     toast(`🧑‍🔧 Покажи татові — він підтвердить, і буде +${m.gears} ⚙️`);
   },
   starGift() { pupdate(fb.doc(pdb(), 'kids', S.kidId), { starGifts: (S.kid.starGifts || 0) + 1 }); toast('⭐ +1 зірка мрій'); },
-  vacation() {
-    const d = $('#vac').value, v = new Set(S.kid.settings?.vacation || []);
-    if (!d) return;
-    v.has(d) ? v.delete(d) : v.add(d);
-    pupdate(fb.doc(pdb(), 'kids', S.kidId), { settings: { ...S.kid.settings, vacation: [...v].sort() } });
+  brQuick(d) {
+    $('#brAll').checked = d.v === 'all';
+    document.querySelectorAll('.brH').forEach(c => { c.checked = d.v === 'holiday' && ['school', 'homework'].includes(c.value); });
+  },
+  breakAdd() {
+    const from = $('#brFrom').value, to = $('#brTo').value, ids = [...document.querySelectorAll('.brH:checked')].map(c => c.value), note = $('#brNote').value.trim().slice(0, 60);
+    if (!from || !to || from > to) return toast('Вибери дати «з» і «по»');
+    if (!$('#brAll').checked && !ids.length) return toast('Познач, які місії на паузі');
+    const b = { from, to, habits: $('#brAll').checked ? 'all' : ids, ...(note ? { note } : {}) };
+    pupdate(fb.doc(pdb(), 'kids', S.kidId), { settings: { ...S.kid.settings, breaks: [...(S.kid.settings?.breaks || []), b] } });
+    toast('⏸️ Паузу додано');
+  },
+  breakDel(d) {
+    const list = (S.kid.settings?.breaks || []).filter((_, i) => i !== +d.v);
+    pupdate(fb.doc(pdb(), 'kids', S.kidId), { settings: { ...S.kid.settings, breaks: list } });
   },
   saveHabit(_d, el) {
     const f = el.form, id = f.dataset.id;

@@ -250,7 +250,7 @@ label { font-size: .9em; }
 .mpoint span { font-size: 48px; line-height: 1; } .mpoint b { font-size: 18px; } .mpoint small { font-size: 13px; color: #607d8b; }
 .mpoint.sil { background: #0003; } .mpoint.sil span { filter: grayscale(1) brightness(.3); opacity: .6; }
 .mpoint .badge { position: absolute; top: -10px; right: -10px; font-style: normal; font-size: 16px; background: #ffe082; border-radius: 99px; padding: 2px 8px; }
-.presets.days { grid-template-columns: repeat(3, 1fr); }
+.presets.days { grid-template-columns: repeat(5, minmax(64px, 1fr)); } .presets.days button { font-size: 18px; padding: 6px 2px; }
 .tripback { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; margin: 8px 0; background: #fff8; border-radius: 20px; }
 .tripback h2 { margin: 0; }
 .findcard { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; border-radius: 18px; background: #fffef0; }
@@ -357,7 +357,9 @@ label { font-size: .9em; }
 
 /* ---------- Ask the advisor: chat bubbles ---------- */
 .chatlog { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; padding: 12px; border-radius: 18px; background: rgba(255, 253, 246, .92); min-height: 140px; }
-.bubble { max-width: 85%; padding: 12px 16px; border-radius: 18px; font-size: 20px; line-height: 1.35; animation: pop .35s ease-out; position: relative; }
+.bubble { max-width: 85%; padding: 12px 16px; border-radius: 18px; font-size: 20px; line-height: 1.35; position: relative; }
+.bubble.new { animation: bubin .2s ease-out; } /* only a bubble that just appeared, no scale */
+@keyframes bubin { from { opacity: 0; transform: translateY(8px); } }
 .bubble.me { align-self: flex-end; background: #c8e6c9; border-bottom-right-radius: 4px; }
 .bubble.adv { align-self: flex-start; background: #fff; border-bottom-left-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
 .bubble.err { align-self: center; background: #fff3e0; }
@@ -378,3 +380,32 @@ label { font-size: .9em; }
 .foetraits { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 15px; }
 .arrbar { display: flex; gap: 12px; margin-top: 10px; }
 .arrbar .big { flex: 1; min-height: 64px; margin: 0; }
+
+/* batch 19.12: trophies, books, LEGO, photos, routine days, finance pad */
+.trophy small + small { font-weight: 700; }
+.trophy.locked { opacity: .75; }
+.book .tell { font-size: 15px; padding: 8px 6px; }
+.book .wait { color: #6a1b9a; font-weight: 700; opacity: 1; }
+.bookmode { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .bookmode button { min-height: 64px; }
+.tales { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; }
+.presets.mins { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
+.chips button, .chips .chip { min-height: 64px; }
+.rtdays button { min-width: 64px; display: inline-flex; flex-direction: column; align-items: center; } .rtdays small { font-size: 13px; }
+.rtbtns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; position: sticky; top: 70px; z-index: 3; }
+.rtbtns .big { margin: 0; } .rtbtns .rtadd { position: static; }
+.finbtns { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 8px 0; } .finbtns .big { margin: 0; min-height: 72px; }
+.finamt { font-size: 48px; text-align: center; margin: 4px 0; display: flex; justify-content: center; align-items: center; gap: 12px; }
+.finamt button { font-size: 32px; min-width: 64px; min-height: 64px; }
+.numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 360px; margin: 8px auto; }
+.numpad button { font-size: 28px; min-height: 64px; }
+.finjar button { display: inline-flex; flex-direction: column; align-items: center; } .finjar small { font-size: 13px; opacity: .7; }
+.finsplit .prow b { min-width: 3em; text-align: right; } .finsplit button { min-width: 64px; min-height: 64px; }
+.photobtn { display: flex; align-items: center; justify-content: center; cursor: pointer; text-align: center; min-height: 64px; }
+.thumb { width: 96px; height: 72px; object-fit: cover; border-radius: 10px; flex: none; }
+.thumb.big { width: 160px; height: 120px; }
+.thumb.ph { display: inline-flex; align-items: center; justify-content: center; background: #eceff1; font-size: 28px; }
+.gallery .thumb { width: 100%; height: auto; aspect-ratio: 4/3; }
+.legohero { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.labphoto { margin: 8px 0; }
+.brh { flex-wrap: wrap; } .brh label { min-height: 48px; display: inline-flex; align-items: center; gap: 4px; }
+.jarlog button { min-width: 64px; min-height: 64px; }

@@ -208,8 +208,14 @@ console.log('math ok');
   const ex = JSON.parse(readFileSync(new URL('./expeditions.json', import.meta.url))), es = ex.settings;
   const cat = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url)));
   const T = '2026-12-13', fair = ex.types.find(t => t.id === 'fair');
-  // coins: coinsPerDay × days + bonus × upgrade
-  assert.equal(L.tripCoins(fair, 2, 3, ex), 4 * 2 + 3);
+  const NEW = '2026-12-20'; // trips from this day on use the new rules (settings.legacy.before)
+  // coins: round(coinsPerDay × days × coinMult × powerMult × (1 + duration% + upgrade%))
+  const price = id => cat.items.find(i => i.id === id).price, trade = ex.types.find(t => t.id === 'trade');
+  assert.equal(L.powerMult(100, ex), 1); assert.equal(L.powerMult(300, ex), 1.5); assert.equal(L.powerMult(1199, ex), 2); assert.equal(L.powerMult(5000, ex), 3);
+  assert.equal(L.tripCoins(fair, 1, 0, ex, 100), 1);
+  assert.equal(L.tripCoins(fair, 15, 0, ex, 800), Math.round(15 * 2 * 1.5));
+  assert.equal(L.tripCoins(trade, 10, 2, ex, 100), Math.round(10 * 1.5 * (1 + 0.35 + 0.2)));
+  assert.equal(L.tripCoins(fair, 2, 0, ex, 100), 2); // an old 2-day length has no duration bonus and does not break
   const trip = (id, itemId, days, day, at = day + 'T10:' + id) => ({ id, itemId, type: 'fair', days, day, at });
   // ends, back, busy
   const t1 = trip('a', 'farm_hay', 2, '2026-12-11');
@@ -219,21 +225,32 @@ console.log('math ok');
   const inv = { farm_hay: {}, farm_corn: {}, jeep: {} };
   assert.deepEqual(L.tripCandidates(fair, cat.items, inv, [t1], '2026-12-12').map(i => i.id), ['farm_corn']);
   assert.deepEqual(L.tripCandidates(fair, cat.items, inv, [t1], '2026-12-12', new Set(['farm_corn'])).map(i => i.id), []);
-  // three trips returning the same day stay within the daily cap
-  const three = [trip('a', 'farm_hay', 3, '2026-12-10'), trip('b', 'farm_corn', 3, '2026-12-10'), trip('c', 'farm_garden', 3, '2026-12-10')];
-  const st = L.tripsState(three, ex, { farm_hay: 5 }, T);
-  assert.equal(st.tripCoins, es.dailyCapCoins); assert.equal(Object.values(st.per).reduce((a, p) => a + p.coins, 0), 15);
-  assert.equal(st.unclaimed.length, 3); assert.equal(st.active.length, 0);
+  // old trips keep the old reward: 4 × days + 1 × upgrade
+  assert.equal(L.tripsState([t1], ex, { farm_hay: 3 }, T).per.a.coins, 4 * 2 + 3);
+  // the «≈ N» on a day button is what the trip brings back
+  const prices = Object.fromEntries(cat.items.map(i => [i.id, i.price]));
+  for (const id of ['farm_hay', 'farm_corn']) for (const d of es.days) for (const up of [0, 2]) {
+    const st = L.tripsState([trip('n', id, d, NEW)], ex, { [id]: up }, L.addDays(NEW, d), prices);
+    assert.equal(st.per.n.coins, Math.min(L.tripCoins(fair, d, up, ex, price(id)), es.dailyCapCoins));
+  }
+  // trips returning the same day stay within the daily cap
+  const big3 = ['a', 'b', 'c'].map(id => ({ ...trip(id, 'farm_hay', 15, NEW), type: 'trade' }));
+  const st3 = L.tripsState(big3, ex, { farm_hay: 5 }, L.addDays(NEW, 15), { farm_hay: 5000 });
+  assert.equal(st3.tripCoins, es.dailyCapCoins); assert.equal(st3.unclaimed.length, 3); assert.equal(st3.active.length, 0);
   // maxActive at a time
   const act = [1, 2, 3].map(n => trip('x' + n, 'i' + n, 3, T));
   assert.ok(!L.canStartTrip(act, ex, T)); assert.ok(L.canStartTrip(act.slice(0, 2), ex, T)); assert.ok(L.canStartTrip(act, ex, '2026-12-16'));
-  // finds: deterministic, of the trip's type, never legendary from 1–2 days
+  // finds: deterministic, of the trip's type
   const f1 = L.tripFind(t1, ex);
   assert.equal(L.tripFind({ ...t1 }, ex).id, f1.id); assert.equal(f1.type, 'fair');
-  for (let i = 0; i < 2000; i++) for (const days of [1, 2]) assert.notEqual(L.tripFind({ itemId: 'jeep', type: 'rescue', days, at: 'x' + i }, ex).rarity, 'legendary');
-  const r3 = [...Array(2000)].map((_, i) => L.tripFind({ itemId: 'jeep', type: 'rescue', days: 3, at: 'x' + i }, ex).rarity);
-  const share = r => r3.filter(x => x === r).length / r3.length;
-  assert.ok(share('legendary') > 0.02 && share('legendary') < 0.09, 'legendary ~5%'); assert.ok(share('common') > 0.62 && share('common') < 0.78, 'common ~70%');
+  const odds = (type, days, day = NEW) => [...Array(3000)].map((_, i) => L.tripFind({ itemId: 'jeep', type, days, day, at: 'x' + i }, ex).rarity);
+  const share = (list, r) => list.filter(x => x === r).length / list.length;
+  for (const days of [1, 2]) assert.equal(share(odds('rescue', days, '2026-12-01'), 'legendary'), 0); // old: no legendary from 1–2 days
+  assert.equal(share(odds('fair', 1), 'legendary'), 0); // new: 1 day 80/20/0
+  const r15 = odds('fair', 15);
+  assert.ok(share(r15, 'legendary') > 0.2 && share(r15, 'legendary') < 0.3, 'legendary ~25% on 15 days');
+  assert.deepEqual(L.tripOdds({ type: 'recon', days: 1, day: NEW }, ex), { common: 70, rare: 30, legendary: 0 }); // rareShift 10
+  assert.deepEqual(L.tripOdds({ type: 'fair', days: 2, day: NEW }, ex), es.rarityWeights); // no table for 2 days: the general one
   // collection trophies: a full set of one type and 10 finds
   const fairIds = ex.finds.filter(f => f.type === 'fair').map(f => f.id);
   const many = []; for (let i = 0; many.length < 400 && i < 100000; i++) many.push({ id: 'm' + i, itemId: 'farm_hay', type: ex.types[i % 5].id, days: 3, day: '2026-11-01', at: 'm' + i });
@@ -354,7 +371,18 @@ console.log('math ok');
   assert.equal(L.fromMin(L.toMin('07:30') + 30), '08:00');
   // planning: today and planAheadDays ahead only
   assert.ok(L.canPlan('2026-12-14', '2026-12-14', rt) && L.canPlan('2026-12-15', '2026-12-14', rt));
-  assert.ok(!L.canPlan('2026-12-16', '2026-12-14', rt) && !L.canPlan('2026-12-13', '2026-12-14', rt));
+  assert.ok(L.canPlan('2026-12-21', '2026-12-14', rt) && !L.canPlan('2026-12-22', '2026-12-14', rt) && !L.canPlan('2026-12-13', '2026-12-14', rt));
+  // Mark's own usual day comes before dad's template, dad's change for one day before both
+  const mine = { templates: [{ id: 'm', days: [1], items: [{ a: 'wake', start: '07:45' }] }] };
+  assert.deepEqual(L.routineFixed(rt, prefs, '2026-12-14', mine), [{ a: 'wake', start: '07:45' }]);
+  assert.deepEqual(L.routineFixed(rt, prefs, '2026-12-15', mine), [{ a: 'wake', start: '09:00' }]);
+  assert.deepEqual(L.routineFixed(rt, null, '2026-12-16', mine), rt.templates[0].items); // Wednesday: not in his template
+  // an own day: plan.items is the whole day, custom items carry name, icon and length
+  const own = { own: true, items: [{ a: 'wake', start: '08:00' }, { custom: { name: 'Лего', icon: '🧱' }, dur: 45, start: '10:00' }] };
+  const od = L.routineDay(rt, prefs, own, '2026-12-14', mine);
+  assert.deepEqual(od.map(i => i.act.name), ['Підйом', 'Лего']);
+  assert.equal(od[1].to - od[1].from, 45); assert.ok(od.every(i => !i.fixed));
+  assert.deepEqual(L.routineOwn(od), own.items);
   console.log('routine ok');
 }
 {
@@ -378,6 +406,14 @@ console.log('math ok');
   assert.equal(L.jarWeeks(fin, w, null, 124, 424, '2026-12-14'), 10);
   assert.equal(L.jarWeeks(fin, w, null, 124, 100, '2026-12-14'), 0);
   assert.equal(L.jarWeeks(fin, w, null, 124, 424, '2027-03-01'), null); // nothing in 4 weeks
+  // fix: a ± correction, never below zero; move works both ways
+  const w2 = [{ type: 'in', amount: 100, day: '2026-12-01', at: '1' }, { type: 'fix', jar: 'spend', amount: -15, day: '2026-12-02', at: '2' },
+    { type: 'fix', jar: 'share', amount: 7, day: '2026-12-02', at: '3' }, { type: 'move', jar: 'save', to: 'spend', amount: 5, day: '2026-12-03', at: '4' },
+    { type: 'fix', jar: 'share', amount: -999, day: '2026-12-04', at: '5' }];
+  assert.deepEqual(L.jarBalances(fin, w2, null), { save: 45, spend: 30, share: 0 });
+  // Mark edits only his own records, 7 days back
+  assert.ok(L.walletKidCan({ by: 'kid', day: '2026-12-07' }, '2026-12-14') && !L.walletKidCan({ by: 'kid', day: '2026-12-06' }, '2026-12-14'));
+  assert.ok(!L.walletKidCan({ by: 'parent', day: '2026-12-14' }, '2026-12-14') && !L.walletKidCan({ by: 'uid123', day: '2026-12-14' }, '2026-12-14'));
   console.log('finance ok');
 }
 {
@@ -385,7 +421,7 @@ console.log('math ok');
   const rc = JSON.parse(readFileSync('reading.json', 'utf8'));
   const rd = [{ bookId: 'a', day: '2026-12-10' }, { bookId: 'b', day: '2026-12-10' }, { bookId: 'a', day: '2026-12-11' }, { bookId: 'a', day: '2026-12-20' }];
   const R = L.readingState({}, rd, rc, '2026-12-14');
-  assert.equal(R.xp, 2 * rc.settings.xpPerReadingDay); // same day twice counts once, future day not at all
+  assert.equal(R.xp, 2 * 5); // old records without minutes: 5 XP a day, same day twice counts once, future day not at all
   assert.equal(R.branch, 'rozum');
   assert.ok(!R.readToday && L.readingState({}, rd, rc, '2026-12-11').readToday);
   const books = n => Object.fromEntries([...Array(n)].map((_, i) => [i, { status: 'done' }]).concat([['r', { status: 'reading' }]]));
@@ -394,6 +430,17 @@ console.log('math ok');
   const base = { habits: {}, log: {}, today: '2026-12-14' };
   const c0 = L.compute(base), c1 = L.compute({ ...base, books: books(1), reading: rd, readingCfg: rc });
   assert.equal(c1.xp.rozum - c0.xp.rozum, 10);
+  // minutes: 5 XP per 10 min, max 20 a day, only after a retell (≥ 40 chars, within 3 days)
+  const st = rc.settings, story = 'Їжачок пішов у ліс і знайшов там велике червоне яблуко.';
+  const mr = [{ bookId: 'a', day: '2026-12-10', minutes: 25 }, { bookId: 'a', day: '2026-12-11', minutes: 60 }, { bookId: 'b', day: '2026-12-13', minutes: 30 }];
+  const noTalk = L.readingState({}, mr, rc, '2026-12-13');
+  assert.equal(noTalk.xp, 0); assert.deepEqual(noTalk.pending, { a: 30, b: 15 }); assert.equal(noTalk.minutes, 115);
+  const talk = [{ bookId: 'a', day: '2026-12-12', q: story }, { bookId: 'b', day: '2026-12-13', q: 'коротко' }];
+  const told = L.readingState({}, mr, rc, '2026-12-13', talk);
+  assert.equal(told.xp, 10 + st.maxXpPerDay); assert.deepEqual(told.pending, { b: 15 }); assert.equal(told.retellDays, 1);
+  assert.equal(L.readingState({}, mr, rc, '2026-12-20', talk).xp, 30); // b's window is over, a's XP stays
+  assert.deepEqual(L.readingState({}, mr, rc, '2026-12-20', talk).pending, {});
+  assert.equal(L.readingState({}, mr, rc, '2026-12-14', [{ bookId: 'a', day: '2026-12-15', q: story }]).xp, 0); // a future chat does not count yet
   assert.ok(c1.trophies.includes('books_1') && !c1.trophies.includes('books_5'));
   assert.equal(c1.coins - c0.coins, 20); // one trophy = 20 coins, reading days give no coins
   assert.equal(L.clipTitle('  ' + 'я'.repeat(100)).length, 80);
@@ -439,4 +486,54 @@ console.log('math ok');
   const rp = { battleId: '2026-W50', itemId: 'tank', cost: 12, day: '2026-12-15', at: 'x' };
   assert.equal(L.defenseState([{ id: '2026-W50', result: 'win', enemyLevel: 1, lost: ['tank'] }], [rp, { ...rp, at: 'y' }], def, '2026-12-19').repairSpent, 12);
   console.log('variety ok');
+}
+// ---------- Pauses, retired habits, long-goal trophies, LEGO ----------
+{
+  const L = await import('./logic.js');
+  const all = [1, 2, 3, 4, 5, 6, 7], wd = [1, 2, 3, 4, 5];
+  const habits = { morning: { branch: 'sila', xp: 15, days: all }, school: { branch: 'rozum', xp: 10, days: wd }, homework: { branch: 'rozum', xp: 10, days: wd },
+    electronics: { branch: 'inzh', xp: 100, days: all, weekly: true, needsParent: true } };
+  const brk = { breaks: [{ from: '2026-12-21', to: '2026-12-25', habits: ['school', 'homework'] }, { from: '2026-12-27', to: '2026-12-27', habits: 'all' }] };
+  assert.ok(L.onBreak(brk, 'school', '2026-12-21') && !L.onBreak(brk, 'morning', '2026-12-21') && L.onBreak(brk, 'morning', '2026-12-27'));
+  assert.ok(L.onBreak({ vacation: ['2026-12-01'] }, 'morning', '2026-12-01')); // the old list pauses everything
+  // Mon 21 – Sun 27: school/homework paused all week, morning done except the paused Sunday -> perfect week, streak not broken
+  const log = {}; for (let i = 0; i < 6; i++) log[L.addDays('2026-12-21', i)] = { morning: {} };
+  const c = L.compute({ habits, log, kid: { startDate: '2026-12-21', settings: brk }, today: '2026-12-28' });
+  assert.equal(c.perfectWeeks, 1); assert.equal(c.streaks.morning.cur, 6); assert.ok(c.streaks.morning.shield, 'shield not spent');
+  assert.ok(!c.todayHabits.some(h => h.id === 'electronics')); assert.ok(!('electronics' in c.streaks));
+  const plain = L.compute({ habits, log, kid: { startDate: '2026-12-21' }, today: '2026-12-28' });
+  assert.equal(plain.perfectWeeks, 0); // without the pause school days count as missed
+  // old electronics ticks keep their ⚙️ XP
+  assert.equal(L.compute({ habits, log: { '2026-12-01': { electronics: { confirmedBy: 'p' } } }, kid: { startDate: '2026-12-01' }, today: '2026-12-02' }).xp.inzh, 100);
+
+  // trophies.json: metric ≥ n, coins from the file
+  const tc = JSON.parse(readFileSync('trophies.json', 'utf8')), cat = JSON.parse(readFileSync('catalog.json', 'utf8'));
+  const base = { habits, log: {}, kid: { startDate: '2026-12-01' }, today: '2026-12-10', trophiesCfg: tc, catalog: cat };
+  const t0 = L.compute(base);
+  assert.ok(!t0.trophies.includes('ask_10')); assert.equal(t0.metrics.advisor_questions, 0);
+  assert.equal(t0.metrics.battles_clean_won, undefined); // no game log yet: the metric is skipped, never won
+  const chats = [...Array(10)].map((_, i) => ({ day: '2026-12-05', q: 'q' + i }));
+  const t1 = L.compute({ ...base, chats });
+  assert.ok(t1.trophies.includes('ask_10') && !t1.trophies.includes('ask_50'));
+  assert.equal(t1.coins - t0.coins, tc.trophies.find(t => t.id === 'ask_10').coins);
+  const inv = Object.fromEntries(cat.items.filter(i => i.yard).slice(0, 5).map(i => [i.id, {}]));
+  const t2 = L.compute({ ...base, inventory: inv, plans: Object.fromEntries([...Array(7)].map((_, i) => ['d' + i, { items: [{}] }])) });
+  assert.equal(t2.metrics.vehicles_owned, 5); assert.ok(t2.trophies.includes('veh_5') && t2.trophies.includes('plan_7'));
+  for (const t of tc.trophies) assert.ok(t.metric in t0.metrics || t.metric === 'battles_clean_won', 'known metric ' + t.metric);
+
+  // LEGO: ⚙️ once per confirmed task, free build once a week, next level after 3
+  const lg = JSON.parse(readFileSync('lego.json', 'utf8')), l1 = lg.tasks.filter(t => t.level === 1);
+  const b = (taskId, day, ok = true) => ({ taskId, day, ...(ok ? { confirmedBy: 'p' } : {}) });
+  const builds = [b(l1[0].id, '2026-12-14'), b(l1[0].id, '2026-12-15'), b(l1[1].id, '2026-12-15', false), b('free', '2026-12-14'), b('free', '2026-12-16'), b('free', '2026-12-22')];
+  let ls = L.legoState(builds, lg);
+  assert.equal(ls.xp, l1[0].xp + 2 * lg.settings.freeBuild.xp); assert.deepEqual([...ls.open], [1]); assert.equal(ls.passed, 0);
+  ls = L.legoState(l1.slice(0, 3).map(t => b(t.id, '2026-12-14')), lg);
+  assert.deepEqual([...ls.open], [1, 2]); assert.equal(ls.passed, 1); assert.equal(ls.done.size, 3);
+  const tl = L.compute({ ...base, builds: l1.slice(0, 1).map(t => b(t.id, '2026-12-05')), legoCfg: lg });
+  assert.equal(tl.xp.inzh, l1[0].xp); assert.ok(tl.trophies.includes('lego_1'));
+
+  // chat: book mode in the request and the record
+  assert.equal(L.chatBody('Матвій', [], 'Пес Мані').book, 'Пес Мані'); assert.ok(!('book' in L.chatBody('Матвій', [])));
+  assert.equal(L.chatRecord('d', 'Давид', 'q', 'a', 't', 'bk1').bookId, 'bk1'); assert.ok(!('bookId' in L.chatRecord('d', 'Давид', 'q', 'a', 't')));
+  console.log('batch3 ok');
 }

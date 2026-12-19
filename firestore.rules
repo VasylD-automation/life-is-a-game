@@ -2,7 +2,7 @@ rules_version = '2';
 // «Життя — це гра»: SPEC.md §9.
 // Батько — повний доступ. Мама: створи в консолі users/{її UID} = { role: "parent", kidId: "mark" }.
 // Дитина: читає свою базу; пише лише log за СЬОГОДНІ (по одній місії без needsParent), inventory, spend (тільки нові),
-// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні), bank (вклад за сьогодні й одне закриття), trips (похід за сьогодні й одне повернення), battles (один бій на тиждень, за сьогодні), repairs (ремонт підбитої техніки за сьогодні), lab (запит «хочу» і «є вдома» за сьогодні; «виконано» ставить батько), plan (свій розпорядок на сьогодні й завтра), wallet (лише перекласти в «Збираю» за сьогодні), financeHonor (⭐ і свої фінансові принципи), prefs/jarGoal (мрія для «Збираю»), books (нова книжка «читаю», «дочитав»), reading (день читання за сьогодні), chat (розмова з радником за сьогодні) та імена/костюм/емблему в kids/{kidId}.
+// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні), bank (вклад за сьогодні й одне закриття), trips (похід за сьогодні й одне повернення), battles (один бій на тиждень, за сьогодні), repairs (ремонт підбитої техніки за сьогодні), lab (запит «хочу» і «є вдома» за сьогодні; «виконано» ставить батько), plan (свій розпорядок на сьогодні й до 7 днів уперед), prefs/myRoutine (свій звичайний день), wallet (свої записи за останні 7 днів), photos (фото за сьогодні, свої видаляє 7 днів), builds (збірка LEGO за сьогодні), financeHonor (⭐ і свої фінансові принципи), prefs/jarGoal (мрія для «Збираю»), books (нова книжка «читаю», «дочитав»), reading (день читання за сьогодні), chat (розмова з радником за сьогодні) та імена/костюм/емблему в kids/{kidId}.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -87,7 +87,7 @@ service cloud.firestore {
         allow create: if isKid(kidId) && isToday(request.resource.data.day)
           && request.resource.data.keys().hasOnly(['itemId', 'type', 'days', 'day', 'at'])
           && request.resource.data.itemId is string && request.resource.data.type is string
-          && request.resource.data.days is int && request.resource.data.days >= 1 && request.resource.data.days <= 3;
+          && request.resource.data.days in [1, 3, 5, 10, 15];
         allow update: if isKid(kidId) && !('claimedDay' in resource.data)
           && changed().hasOnly(['claimedDay']) && isToday(request.resource.data.claimedDay);
       }
@@ -112,7 +112,8 @@ service cloud.firestore {
 
       // Lab: the kid asks for a mission ('wanted') and ticks parts at home, only with today's day; 'done' is set by a parent only.
       function validLab(d) {
-        return d.keys().hasOnly(['status', 'day', 'at', 'have']) && d.get('status', 'wanted') == 'wanted' && isToday(d.day)
+        return d.keys().hasOnly(['status', 'day', 'at', 'have', 'photoId']) && d.get('status', 'wanted') == 'wanted' && isToday(d.day)
+          && d.get('photoId', '') is string
           && d.get('have', []) is list && d.get('have', []).size() <= 20;
       }
       match /lab/{missionId} {
@@ -120,18 +121,25 @@ service cloud.firestore {
         allow update: if isKid(kidId) && resource.data.get('status', '') != 'done' && validLab(request.resource.data);
       }
 
-      // Daily routine: the kid plans today and the next planAheadDays days (routine.json), keys day and items only.
-      // Each item is { a: string, start: "HH:MM" }; rules have no loops, so the 20 allowed slots are checked one by one.
+      // Daily routine: the kid plans today and the next planAheadDays days (routine.json); Mark owns his day (own: true = the whole day).
+      // Item: { a: string, start: "HH:MM" } or his own { custom: { name ≤ 30, icon }, dur, start }; rules have no loops, so the 30 slots are checked one by one.
+      function rtCustom(c) {
+        return c is map && c.keys().hasOnly(['name', 'icon']) && c.name is string && c.name.size() > 0 && c.name.size() <= 30
+          && c.icon is string && c.icon.size() <= 16;
+      }
       function rtItem(l, i) {
-        return l.size() <= i || (l[i] is map && l[i].keys().hasOnly(['a', 'start']) && l[i].a is string
-          && l[i].start is string && l[i].start.matches('^[0-2][0-9]:[0-5][0-9]$'));
+        return l.size() <= i || (l[i] is map && l[i].start is string && l[i].start.matches('^[0-2][0-9]:[0-5][0-9]$')
+          && ((l[i].keys().hasOnly(['a', 'start']) && l[i].a is string)
+            || (l[i].keys().hasOnly(['custom', 'dur', 'start']) && rtCustom(l[i].custom) && l[i].dur is int && l[i].dur > 0 && l[i].dur <= 600)));
       }
       function validPlan(d, day) {
-        return d.keys().hasOnly(['day', 'items']) && d.day == day && d.items is list && d.items.size() <= 20
+        return d.keys().hasOnly(['day', 'items', 'own']) && d.day == day && d.items is list && d.items.size() <= 30 && d.get('own', false) is bool
           && rtItem(d.items, 0) && rtItem(d.items, 1) && rtItem(d.items, 2) && rtItem(d.items, 3) && rtItem(d.items, 4)
           && rtItem(d.items, 5) && rtItem(d.items, 6) && rtItem(d.items, 7) && rtItem(d.items, 8) && rtItem(d.items, 9)
           && rtItem(d.items, 10) && rtItem(d.items, 11) && rtItem(d.items, 12) && rtItem(d.items, 13) && rtItem(d.items, 14)
-          && rtItem(d.items, 15) && rtItem(d.items, 16) && rtItem(d.items, 17) && rtItem(d.items, 18) && rtItem(d.items, 19);
+          && rtItem(d.items, 15) && rtItem(d.items, 16) && rtItem(d.items, 17) && rtItem(d.items, 18) && rtItem(d.items, 19)
+          && rtItem(d.items, 20) && rtItem(d.items, 21) && rtItem(d.items, 22) && rtItem(d.items, 23) && rtItem(d.items, 24)
+          && rtItem(d.items, 25) && rtItem(d.items, 26) && rtItem(d.items, 27) && rtItem(d.items, 28) && rtItem(d.items, 29);
       }
       // From today up to a week ahead; the exact limit is routine.json → settings.planAheadDays, checked by the app (canPlan).
       function planDayOk(day) {
@@ -140,16 +148,28 @@ service cloud.firestore {
       match /plan/{day} {
         allow create, update: if isKid(kidId) && planDayOk(day) && validPlan(request.resource.data, day);
       }
+      // Mark's own «usual day» templates (the items are checked by the app; nothing here is worth anything)
+      match /prefs/myRoutine {
+        allow write: if isKid(kidId) && request.resource.data.keys().hasOnly(['templates'])
+          && request.resource.data.templates is list && request.resource.data.templates.size() <= 7;
+      }
 
-      // Finances (real hryvnias): dad writes in/out/move; the kid may only move money into «save» today.
-      // The jar balance can't be computed here, so the client limits amount to it; the rules cap it at 1000.
+      // Finances (real hryvnias, not game coins): Mark keeps the jars himself — in, out, move, fix (±), dated up to 7 days back.
+      // He changes or deletes only his own records (by: 'kid') from the last 7 days; dad writes anything (generic rule).
+      function walletDayOk(day) {
+        return day is string && day <= ymd(request.time + duration.value(3, 'h')) && day >= ymd(request.time + duration.value(2 - 7 * 24, 'h'));
+      }
+      function validWallet(d) {
+        return d.keys().hasOnly(['type', 'jar', 'to', 'amount', 'split', 'note', 'day', 'by', 'at']) && d.by == 'kid'
+          && d.type in ['in', 'out', 'move', 'fix'] && d.amount is int && d.amount >= -5000 && d.amount <= 5000
+          && (d.type == 'fix' || d.amount > 0) && walletDayOk(d.day) && d.at is string
+          && d.get('jar', '') is string && d.get('to', '') is string && d.get('split', {}) is map
+          && (!('note' in d) || shortStr(d.note));
+      }
       match /wallet/{id} {
-        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['type', 'jar', 'to', 'amount', 'note', 'day', 'by', 'at'])
-          && request.resource.data.type == 'move' && request.resource.data.to == 'save'
-          && request.resource.data.jar is string && request.resource.data.jar != 'save'
-          && request.resource.data.amount is int && request.resource.data.amount > 0 && request.resource.data.amount <= 1000
-          && isToday(request.resource.data.day) && request.resource.data.by == request.auth.uid
-          && (!('note' in request.resource.data) || shortStr(request.resource.data.note));
+        allow create: if isKid(kidId) && validWallet(request.resource.data);
+        allow update: if isKid(kidId) && resource.data.by == 'kid' && walletDayOk(resource.data.day) && validWallet(request.resource.data);
+        allow delete: if isKid(kidId) && resource.data.by == 'kid' && walletDayOk(resource.data.day);
       }
       // Finance principles: same as the honor code (⭐ and own principles). Deleting is for parents.
       match /financeHonor/{id} {
@@ -179,16 +199,34 @@ service cloud.firestore {
       }
       // Reading days: one record per tap, only for today.
       match /reading/{id} {
-        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['bookId', 'day', 'at'])
-          && request.resource.data.bookId is string && isToday(request.resource.data.day);
+        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['bookId', 'day', 'minutes', 'at'])
+          && request.resource.data.bookId is string && isToday(request.resource.data.day)
+          && request.resource.data.get('minutes', 1) is int && request.resource.data.get('minutes', 1) >= 1 && request.resource.data.get('minutes', 1) <= 180;
       }
 
       // Ask the advisor: every question/answer pair is logged for parents; the kid only adds today's. Deleting is for parents.
       match /chat/{id} {
-        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['day', 'advisor', 'q', 'a', 'at'])
+        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['day', 'advisor', 'q', 'a', 'at', 'bookId'])
+          && request.resource.data.get('bookId', '') is string && request.resource.data.get('bookId', '').size() <= 40
           && isToday(request.resource.data.day) && request.resource.data.advisor is string && request.resource.data.advisor.size() <= 40
           && request.resource.data.q is string && request.resource.data.q.size() <= 600
           && request.resource.data.a is string && request.resource.data.a.size() <= 1500 && request.resource.data.at is string;
+      }
+
+      // Photos (compressed on the tablet, Firestore instead of paid Storage): the kid adds today's, deletes his own for 7 days
+      // unless dad locked it (a confirmed LEGO build). Parents do anything.
+      match /photos/{id} {
+        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['ref', 'img', 'day', 'by', 'at'])
+          && request.resource.data.by == 'kid' && isToday(request.resource.data.day) && request.resource.data.ref is string && request.resource.data.ref.size() <= 60
+          && request.resource.data.img is string && request.resource.data.img.size() <= 200000;
+        allow delete: if isKid(kidId) && resource.data.by == 'kid' && !('locked' in resource.data) && walletDayOk(resource.data.day);
+      }
+      // LEGO builds: the kid adds today's build with its photo; only a parent confirms (confirmedBy/confirmedAt).
+      match /builds/{id} {
+        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['taskId', 'photoId', 'day', 'at'])
+          && request.resource.data.taskId is string && request.resource.data.taskId.size() <= 40 && request.resource.data.photoId is string
+          && isToday(request.resource.data.day);
+        allow delete: if isKid(kidId) && !('confirmedBy' in resource.data) && walletDayOk(resource.data.day);
       }
 
       // Bank: the kid opens a deposit only for today and closes it once (closedDay = today, nothing else changes). Deleting is for parents.
@@ -232,7 +270,7 @@ service cloud.firestore {
       match /dreams/{id} {
         allow create: if isKid(kidId) && request.resource.data.status == 'wish'
           && request.resource.data.keys().hasOnly(['dreamId', 'custom', 'starsNeeded', 'main', 'status', 'createdAt']);
-        allow update: if isKid(kidId) && changed().hasOnly(['main']);
+        allow update: if isKid(kidId) && changed().hasOnly(['main', 'photoId']) && request.resource.data.get('photoId', '') is string;
         allow delete: if isKid(kidId) && resource.data.status != 'done';
       }
     }

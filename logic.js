@@ -15,6 +15,11 @@ export const weekday = s => new Date(s + 'T12:00').getDay() || 7; // 1 = Mon …
 export const weekStart = s => addDays(s, 1 - weekday(s));
 
 export const counted = (e, h) => !!e && (!h.needsParent || !!e.confirmedBy);
+// Pauses: settings.breaks = [{ from, to, habits: [ids] | 'all' }]; the old settings.vacation days pause everything.
+export const onBreak = (settings, hid, s) => (settings?.vacation || []).includes(s)
+  || (settings?.breaks || []).some(b => b.from <= s && s <= b.to && (b.habits === 'all' || (b.habits || []).includes(hid)));
+// Habits taken out of the game: old ticks keep their XP, but they are no longer asked for (the weekly electronics mission → Lab).
+export const RETIRED_HABITS = ['electronics'];
 
 export const TROPHIES = [
   { id: 'first',    icon: '👣', name: 'Перший крок' },
@@ -34,13 +39,13 @@ export const TROPHIES = [
 ];
 
 // habits: {id: habit}, log: {date: {habitId: entry}}, spend: [{price}], kid: {startDate, settings, starGifts}
-export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null, trips = [], tripsCfg = null, inventory = {}, battles = [], repairs = [], defenseCfg = null, lab = {}, labCfg = null, books = {}, reading = [], readingCfg = null }) {
+export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null, trips = [], tripsCfg = null, inventory = {}, battles = [], repairs = [], defenseCfg = null, lab = {}, labCfg = null, books = {}, reading = [], readingCfg = null,
+  chats = [], plans = {}, builds = [], legoCfg = null, trophiesCfg = null, catalog = null }) {
   const start = kid.startDate || today;
-  const vacation = new Set(kid.settings?.vacation || []);
-  const list = Object.entries(habits).map(([id, h]) => ({ id, ...h }));
+  const list = Object.entries(habits).map(([id, h]) => ({ id, ...h })).filter(h => !RETIRED_HABITS.includes(h.id));
   const daily = list.filter(h => h.active !== false && !h.weekly);
   const weekly = list.filter(h => h.active !== false && h.weekly);
-  const isActive = (h, s) => s >= start && !vacation.has(s) && (h.days || []).includes(weekday(s));
+  const isActive = (h, s) => s >= start && !onBreak(kid.settings, h.id, s) && (h.days || []).includes(weekday(s));
   const done = (h, s) => counted(log[s]?.[h.id], h);
 
   // XP and mission count
@@ -62,8 +67,10 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   // Lab gears (⚙️) are Engineer XP, like math XP goes to the Academy
   const labS = labCfg ? labState(lab, labCfg) : null;
   if (labS) xp.inzh = (xp.inzh || 0) + labS.gears;
-  const readS = readingCfg ? readingState(books, reading, readingCfg, today) : null;
+  const readS = readingCfg ? readingState(books, reading, readingCfg, today, chats) : null;
   if (readS) xp[readS.branch] = (xp[readS.branch] || 0) + readS.xp;
+  const legoS = legoCfg ? legoState(builds, legoCfg) : null;
+  if (legoS) xp[legoCfg.settings.branch] = (xp[legoCfg.settings.branch] || 0) + legoS.xp;
 
   // Streaks with a weekly shield: one missed active day per week does not break the streak
   const streaks = {};
@@ -111,7 +118,8 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   const sila = daily.filter(h => h.branch === 'sila');
   const bestSila = Math.max(0, ...sila.map(h => streaks[h.id].best));
   const bankS = bankCfg ? bankState(bank, bankCfg, today) : null;
-  const tripS = tripsCfg ? tripsState(trips, tripsCfg, Object.fromEntries(Object.entries(inventory).map(([id, v]) => [id, v.upgrade || 0])), today) : null;
+  const prices = Object.fromEntries((catalog?.items || []).map(i => [i.id, i.price]));
+  const tripS = tripsCfg ? tripsState(trips, tripsCfg, Object.fromEntries(Object.entries(inventory).map(([id, v]) => [id, v.upgrade || 0])), today, prices) : null;
   const defS = defenseCfg ? defenseState(battles, repairs, defenseCfg, today) : null;
   const trophyOk = {
     first: total > 0, morning7: bestSila >= 7, iron: bestSila >= 30, scholar: scholarWeeks > 0,
@@ -119,9 +127,26 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
     hundred: total >= 100, perfect: perfectWeeks > 0, legend: lvls.some(l => l >= 10),
     ...bankS?.trophies, ...readS?.trophies,
   };
-  const trophies = allTrophies(readingCfg).filter(t => trophyOk[t.id]).map(t => t.id);
+  // Long goals from trophies.json: a trophy is won when its metric reaches n; a metric we can't count is left out (undefined).
+  const wins = battles.filter(b => b.result === 'win'), back = trips.filter(t => tripBack(t, today));
+  const metrics = {
+    checks_total: total, streak_charge: bestSila, perfect_weeks: perfectWeeks, xp_total: Object.values(xp).reduce((a, b) => a + b, 0),
+    building_max_level: Math.max(...lvls), building_min_level: Math.min(...lvls),
+    techs_done: catalog ? catalog.tech.filter(t => t.academy <= lv.academy).length : undefined,
+    vehicles_owned: catalog ? catalog.items.filter(i => i.yard && inventory[i.id]).length : undefined,
+    trips_total: back.length, longest_trip_days: Math.max(0, ...back.map(t => t.days)),
+    battles_won: wins.length, defense_level_won: Math.max(0, ...wins.map(b => b.enemyLevel || 0)),
+    factions_beaten: defenseCfg?.enemies ? new Set(wins.map(b => weekFoe(defenseCfg, b.id).enemy.id)).size : undefined,
+    words_known: engS?.learned.length, math_solved: math.filter(m => !m.placement).reduce((a, m) => a + (m.correct || 0), 0),
+    lab_done: labS?.done.size, reading_days: readS?.days.size, reading_minutes: readS?.minutes, retells_total: readS?.retellDays,
+    plan_days: Object.values(plans).filter(p => p?.items?.length).length, advisor_questions: chats.length,
+    lego_done: legoS?.done.size, lego_levels: legoS?.passed,
+  };
+  for (const t of trophiesCfg?.trophies || []) trophyOk[t.id] = metrics[t.metric] != null && metrics[t.metric] >= t.n;
+  const won = allTrophies(readingCfg, trophiesCfg).filter(t => trophyOk[t.id]);
+  const trophies = won.map(t => t.id), trophyCoins = won.reduce((a, t) => a + (t.coins ?? COINS.trophy), 0);
 
-  const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophies.length * COINS.trophy + (mathS?.coins || 0) + (engS?.coins || 0) + (tripS?.coins || 0) + (defS?.coins || 0);
+  const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophyCoins + (mathS?.coins || 0) + (engS?.coins || 0) + (tripS?.coins || 0) + (defS?.coins || 0);
   const spent = spend.reduce((a, s) => a + (s.price || 0), 0) + (defS?.repairSpent || 0);
   // Money in the bank is not spendable: deposits leave the balance, closed ones come back with their interest
   const banked = bankS ? bankS.deposited - bankS.returned : 0;
@@ -135,8 +160,8 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
     perfectWeeks, trophies, coins: earned - spent - banked, earned, spent,
     earnedBy: { habits: total * COINS.mission + streakBonuses * COINS.streak7, math: mathS?.coins || 0, english: engS?.coins || 0,
       bank: bankS?.interest || 0, trips: tripS?.tripCoins || 0, defense: defS?.battleCoins || 0,
-      trophies: trophies.length * COINS.trophy + (tripS ? tripS.coins - tripS.tripCoins : 0) + (defS ? defS.coins - defS.battleCoins : 0) }, flagDown,
-    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS, trips: tripS, defense: defS, lab: labS, reading: readS,
+      trophies: trophyCoins + (tripS ? tripS.coins - tripS.tripCoins : 0) + (defS ? defS.coins - defS.battleCoins : 0) }, flagDown,
+    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS, trips: tripS, defense: defS, lab: labS, reading: readS, lego: legoS, metrics,
     todayHabits: list.filter(h => h.active !== false && (h.weekly
       ? (h.days || []).includes(weekday(today)) && ![...Array(weekday(today) - 1)].some((_, i) => done(h, addDays(weekStart(today), i)))
       : isActive(h, today))).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
@@ -395,7 +420,8 @@ export function weeklyEarnings(input, weeks = 4) {
       log: Object.fromEntries(Object.entries(input.log || {}).filter(([d]) => before(d))),
       math: (input.math || []).filter(m => before(m.day)), english: (input.english || []).filter(x => before(x.day)),
       bank: (input.bank || []).filter(x => before(x.day)), trips: (input.trips || []).filter(x => before(x.day)),
-      battles: (input.battles || []).filter(x => before(x.day)), repairs: (input.repairs || []).filter(x => before(x.day)) }).earnedBy;
+      battles: (input.battles || []).filter(x => before(x.day)), repairs: (input.repairs || []).filter(x => before(x.day)),
+      reading: (input.reading || []).filter(x => before(x.day)), chats: (input.chats || []).filter(x => before(x.day)), builds: (input.builds || []).filter(x => before(x.day)) }).earnedBy;
   };
   return [...Array(weeks)].map((_, k) => {
     const start = addDays(weekStart(today), -7 * k), end = k ? addDays(start, 6) : today;
@@ -415,25 +441,42 @@ export const tripCandidates = (type, items, inventory, trips, on, repair = new S
   const busy = busyItems(trips, on);
   return items.filter(i => i.yard === type.yard && inventory[i.id] && !busy.has(i.id) && !repair.has(i.id));
 };
-export const tripCoins = (type, days, upgrade, cfg) => type.coinsPerDay * days + cfg.settings.upgradeBonusPerTrip * (upgrade || 0);
+// Price band of the vehicle: the last band whose minPrice it reaches.
+export const powerMult = (price, cfg) => (cfg.settings.powerBands || []).reduce((m, b) => (price || 0) >= b.minPrice ? b.mult : m, 1);
+export const tripCoins = (type, days, upgrade, cfg, price = 0) => {
+  const s = cfg.settings;
+  return Math.round((type.coinsPerDay ?? 1) * days * (type.coinMult ?? 1) * powerMult(price, cfg)
+    * (1 + (s.durationBonusPct?.[days] || 0) / 100 + (s.upgradeBonusPct || 0) * (upgrade || 0) / 100));
+};
+// Trips started before settings.legacy.before keep the old reward and odds, so nothing Mark already got is taken away.
+const isLegacyTrip = (t, s) => !!s.legacy && t.day < s.legacy.before;
+const legacyCoins = (days, upgrade, L) => L.coinsPerDay * days + L.upgradeBonusPerTrip * (upgrade || 0);
+// Odds for a trip: rarityByDays[days] (old rarityWeights for other lengths), the type's rareShift points move from common to rare.
+export function tripOdds(t, cfg) {
+  const s = cfg.settings;
+  if (isLegacyTrip(t, s)) return Object.fromEntries(Object.entries(s.rarityWeights).map(([r, w]) => [r, r === 'legendary' && t.days < s.legacy.legendaryMinDays ? 0 : w]));
+  const w = { ...(s.rarityByDays?.[t.days] || s.rarityWeights) }, shift = Math.min(cfg.types.find(x => x.id === t.type)?.rareShift || 0, w.common || 0);
+  w.common -= shift; w.rare = (w.rare || 0) + shift;
+  return w;
+}
 // FNV-1a: a stable number in [0, 1) from a string, so the same trip record always brings the same find.
 const hash01 = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
 export function tripFind(t, cfg) {
-  const s = cfg.settings, key = String(t.at) + t.itemId, pool = cfg.finds.filter(f => f.type === t.type);
-  const rarities = Object.entries(s.rarityWeights).filter(([r]) => (r !== 'legendary' || t.days >= s.legendaryMinDays) && pool.some(f => f.rarity === r));
+  const key = String(t.at) + t.itemId, pool = cfg.finds.filter(f => f.type === t.type);
+  const rarities = Object.entries(tripOdds(t, cfg)).filter(([r, w]) => w > 0 && pool.some(f => f.rarity === r));
   let x = hash01(key) * rarities.reduce((a, [, w]) => a + w, 0), rarity = rarities[0][0];
   for (const [r, w] of rarities) { if (x < w) { rarity = r; break; } x -= w; }
   const of = pool.filter(f => f.rarity === rarity);
   return of[Math.floor(hash01(key + '#') * of.length)];
 }
 // trips: [{ id, itemId, type, days, day, claimedDay?, at }]; upgrades: { itemId: level }
-export function tripsState(trips, cfg, upgrades = {}, today = ymd()) {
+export function tripsState(trips, cfg, upgrades = {}, today = ymd(), prices = {}) {
   const s = cfg.settings, types = Object.fromEntries(cfg.types.map(t => [t.id, t]));
   const back = trips.filter(t => tripBack(t, today) && types[t.type]).sort((a, b) => String(a.at).localeCompare(String(b.at)));
   const per = {}, left = {}, found = new Set();
   let coins = 0;
   for (const t of back) { // coins land on the return day, at most dailyCapCoins a day
-    const end = tripEnd(t), want = tripCoins(types[t.type], t.days, upgrades[t.itemId], cfg);
+    const end = tripEnd(t), want = isLegacyTrip(t, s) ? legacyCoins(t.days, upgrades[t.itemId], s.legacy) : tripCoins(types[t.type], t.days, upgrades[t.itemId], cfg, prices[t.itemId]);
     const got = Math.min(want, left[end] ?? s.dailyCapCoins);
     left[end] = (left[end] ?? s.dailyCapCoins) - got; coins += got;
     const find = tripFind(t, cfg);
@@ -530,15 +573,20 @@ export const toMin = s => +s.slice(0, 2) * 60 + +s.slice(3, 5);
 export const fromMin = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
 export const routineTemplate = (templates, day) => templates.find(t => (t.days || []).includes(weekday(day))) || null;
 // Dad's templates from prefs (when set) or routine.json; overrides[day] replaces the fixed items of one day.
-export function routineFixed(cfg, prefs, day) {
+// Order: dad's change for that day, Mark's own «usual day» (mine), dad's templates, routine.json.
+export function routineFixed(cfg, prefs, day, mine = null) {
   if (prefs?.overrides?.[day]) return prefs.overrides[day];
-  return routineTemplate(prefs?.templates?.length ? prefs.templates : cfg.templates, day)?.items || [];
+  return (mine?.templates && routineTemplate(mine.templates, day))?.items || routineTemplate(prefs?.templates?.length ? prefs.templates : cfg.templates, day)?.items || [];
 }
+// A custom item carries its own name, icon and length; a plain one points at routine.json activities.
+export const routineAct = (acts, i) => i.custom ? { id: 'custom', kind: 'free', link: null, name: i.custom.name, icon: i.custom.icon, dur: i.dur || 30 } : acts[i.a];
 // The day = fixed template items + Mark's free items from plan/{day}, by time; overlapping ones are marked, not blocked.
-export function routineDay(cfg, prefs, plan, day) {
+// plan.own: Mark edited the whole day, so plan.items is the full day and no template is mixed in.
+export function routineDay(cfg, prefs, plan, day, mine = null) {
   const acts = Object.fromEntries(cfg.activities.map(a => [a.id, a]));
-  const items = [...routineFixed(cfg, prefs, day).map(i => ({ ...i, fixed: true })), ...(plan?.items || []).map((i, n) => ({ ...i, fixed: false, n }))]
-    .filter(i => acts[i.a]).map(i => ({ ...i, act: acts[i.a], from: toMin(i.start), to: toMin(i.start) + acts[i.a].dur }))
+  const base = plan?.own ? [] : routineFixed(cfg, prefs, day, mine).map(i => ({ ...i, fixed: true }));
+  const items = [...base, ...(plan?.items || []).map((i, n) => ({ ...i, fixed: false, n }))]
+    .map(i => ({ ...i, act: routineAct(acts, i) })).filter(i => i.act).map(i => ({ ...i, from: toMin(i.start), to: toMin(i.start) + i.act.dur }))
     .sort((x, y) => x.from - y.from || y.fixed - x.fixed);
   for (const x of items) x.overlap = items.some(y => y !== x && x.from < y.to && y.from < x.to);
   return items;
@@ -549,6 +597,8 @@ export function routineNow(items, min) {
   return { cur, next: items.find(i => i.from > min) || null };
 }
 export const canPlan = (day, today, cfg) => day >= today && day <= addDays(today, cfg.settings.planAheadDays);
+// The items to save when Mark changes a day: the whole day as he sees it (template items included), in plan form.
+export const routineOwn = items => items.map(i => i.custom ? { custom: i.custom, dur: i.dur || i.act?.dur || 30, start: i.start } : { a: i.a, start: i.start });
 
 // ---------- Mark's finances (finance.json): real hryvnias in three jars, never mixed with game coins ----------
 export const jarPcts = (cfg, prefs) => Object.fromEntries(cfg.jars.map(j => [j.id, prefs?.[j.id] ?? j.defaultPct]));
@@ -563,6 +613,7 @@ export function jarBalances(cfg, wallet, prefs) {
   const bal = Object.fromEntries(cfg.jars.map(j => [j.id, 0]));
   for (const w of [...wallet].sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
     if (w.type === 'in') for (const [id, v] of Object.entries(w.split || splitIn(w.amount, jarPcts(cfg, prefs)))) bal[id] = (bal[id] || 0) + v;
+    else if (w.type === 'fix') { if (bal[w.jar] != null) bal[w.jar] = Math.max(0, bal[w.jar] + w.amount); } // a correction, ±
     else if (bal[w.jar] != null) {
       const v = Math.min(w.amount, bal[w.jar]);
       bal[w.jar] -= v;
@@ -572,6 +623,8 @@ export function jarBalances(cfg, wallet, prefs) {
   return bal;
 }
 // Weeks to the dream at the average «save» income of the last 4 weeks; null when there is no income to go by.
+// Mark may fix or delete his own records for 7 days; dad's and older ones stay as they are.
+export const walletKidCan = (w, today) => w.by === 'kid' && w.day >= addDays(today, -7);
 export function jarWeeks(cfg, wallet, prefs, saved, price, today) {
   if (saved >= price) return 0;
   const from = addDays(today, -27);
@@ -582,22 +635,57 @@ export function jarWeeks(cfg, wallet, prefs, saved, price, today) {
 
 // ---------- Bookshelf (reading.json): Academy XP per reading day, trophies per confirmed book ----------
 export const clipTitle = s => String(s || '').trim().slice(0, 80);
-// Built-in trophies + the ones from reading.json, all on the same 20-coin mechanism.
-export const allTrophies = cfg => [...TROPHIES, ...(cfg?.trophies || []).map(t => ({ id: t.id, icon: t.icon, name: t.title, books: t.count }))];
-export function readingState(books, reading, cfg, today) {
-  const days = new Set(reading.filter(r => r.day && r.day <= today).map(r => r.day)); // a day counts once, however many records
+// Built-in trophies (20 🪙) + reading.json ones (20 🪙) + trophies.json long goals (their own coins).
+export const allTrophies = (cfg, tcfg) => [...TROPHIES, ...(cfg?.trophies || []).map(t => ({ id: t.id, icon: t.icon, name: t.title, books: t.count })),
+  ...(tcfg?.trophies || []).map(t => ({ id: t.id, icon: t.icon, name: t.name, desc: t.desc, metric: t.metric, n: t.n, coins: t.coins }))];
+const LEGACY_READ_XP = 5; // records from before minutes were asked keep the old «5 XP per reading day»
+// XP per reading day: xpPer10Min for every 10 minutes, capped per day, and only once Mark retold that book to the advisor
+// (a chat message with its bookId, ≥ retellMinChars) within retellWindowDays; until then it waits as `pending`.
+export function readingState(books, reading, cfg, today, chats = []) {
+  const s = cfg.settings, recs = reading.filter(r => r.day && r.day <= today);
+  const days = new Set(recs.map(r => r.day));
   const done = Object.values(books).filter(b => b.status === 'done').length;
   // shortcut: reading.json says xpBranch "mind", the game's Academy branch is "rozum"; map unknown names to it
-  const branch = BRANCH_BUILDING[cfg.settings.xpBranch] ? cfg.settings.xpBranch : 'rozum';
-  return { days, done, branch, xp: days.size * cfg.settings.xpPerReadingDay, readToday: days.has(today),
+  const branch = BRANCH_BUILDING[s.xpBranch] ? s.xpBranch : 'rozum';
+  const retells = chats.filter(c => c.bookId && String(c.q || '').length >= s.retellMinChars && c.day <= today);
+  const retold = r => retells.some(c => c.bookId === r.bookId && c.day >= r.day && c.day <= addDays(r.day, s.retellWindowDays));
+  let xp = 0;
+  const pending = {};
+  for (const day of days) {
+    let got = 0, wait = 0, legacy = false;
+    for (const r of recs.filter(r => r.day === day)) {
+      if (r.minutes == null) { if (!legacy) got += LEGACY_READ_XP; legacy = true; continue; }
+      const v = Math.floor(r.minutes / 10) * s.xpPer10Min;
+      if (retold(r)) got += v;
+      else if (addDays(day, s.retellWindowDays) >= today) { const left = Math.max(0, s.maxXpPerDay - got - wait); wait += Math.min(v, left); pending[r.bookId] = (pending[r.bookId] || 0) + Math.min(v, left); }
+    }
+    xp += Math.min(got, s.maxXpPerDay);
+  }
+  return { days, done, branch, xp, pending, readToday: days.has(today), minutes: recs.reduce((a, r) => a + (r.minutes || 0), 0),
+    retellDays: new Set(retells.map(c => c.day)).size,
     trophies: Object.fromEntries(cfg.trophies.map(t => [t.id, done >= t.count])) };
+}
+
+// ---------- LEGO builder (lego.json): photo, dad confirms, ⚙️ once per task, a free build once a week ----------
+// builds: [{ taskId | 'free', photoId, day, confirmedBy?, confirmedAt? }]
+export function legoState(builds, cfg) {
+  const s = cfg.settings, ok = builds.filter(b => b.confirmedBy), task = Object.fromEntries(cfg.tasks.map(t => [t.id, t]));
+  const done = new Set(ok.map(b => b.taskId).filter(id => task[id]));
+  const freeWeeks = {};
+  for (const b of ok.filter(b => b.taskId === 'free')) freeWeeks[weekStart(b.day)] = Math.min(s.freeBuild.perWeek, (freeWeeks[weekStart(b.day)] || 0) + 1);
+  const levels = Object.keys(cfg.levels).map(Number).sort((a, b) => a - b);
+  const doneIn = l => cfg.tasks.filter(t => t.level === l && done.has(t.id)).length;
+  const passed = levels.filter(l => doneIn(l) >= s.unlockNextLevelAfter).length;
+  const open = new Set(levels.filter((l, i) => !i || doneIn(levels[i - 1]) >= s.unlockNextLevelAfter));
+  return { done, open, passed, doneIn,
+    xp: [...done].reduce((a, id) => a + task[id].xp, 0) + Object.values(freeWeeks).reduce((a, n) => a + n, 0) * s.freeBuild.xp };
 }
 
 // ---------- Ask the advisor (worker/): page-memory history, request body, a record for parents ----------
 export const CHAT_KEEP = 6, CHAT_Q_MAX = 600, CHAT_A_MAX = 1500;
 export const chatTrim = msgs => msgs.slice(-CHAT_KEEP);
-export const chatBody = (advisor, msgs) => ({ advisor, messages: chatTrim(msgs).map(({ role, content }) => ({ role, content })) });
-export const chatRecord = (day, advisor, q, a, at) => ({ day, advisor, q: String(q).slice(0, CHAT_Q_MAX), a: String(a).slice(0, CHAT_A_MAX), at });
+export const chatBody = (advisor, msgs, book = '') => ({ advisor, messages: chatTrim(msgs).map(({ role, content }) => ({ role, content })), ...(book ? { book: clipTitle(book) } : {}) });
+export const chatRecord = (day, advisor, q, a, at, bookId = '') => ({ day, advisor, q: String(q).slice(0, CHAT_Q_MAX), a: String(a).slice(0, CHAT_A_MAX), at, ...(bookId ? { bookId } : {}) });
 export const chatError = status => status === 429 ? 'На сьогодні питань досить, завтра спитаєш ще 🌙' : 'Радник зараз недоступний 🙈';
 // voice: dictated text grows from finished pieces plus the current guess; answers are read sentence by sentence
 export const joinSpeech = (...parts) => parts.map(p => String(p || '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(0, 300);

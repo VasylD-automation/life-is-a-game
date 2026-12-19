@@ -11,6 +11,7 @@
   ],
   "maxActive": 3,
   "dailyCapCoins": 40,
+  "legacy": { "before": "2026-12-20", "coinsPerDay": 4, "upgradeBonusPerTrip": 1, "legendaryMinDays": 3, "note": "походи, що вирушили до цієї дати, рахуються за старими правилами, щоб Марк нічого не втратив" },
   "rarityWeights": {
    "common": 70,
    "rare": 25,
