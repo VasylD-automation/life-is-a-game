@@ -599,6 +599,10 @@ export const chatTrim = msgs => msgs.slice(-CHAT_KEEP);
 export const chatBody = (advisor, msgs) => ({ advisor, messages: chatTrim(msgs).map(({ role, content }) => ({ role, content })) });
 export const chatRecord = (day, advisor, q, a, at) => ({ day, advisor, q: String(q).slice(0, CHAT_Q_MAX), a: String(a).slice(0, CHAT_A_MAX), at });
 export const chatError = status => status === 429 ? 'На сьогодні питань досить, завтра спитаєш ще 🌙' : 'Радник зараз недоступний 🙈';
+// voice: dictated text grows from finished pieces plus the current guess; answers are read sentence by sentence
+export const joinSpeech = (...parts) => parts.map(p => String(p || '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(0, 300);
+export const speakable = text => String(text).replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\u200d\ufe0f\u20e3*_#]/gu, '').replace(/\s+/g, ' ').trim();
+export const sentences = text => speakable(text).split(/(?<=[.!?…])\s+/).filter(Boolean);
 
 // ---------- Enemy of the week: faction, layout and style picked from the week id, nothing stored ----------
 const strHash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);

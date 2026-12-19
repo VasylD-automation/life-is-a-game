@@ -414,6 +414,11 @@ console.log('math ok');
   assert.equal(L.chatRecord('d', 'Давид', 'q', 'б'.repeat(2000), 't').a.length, 1500);
   assert.match(L.chatError(429), /завтра/);
   assert.match(L.chatError(401), /недоступний/) && assert.match(L.chatError(500), /недоступний/);
+  assert.equal(L.joinSpeech('Чому', ' небо ', '', 'синє'), 'Чому небо синє');
+  assert.equal(L.joinSpeech('а'.repeat(290), 'б'.repeat(20)).length, 300);
+  assert.equal(L.speakable('**Гарне** питання! 🚀🇺🇦 #1 _так_ 👍🏽 ❤️'), 'Гарне питання! 1 так');
+  assert.deepEqual(L.sentences('Привіт, капітане! Як думаєш… чому? Так.  5.5 км'), ['Привіт, капітане!', 'Як думаєш…', 'чому?', 'Так.', '5.5 км']);
+  assert.deepEqual(L.sentences('🚀'), []);
   console.log('chat ok');
 }
 {

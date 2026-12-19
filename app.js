@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, weekFoe, placeOk } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, sentences, weekFoe, placeOk } from './logic.js';
 import { AI_URL } from './ai-config.js';
 import { setup, legalMoves, makeMove, status, inCheck, bestMove, sqName } from './chess.js';
 
@@ -204,6 +204,7 @@ function draw() {
   const left = C.todayHabits.filter(h => !h.needsParent && !S.log[today()]?.[h.id]).length;
   $('#nav').innerHTML = nav.map(([id, i, t]) => `<button class="${S.screen === id ? 'on' : ''}" data-a="go" data-v="${id}">${i}<small>${t}</small>${id === 'today' && left ? `<b class="badge">${left}</b>` : ''}</button>`).join('');
   if (S.screen === 'parent' && !S.parentOpen) S.screen = 'base';
+  if (S.screen !== 'ask' && (MIC || SAYING != null)) { micAbort(); sayStop(); } // no recording or reading on other screens
   $('#main').innerHTML = SCREENS[S.screen]();
   checkCelebrations();
   checkTrips();
@@ -800,20 +801,87 @@ function booksParent() {
 // ---------- Ask the advisor (worker/, Socratic method): no rewards, every pair is saved for parents ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const chatAdv = () => S.chat.adv || (ADVISORS.includes(S.kid.advisors?.academy) ? S.kid.advisors.academy : ADVISORS[1]);
-const sayUk = text => { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'uk-UA'; speechSynthesis.speak(u); };
+// Mic: tap to talk, tap again to send. Android ends a session after a pause, so we restart it while still listening.
+let MIC = null;
+function micStart() {
+  if (window.speechSynthesis?.speaking) sayStop();
+  const rec = new SR(), m = MIC = { rec, listening: true, base: $('#chatQ')?.value || '', part: '', tmp: '', ended: null };
+  rec.lang = 'uk-UA'; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = e => {
+    if (MIC !== m) return;
+    const rs = [...e.results], fin = rs.filter(r => r.isFinal), tmp = rs.filter(r => !r.isFinal), txt = l => l.map(r => r[0].transcript).join(' ');
+    m.part = txt(fin); m.tmp = txt(tmp);
+    S.chat.draft = joinSpeech(m.base, m.part, m.tmp);
+    const q = $('#chatQ'); if (q) q.value = S.chat.draft;
+  };
+  rec.onerror = e => {
+    if (MIC !== m || e.error === 'no-speech' || e.error === 'aborted') return;
+    toast(/not-allowed/.test(e.error) ? '🎤 Дозволь мікрофон у налаштуваннях браузера' : '🎤 Не почув. Спробуй ще раз');
+    micAbort();
+  };
+  rec.onend = () => {
+    if (MIC !== m) return;
+    m.base = joinSpeech(m.base, m.part, m.tmp); m.part = m.tmp = ''; // keep what was heard before the pause
+    if (m.listening) setTimeout(() => { if (MIC === m && m.listening) try { rec.start(); } catch { } }, 150);
+    else m.ended?.();
+  };
+  m.timer = setTimeout(micSend, 60000);
+  try { rec.start(); } catch { MIC = null; return toast('🎤 Не почув. Спробуй ще раз'); }
+  sound([880]); render();
+}
+async function micSend() {
+  const m = MIC; if (!m?.listening) return;
+  m.listening = false; clearTimeout(m.timer);
+  await new Promise(res => { m.ended = res; try { m.rec.stop(); } catch { res(); } setTimeout(res, 800); });
+  if (MIC !== m) return; // aborted while waiting
+  MIC = null; render();
+  if (S.chat.draft?.trim()) A.chatSend(); else { sound(SND.no); toast('🎤 Не почув. Спробуй ще раз'); }
+}
+function micAbort() {
+  const m = MIC; if (!m) return;
+  MIC = null; clearTimeout(m.timer); m.listening = false;
+  try { m.rec.abort(); } catch { }
+  render();
+}
+// Voice: Android keeps silent without a Ukrainian voice, and cuts one long utterance after ~15 s, so we speak sentence by sentence.
+let UK_VOICE = null, SAYING = null, sayToken = 0;
+const pickUkVoice = () => { UK_VOICE = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').toLowerCase() === 'uk-ua') || null; };
+if ('speechSynthesis' in window) { pickUkVoice(); speechSynthesis.addEventListener('voiceschanged', pickUkVoice); }
+const chatAuto = () => localStorage.getItem('chatVoice') === '1';
+function sayStop() { sayToken++; SAYING = null; window.speechSynthesis?.cancel(); render(); }
+function sayUk(text, i) {
+  if (!('speechSynthesis' in window)) return;
+  if (!UK_VOICE) pickUkVoice();
+  if (!UK_VOICE) return toast('🔇 Немає українського голосу. Налаштування Android → Мова → Синтез мови → Google → Українська');
+  const parts = sentences(text), tok = ++sayToken;
+  if (!parts.length) return;
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+  SAYING = i; render();
+  setTimeout(() => {
+    if (tok !== sayToken) return;
+    parts.forEach((p, k) => {
+      const u = new SpeechSynthesisUtterance(p);
+      u.voice = UK_VOICE; u.lang = 'uk-UA'; u.rate = 0.95; // some Android voices report uk_UA
+      if (k === parts.length - 1) u.onend = u.onerror = () => { if (tok === sayToken) { SAYING = null; render(); } };
+      speechSynthesis.speak(u);
+    });
+  }, 60);
+}
 function askScreen() {
   if (!AI_URL) return `<div class="center"><div class="logo">😴</div><p class="msg">Радник ще спить. Спитай пізніше!</p></div>`;
   const c = S.chat, adv = chatAdv();
   return `<h2>💬 Спитай радника</h2>
     <div class="chips advpick">${ADVISORS.map(n => `<button class="${n === adv ? 'on' : ''}" data-a="chatAdv" data-v="${n}">🧑 ${n}</button>`).join('')}</div>
     <div class="chatlog">${c.msgs.map((m, i) => `<div class="bubble ${m.role === 'user' ? 'me' : 'adv'}">${m.role === 'user' ? '' : `<b>${esc(m.adv || adv)}:</b> `}${esc(m.content)}
-      ${m.role === 'assistant' ? `<button class="sayb" data-a="chatSay" data-v="${i}" aria-label="Озвучити">🔊</button>` : ''}</div>`).join('')
+      ${m.role === 'assistant' ? `<button class="sayb" data-a="chatSay" data-v="${i}" aria-label="${SAYING === i ? 'Зупинити' : 'Озвучити'}">${SAYING === i ? '⏹️' : '🔊'}</button>` : ''}</div>`).join('')
       || `<p class="hint">Спитай про техніку, природу, історію, числа чи гроші. ${esc(adv)} допоможе додуматись самому 🧠</p>`}
       ${c.busy ? `<div class="bubble adv thinking">${esc(adv)} думає… 🤔</div>` : ''}${c.err ? `<div class="bubble err">${esc(c.err)}</div>` : ''}</div>
     <div class="askrow"><textarea id="chatQ" maxlength="300" rows="2" placeholder="Твоє запитання…">${esc(c.draft || '')}</textarea>
-      ${SR ? '<button class="big" data-a="chatMic" aria-label="Сказати голосом">🎤</button>' : ''}
+      ${SR ? `<button class="big ${MIC ? 'rec' : ''}" data-a="chatMic" aria-label="${MIC ? 'Відправити' : 'Сказати голосом'}">${MIC ? '⏺️' : '🎤'}</button>` : ''}
       <button class="big go" data-a="chatSend" ${c.busy ? 'disabled' : ''}>➤ Спитати</button></div>
-    ${c.msgs.length ? '<button class="ghost" data-a="chatNew">🔄 Нова розмова</button>' : ''}${c.left != null ? ` <small class="hint">Ще запитань сьогодні: ${c.left}</small>` : ''}`;
+    ${MIC ? '<p class="michint">🔴 Говори… натисни ще раз, коли скінчиш</p>' : ''}
+    <div class="chatopts">${c.msgs.length ? '<button class="ghost" data-a="chatNew">🔄 Нова розмова</button>' : ''}
+      <button class="ghost ${chatAuto() ? 'on' : ''}" data-a="chatAuto">🔊 Читати відповіді вголос ${chatAuto() ? '✅' : '⬜'}</button></div>${c.left != null ? ` <small class="hint">Ще запитань сьогодні: ${c.left}</small>` : ''}`;
 }
 async function askAdvisor(q) {
   const c = S.chat, adv = chatAdv(), prev = c.msgs;
@@ -826,6 +894,7 @@ async function askAdvisor(q) {
     const { text, left } = await r.json();
     if (!text) throw { status: 0 };
     c.msgs = chatTrim([...c.msgs, { role: 'assistant', content: text, adv }]); c.left = left ?? null; sound([660, 880]);
+    if (chatAuto() && S.screen === 'ask') sayUk(text, c.msgs.length - 1);
     fb.setDoc(kref(db, 'chat', crypto.randomUUID()), chatRecord(today(), adv, q, text, iso())).catch(e => console.warn('chat log', e));
   } catch (e) {
     c.msgs = prev; c.err = chatError(e?.status); c.draft = q; sound(SND.no); // history as before the question; the question goes back into the box
@@ -1449,21 +1518,16 @@ const A = {
       .then(() => { sound(SND.fanfare); confetti(30); toast(`🧭 ${itemName(it)} вирушає! Повернеться ${whenBack(days)}`); }).catch(e => toast('⚠️ ' + e.message));
     S.tp = null; closeModal();
   },
-  chatAdv(d) { S.chat.adv = d.v; sound([620]); render(); },
+  chatAdv(d) { micAbort(); S.chat.adv = d.v; sound([620]); render(); },
   chatSend() {
     const q = $('#chatQ').value.trim().slice(0, 300);
     if (!q) return toast('Напиши запитання ✏️');
     if (!S.chat.busy) { S.chat.draft = ''; askAdvisor(q); }
   },
-  chatMic(_d, el) {
-    const rec = new SR(); rec.lang = 'uk-UA'; rec.interimResults = false;
-    rec.onresult = e => { S.chat.draft = $('#chatQ').value = e.results[0][0].transcript; };
-    rec.onend = () => el.classList.remove('on');
-    rec.onerror = () => toast('🎤 Не почув. Спробуй ще раз');
-    el.classList.add('on'); rec.start(); sound([880]);
-  },
-  chatSay(d) { sayUk(S.chat.msgs[+d.v]?.content || ''); },
-  chatNew() { S.chat = { ...S.chat, msgs: [], err: '' }; window.speechSynthesis?.cancel(); render(); },
+  chatMic() { if (MIC) micSend(); else micStart(); },
+  chatSay(d) { if (SAYING === +d.v) sayStop(); else sayUk(S.chat.msgs[+d.v]?.content || '', +d.v); },
+  chatAuto() { localStorage.setItem('chatVoice', chatAuto() ? '0' : '1'); if (!chatAuto()) sayStop(); else render(); sound([620]); },
+  chatNew() { micAbort(); sayToken++; SAYING = null; S.chat = { ...S.chat, msgs: [], err: '' }; window.speechSynthesis?.cancel(); render(); },
   chatDel(d) {
     if (confirm('Видалити цю розмову?')) fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, 'chat', d.v)).catch(e => toast('⚠️ ' + e.message));
   },
