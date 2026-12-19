@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies } from './logic.js';
 import { setup, legalMoves, makeMove, status, inCheck, bestMove } from './chess.js';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -9,9 +9,9 @@ const auth = fb.getAuth(app), db = fb.getFirestore(app);
 // Second app instance = parent session on the kid's tablet (kid stays logged in), opened behind a PIN.
 const papp = DEMO ? app : fb.initializeApp(firebaseConfig, 'parent');
 const pauth = fb.getAuth(papp), pdbSecondary = fb.getFirestore(papp);
-const [catalog, dreamLib, honorLib, mathCfg, engCfg, exCfg, defCfg, labCfg, rtCfg, finCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json', 'expeditions.json', 'defense.json', 'lab.json', 'routine.json', 'finance.json'].map(u => fetch(u).then(r => r.json())));
+const [catalog, dreamLib, honorLib, mathCfg, engCfg, exCfg, defCfg, labCfg, rtCfg, finCfg, readCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json', 'expeditions.json', 'defense.json', 'lab.json', 'routine.json', 'finance.json', 'reading.json'].map(u => fetch(u).then(r => r.json())));
 
-const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), battles: {}, repairs: {}, game: null, lab: {}, labTrack: null, labM: null, plans: {}, rtPrefs: null, rtDay: 'today', rtSel: null, rtEdit: null, rtOv: null, fhonor: {}, wallet: {}, jarPrefs: null, jarGoal: null, finTab: 'principles', role: null, user: null,
+const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), battles: {}, repairs: {}, game: null, lab: {}, labTrack: null, labM: null, plans: {}, rtPrefs: null, rtDay: 'today', rtSel: null, rtEdit: null, rtOv: null, fhonor: {}, wallet: {}, jarPrefs: null, jarGoal: null, finTab: 'principles', books: {}, reading: {}, role: null, user: null,
   kidId: KID_ID, parentUser: null, parentOpen: false, shopTab: 'hero', dreamCat: 'transport', hint: 0, ptab: 'today' };
 let C = null, U = null; // computed state + unlocks
 if (DEMO) window.S = S; // ?demo: lets you set up a position from the console
@@ -29,6 +29,7 @@ const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 const SHOP_TABS = { hero: ['🦸', 'Герой', ['outfit', 'gadget']], vehicle: ['🚜', 'Техніка', ['vehicle']], farm: ['🐔', 'Ферма', ['farm']], decor: ['🌳', 'Декор', ['decor']] };
 // shortcut: gadgets live next to outfits, family next to decor; change here if the art folders change
 const FOLDER = { outfit: 'outfits', gadget: 'outfits', vehicle: 'vehicles', farm: 'decor', decor: 'decor' };
+const TROPHY_LIST = allTrophies(readCfg);
 const TROPHY_HOW = { first: 'перша галочка', morning7: '7 днів зарядки поспіль', iron: '30 днів зарядки поспіль', scholar: 'школа й домашка весь тиждень',
   engineer: 'перша місія з електроніки чи з Лабораторії', builder: 'будівля 3-го рівня', commander: 'усі будівлі 3-го рівня', hundred: '100 галочок',
   perfect: 'усі місії тижня', legend: 'будівля 10-го рівня',
@@ -132,6 +133,8 @@ fb.onAuthStateChanged(auth, async user => {
     fb.onSnapshot(kcol(db, 'plan'), asMap('plans')),
     fb.onSnapshot(kcol(db, 'financeHonor'), asMap('fhonor')),
     fb.onSnapshot(kcol(db, 'wallet'), asMap('wallet')),
+    fb.onSnapshot(kcol(db, 'books'), asMap('books')),
+    fb.onSnapshot(kcol(db, 'reading'), asMap('reading')),
     fb.onSnapshot(kref(db, 'prefs', 'jars'), s => { S.jarPrefs = s.data() || null; render(); }),
     fb.onSnapshot(kref(db, 'prefs', 'jarGoal'), s => { S.jarGoal = s.data() || null; render(); }),
     fb.onSnapshot(kref(db, 'prefs', 'routine'), s => { S.rtPrefs = s.data() || null; render(); }),
@@ -178,7 +181,7 @@ function render() {
 const calcInput = () => ({ habits: S.habits, log: S.log, spend: S.spend, kid: S.kid, today: today(), math: Object.values(S.math), mathCfg,
   cards: S.words, english: Object.values(S.english), englishCfg: engCfg, bank: Object.values(S.bank), bankCfg: catalog.bank,
   trips: tripsArr(), tripsCfg: exCfg, inventory: S.inventory,
-  battles: battlesArr(), repairs: Object.values(S.repairs), defenseCfg: defCfg, lab: S.lab, labCfg });
+  battles: battlesArr(), repairs: Object.values(S.repairs), defenseCfg: defCfg, lab: S.lab, labCfg, books: S.books, reading: Object.values(S.reading), readingCfg: readCfg });
 const tripsArr = () => Object.entries(S.trips).map(([id, t]) => ({ id, ...t }));
 function draw() {
   if (!S.kid) return;
@@ -194,7 +197,7 @@ function draw() {
     <span class="res" id="r-sila">⚔️ ${C.xp.sila}</span><span class="res" id="r-rozum">📜 ${C.xp.rozum}</span><span class="res" id="r-inzh">⚙️ ${C.xp.inzh}</span>
     <span class="res coin" id="r-coins">🪙 ${C.coins}</span><span class="res">🦸 ${C.heroLevel}</span>
     ${sila ? `<span class="res">🔥 ${sila.cur}${sila.shield ? ' 🛡️' : ''}</span>` : ''}<span class="res">⭐ ${C.stars}</span>`;
-  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['math', '🧮', 'Тренування'], ['english', '🇬🇧', 'Англійська'], ['map', '🗺️', 'Експедиції'], ['defense', '🛡️', 'Оборона'], ['trophies', '🏆', 'Кубки'], ['routine', '🗓️', 'Розпорядок'], ['lab', '🔬', 'Лабораторія'], ['tech', '🔬', 'Технології'],
+  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['math', '🧮', 'Тренування'], ['english', '🇬🇧', 'Англійська'], ['books', '📚', 'Книжки'], ['map', '🗺️', 'Експедиції'], ['defense', '🛡️', 'Оборона'], ['trophies', '🏆', 'Кубки'], ['routine', '🗓️', 'Розпорядок'], ['lab', '🔬', 'Лабораторія'], ['tech', '🔬', 'Технології'],
     ['shop', '🛒', 'Магазин'], ['hero', '🦸', 'Герой'], ['dreams', '🌈', 'Мрії'], ['finance', '💰', 'Фінанси'], ['honor', '🛡️', 'Кодекс'], ['parent', '👨', 'Тато']];
   const left = C.todayHabits.filter(h => !h.needsParent && !S.log[today()]?.[h.id]).length;
   $('#nav').innerHTML = nav.map(([id, i, t]) => `<button class="${S.screen === id ? 'on' : ''}" data-a="go" data-v="${id}">${i}<small>${t}</small>${id === 'today' && left ? `<b class="badge">${left}</b>` : ''}</button>`).join('');
@@ -246,9 +249,9 @@ const SCREENS = {
     }).join('')}</div>`;
   },
   trophies() {
-    return `<h2>🏆 Шафа з кубками</h2><div class="grid">${TROPHIES.map(t => {
+    return `<h2>🏆 Шафа з кубками</h2><div class="grid">${TROPHY_LIST.map(t => {
       const on = C.trophies.includes(t.id);
-      return `<div class="card trophy ${on ? '' : 'locked'}">${t.id === 'engineer' ? pic('lab/lab_badge.png', t.icon, 'xl') : `<span class="pic xl"><i>${t.icon}</i></span>`}<b>${t.name}</b><small>${TROPHY_HOW[t.id]}</small></div>`;
+      return `<div class="card trophy ${on ? '' : 'locked'}">${t.id === 'engineer' ? pic('lab/lab_badge.png', t.icon, 'xl') : `<span class="pic xl"><i>${t.icon}</i></span>`}<b>${t.name}</b><small>${TROPHY_HOW[t.id] || `${t.books} ${plural(t.books, 'прочитана книжка', 'прочитані книжки', 'прочитаних книжок')}`}</small></div>`;
     }).join('')}${C.math.trained.map(id => { const k = skillOf(id); return `<div class="card trophy"><span class="pic xl"><i>🏅</i></span><b>Майстер: ${esc(k.name)}</b><small>${k.icon} 🧮</small></div>`; }).join('')}${C.english.milestones.map(n => `<div class="card trophy"><span class="pic xl"><i>📚</i></span><b>Знаю ${n} ${plural(n, 'слово', 'слова', 'слів')}</b><small>🇬🇧</small></div>`).join('')}${[...C.trips.trophies, ...C.defense.trophies].map(t => `<div class="card trophy"><span class="pic xl"><i>${t.icon}</i></span><b>${esc(t.name)}</b><small>📦 +${t.coins} 🪙</small></div>`).join('')}</div>`;
   },
   tech() {
@@ -301,6 +304,7 @@ const SCREENS = {
   lab: labScreen,
   routine: routineScreen,
   finance: financeScreen,
+  books: booksScreen,
   finds: findsScreen,
   bank: bankScreen,
   honor() {
@@ -733,6 +737,38 @@ function finParent() {
 const finAmount = (v, max) => { const n = Math.floor(+v); if (!(n > 0)) { toast('Вкажи суму 🙂'); return 0; } if (n > max) { toast(`У баночці лише ${max} ${UAH}`); return 0; } return n; };
 const walletAdd = (dbx, rec) => fb.setDoc(fb.doc(dbx, 'kids', S.kidId, 'wallet', crypto.randomUUID()), { ...rec, day: today(), at: iso() });
 
+// ---------- Bookshelf (reading.json): a reading day = Academy XP, a finished book = talk with dad or mom ----------
+const bookArr = () => Object.entries(S.books).map(([id, b]) => ({ id, ...b })).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+const bookCover = (b, cls = 'lg') => /^https?:\/\//.test(b.cover || '') ? `<img class="pic ${cls}" src="${esc(b.cover)}" alt="">` : `<span class="pic ${cls}"><i>${esc(b.cover || '📘')}</i></span>`;
+function bookCard(b) {
+  const hue = [...b.id].reduce((a, c) => a + c.charCodeAt(0), 0) * 47 % 360; // a stable spine colour per book
+  return `<div class="book ${b.status === 'done' ? 'done' : ''}" style="--h:${hue}">${bookCover(b)}<b>${esc(b.title)}</b>${b.author ? `<small>${esc(b.author)}</small>` : ''}
+    ${b.status === 'done' ? `<small>✅ ${b.doneDay ? b.doneDay.slice(8) + '.' + b.doneDay.slice(5, 7) : ''}${b.note ? ` · 💬 «${esc(b.note)}»` : ''}</small>`
+      : b.finished ? '<small>⏳ чекає розмови з татом чи мамою</small>' : `<button class="go" data-a="bookDone" data-v="${b.id}">🎉 Дочитав!</button>`}</div>`;
+}
+function booksScreen() {
+  const R = C.reading, all = bookArr(), now = all.filter(b => b.status !== 'done'), done = all.filter(b => b.status === 'done');
+  return `<h2>📚 Книжкова полиця <small>📅 днів читання: ${R.days.size} · ✅ книжок: ${R.done}</small></h2>
+    ${R.readToday ? '<div class="advisor">📖 Сьогодні ти вже читав. Молодець! 📜 +' + readCfg.settings.xpPerReadingDay + '</div>'
+      : now.length ? `<button class="big go readbtn" data-a="readToday">📖 Я читав сьогодні</button>` : ''}
+    <button class="big" data-a="bookAdd">＋ Книжка</button>
+    <h3>📖 Читаю</h3><div class="shelf">${now.map(bookCard).join('') || '<p class="hint">Додай книжку, яку читаєш 🙂</p>'}</div>
+    <h3>✅ Прочитано</h3><div class="shelf">${done.map(bookCard).join('') || '<p class="hint">Тут з\'являться прочитані книжки</p>'}</div>`;
+}
+function booksParent() {
+  const all = bookArr(), wait = all.filter(b => b.status !== 'done' && b.finished), rest = all.filter(b => !(b.status !== 'done' && b.finished));
+  const days = [...Array(28)].map((_, i) => addDays(weekStart(today()), i - 21)), R = C.reading; // 4 calendar weeks, Mon..Sun columns
+  const opt = id => `<option value="${id}" ${id === readCfg.covers[0] ? 'selected' : ''}>${id}</option>`;
+  return `<h3>⏳ Чекають підтвердження</h3>${wait.map(b => `<div class="prow">${esc(b.cover)} <b>${esc(b.title)}</b> · дочитав ${esc(b.finished)}
+      <input id="bn-${b.id}" placeholder="Що розповів Марк (необов'язково)" maxlength="200"><button class="go" data-a="bookConfirm" data-v="${b.id}">✅ Прочитано</button></div>`).join('') || '<p>Немає</p>'}
+    <h3>➕ Додати книжку</h3><div class="prow"><input id="pbTitle" placeholder="Назва" maxlength="80"><input id="pbAuthor" placeholder="Автор" maxlength="80">
+      <select id="pbCover">${readCfg.covers.map(opt).join('')}</select><input id="pbUrl" placeholder="або url обкладинки"><button class="go" data-a="bookPAdd">➕ Додати</button></div>
+    <h3>📅 Дні читання за 4 тижні: ${days.filter(d => R.days.has(d)).length}</h3>
+    <div class="rdays">${days.map(d => `<span class="${R.days.has(d) ? 'on' : ''}" title="${d}">${DAYS[weekday(d) - 1]}<b>${+d.slice(8)}</b></span>`).join('')}</div>
+    <h3>📚 Усі книжки</h3>${rest.map(b => `<div class="prow">${esc(b.cover)} <b>${esc(b.title)}</b>${b.author ? ' · ' + esc(b.author) : ''} · ${b.status === 'done' ? '✅ ' + (b.doneDay || '') : '📖 читає'} · ${whoAdded(b.addedBy)}
+      <button class="ghost" data-a="bookDel" data-v="${b.id}">🗑️</button></div>`).join('') || '<p>Книжок ще немає</p>'}`;
+}
+
 // ---------- Bank (catalog.bank): deposits grow every week; everything is computed from kids/{kidId}/bank ----------
 const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
 const dayName = s => `${+s.slice(8)} ${MONTHS[+s.slice(5, 7) - 1]}`;
@@ -982,7 +1018,7 @@ function checkCelebrations() {
   sound(SND.fanfare); confetti(60);
   modal(`<div class="celebrate">
     ${up.map(b => `${buildingPic(b, C.lv[b.id], 'xxl')}<h1>${b.name} — рівень ${C.lv[b.id]}! 🎉</h1><p>${esc(stageName(b, C.lv[b.id]))}</p>`).join('')}
-    ${newT.map(id => { const t = TROPHIES.find(x => x.id === id); return `<div class="pic xxl"><i>${t.icon}</i></div><h1>Новий кубок: ${t.name}! 🏆</h1><p>+20 🪙</p>`; }).join('')}
+    ${newT.map(id => { const t = TROPHY_LIST.find(x => x.id === id); return `<div class="pic xxl"><i>${t.icon}</i></div><h1>Новий кубок: ${t.name}! 🏆</h1><p>+20 🪙</p>`; }).join('')}
     ${newTech.length ? `<h3>🔬 Нові технології</h3><div class="chips">${newTech.map(t => `<span class="chip">${esc(alloy(t.name))}</span>`).join('')}</div>` : ''}
     ${newItems.length ? `<h3>🛒 Відкрилося в магазині</h3><div class="grid">${newItems.map(i => `<div class="card">${itemPic(i, 0, 'lg')}<b>${esc(alloy(i.name))}</b></div>`).join('')}</div>` : ''}
   </div>`);
@@ -990,7 +1026,7 @@ function checkCelebrations() {
 
 // ---------- parent panel ----------
 function parentScreen() {
-  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', english: '🇬🇧 Англійська', lab: '🔬 Лабораторія', routine: '🗓️ Розпорядок', finance: '💰 Фінанси', spend: '🪙 Гроші' };
+  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', english: '🇬🇧 Англійська', lab: '🔬 Лабораторія', routine: '🗓️ Розпорядок', finance: '💰 Фінанси', books: '📚 Книжки', spend: '🪙 Гроші' };
   const body = {
     today() {
       const t = today();
@@ -1055,6 +1091,7 @@ function parentScreen() {
     lab: labParent,
     routine: routineParent,
     finance: finParent,
+    books: booksParent,
     spend() {
       const SRC = { habits: '✅ Звички', math: '🧮 Математика', english: '🇬🇧 Англійська', bank: '🏦 Відсотки', trips: '🗺️ Походи', defense: '🛡️ Оборона', trophies: '🏆 Кубки' };
       const wk = weeklyEarnings(calcInput());
@@ -1126,7 +1163,8 @@ const A = {
       ${next ? `<h3>На ${lvl + 1}-му рівні:</h3><div class="grid"><div class="card">${buildingPic(b, lvl + 1, 'lg')}<b>${esc(stageName(b, lvl + 1))}</b></div>
         ${techs.map(t => `<div class="card">🔬<b>${esc(alloy(t.name))}</b></div>`).join('')}
         ${items.map(i => `<div class="card">${itemPic(i, 0, 'lg')}<b>${esc(alloy(i.name))}</b></div>`).join('')}</div>` : ''}
-      ${b.id === 'workshop' ? '<button class="big go" data-a="go" data-v="lab">🔬 Лабораторія</button>' : ''}`);
+      ${b.id === 'workshop' ? '<button class="big go" data-a="go" data-v="lab">🔬 Лабораторія</button>' : ''}
+      ${b.id === 'academy' ? '<button class="big go" data-a="go" data-v="books">📚 Книжкова полиця</button>' : ''}`);
   },
   async tick(d, el) {
     const h = { id: d.v, ...S.habits[d.v] }, e = S.log[today()]?.[d.v];
@@ -1313,6 +1351,52 @@ const A = {
     fb.setDoc(fb.doc(db, 'kids', S.kidId, 'trips', crypto.randomUUID()), { itemId: item, type, days, day: today(), at: iso() })
       .then(() => { sound(SND.fanfare); confetti(30); toast(`🧭 ${itemName(it)} вирушає! Повернеться ${whenBack(days)}`); }).catch(e => toast('⚠️ ' + e.message));
     S.tp = null; closeModal();
+  },
+  bookAdd() {
+    modal(`<h2>＋ Книжка</h2><input id="bkTitle" placeholder="Як називається?" maxlength="80"><input id="bkAuthor" placeholder="Автор (можна не писати)" maxlength="80">
+      <div class="chips">${readCfg.covers.map((c, n) => `<button class="${n ? '' : 'on'}" data-a="honorIcon" data-v="${c}">${c}</button>`).join('')}</div>
+      <button class="big go" data-a="bookSave">📚 На полицю</button>`);
+  },
+  bookSave() {
+    const title = clipTitle($('#bkTitle').value), author = clipTitle($('#bkAuthor').value), cover = $('#modal .chips .on')?.dataset.v || readCfg.covers[0];
+    if (!title) return toast('Напиши назву ✏️');
+    fb.setDoc(kref(db, 'books', crypto.randomUUID()), { title, ...(author ? { author } : {}), cover, status: 'reading', addedBy: S.user.uid, at: iso() })
+      .then(() => { sound(SND.buy); confetti(20); toast('📚 Книжка на полиці!'); }).catch(e => toast('⚠️ ' + e.message));
+    closeModal();
+  },
+  readToday(_d, el) {
+    if (C.reading.readToday) return;
+    const b = bookArr().filter(x => x.status !== 'done').at(-1); // the newest book Mark is reading
+    fb.setDoc(kref(db, 'reading', crypto.randomUUID()), { bookId: b?.id || '', day: today(), at: iso() }).catch(e => toast('⚠️ ' + e.message));
+    fly(el, '📜', '#r-rozum'); confetti(60); sound(SND.fanfare);
+    toast(`📖 Читач дня! +${readCfg.settings.xpPerReadingDay} 📜 Академії`);
+  },
+  bookDone(d) {
+    const b = S.books[d.v], qs = [...readCfg.questions].sort(() => Math.random() - .5).slice(0, 2 + (Math.random() < .5));
+    modal(`<div class="pic xxl"><i>${esc(b.cover)}</i></div><h2>🎉 Ти дочитав «${esc(b.title)}»!</h2>
+      <div class="advisor"><b>🧑 ${esc(Object.values(S.kid.advisors || {})[1] || ADVISORS[1])}:</b> Подумай над цим:</div>
+      ${qs.map(q => `<p class="msg">❓ ${esc(q)}</p>`).join('')}
+      <p>Розкажи про книжку татові чи мамі — вони підтвердять, що прочитано ✅</p>
+      <button class="big go" data-a="bookAsk" data-v="${d.v}">🗣️ Іду розповідати!</button>`);
+    sound(SND.fanfare); confetti(40);
+  },
+  bookAsk(d) {
+    fb.updateDoc(kref(db, 'books', d.v), { finished: today() }).catch(e => toast('⚠️ ' + e.message));
+    closeModal(); toast('🗣️ Тато й мама вже чекають на твою розповідь!');
+  },
+  bookConfirm(d) {
+    const note = $('#bn-' + d.v).value.trim().slice(0, 200);
+    fb.updateDoc(fb.doc(pdb(), 'kids', S.kidId, 'books', d.v), { status: 'done', doneDay: today(), ...(note ? { note } : {}) })
+      .then(() => toast('✅ Прочитано!')).catch(e => toast('⚠️ ' + e.message));
+  },
+  bookPAdd() {
+    const title = clipTitle($('#pbTitle').value), author = clipTitle($('#pbAuthor').value), url = $('#pbUrl').value.trim();
+    if (!title) return toast('Вкажи назву');
+    fb.setDoc(fb.doc(pdb(), 'kids', S.kidId, 'books', crypto.randomUUID()), { title, ...(author ? { author } : {}), cover: /^https?:\/\//.test(url) ? url : $('#pbCover').value, status: 'reading', addedBy: puid(), at: iso() })
+      .then(() => toast('📚 Додано')).catch(e => toast('⚠️ ' + e.message));
+  },
+  bookDel(d) {
+    if (confirm('Видалити книжку?')) fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, 'books', d.v)).catch(e => toast('⚠️ ' + e.message));
   },
   finTab(d) { S.finTab = d.v; sound([660]); render(); },
   jarMove(d) {

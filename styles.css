@@ -339,3 +339,18 @@ label { font-size: .9em; }
 .jar small { opacity: .7; }
 .jar button { min-height: 64px; }
 .jarlog { background: #fffdf6; border-radius: 18px; padding: 8px 16px; margin-top: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+
+/* ---------- Bookshelf: books stand on a wooden shelf ---------- */
+.shelf { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding: 14px 14px 22px; margin-bottom: 8px; border-radius: 14px;
+  background: linear-gradient(transparent calc(100% - 16px), #8d5a32 calc(100% - 16px)), rgba(255, 248, 235, .9); box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+.book { width: 150px; min-height: 190px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 10px 8px;
+  border-radius: 6px 12px 12px 6px; background: hsl(var(--h) 70% 88%); box-shadow: inset 8px 0 0 hsl(var(--h) 55% 55%), 0 4px 8px rgba(0,0,0,.15); animation: pop .4s ease-out; }
+.book b { font-size: 15px; line-height: 1.2; word-break: break-word; }
+.book small { opacity: .75; font-size: 12px; }
+.book button { min-height: 64px; margin-top: auto; }
+.book.done { filter: saturate(.85); }
+.readbtn { font-size: 26px; animation: rtnow 1.6s ease-in-out infinite; }
+.rdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 420px; }
+.rdays span { display: flex; flex-direction: column; align-items: center; padding: 4px; border-radius: 8px; background: #eee; font-size: 11px; }
+.rdays span.on { background: #a5d6a7; }
+@media (prefers-reduced-motion: reduce) { .readbtn { animation: none; } }

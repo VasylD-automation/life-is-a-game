@@ -34,7 +34,7 @@ export const TROPHIES = [
 ];
 
 // habits: {id: habit}, log: {date: {habitId: entry}}, spend: [{price}], kid: {startDate, settings, starGifts}
-export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null, trips = [], tripsCfg = null, inventory = {}, battles = [], repairs = [], defenseCfg = null, lab = {}, labCfg = null }) {
+export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null, trips = [], tripsCfg = null, inventory = {}, battles = [], repairs = [], defenseCfg = null, lab = {}, labCfg = null, books = {}, reading = [], readingCfg = null }) {
   const start = kid.startDate || today;
   const vacation = new Set(kid.settings?.vacation || []);
   const list = Object.entries(habits).map(([id, h]) => ({ id, ...h }));
@@ -62,6 +62,8 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   // Lab gears (⚙️) are Engineer XP, like math XP goes to the Academy
   const labS = labCfg ? labState(lab, labCfg) : null;
   if (labS) xp.inzh = (xp.inzh || 0) + labS.gears;
+  const readS = readingCfg ? readingState(books, reading, readingCfg, today) : null;
+  if (readS) xp[readS.branch] = (xp[readS.branch] || 0) + readS.xp;
 
   // Streaks with a weekly shield: one missed active day per week does not break the streak
   const streaks = {};
@@ -115,9 +117,9 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
     first: total > 0, morning7: bestSila >= 7, iron: bestSila >= 30, scholar: scholarWeeks > 0,
     engineer: inzhDone > 0 || !!labS?.done.size, builder: lvls.some(l => l >= 3), commander: lvls.every(l => l >= 3),
     hundred: total >= 100, perfect: perfectWeeks > 0, legend: lvls.some(l => l >= 10),
-    ...bankS?.trophies,
+    ...bankS?.trophies, ...readS?.trophies,
   };
-  const trophies = TROPHIES.filter(t => trophyOk[t.id]).map(t => t.id);
+  const trophies = allTrophies(readingCfg).filter(t => trophyOk[t.id]).map(t => t.id);
 
   const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophies.length * COINS.trophy + (mathS?.coins || 0) + (engS?.coins || 0) + (tripS?.coins || 0) + (defS?.coins || 0);
   const spent = spend.reduce((a, s) => a + (s.price || 0), 0) + (defS?.repairSpent || 0);
@@ -134,7 +136,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
     earnedBy: { habits: total * COINS.mission + streakBonuses * COINS.streak7, math: mathS?.coins || 0, english: engS?.coins || 0,
       bank: bankS?.interest || 0, trips: tripS?.tripCoins || 0, defense: defS?.battleCoins || 0,
       trophies: trophies.length * COINS.trophy + (tripS ? tripS.coins - tripS.tripCoins : 0) + (defS ? defS.coins - defS.battleCoins : 0) }, flagDown,
-    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS, trips: tripS, defense: defS, lab: labS,
+    stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS, trips: tripS, defense: defS, lab: labS, reading: readS,
     todayHabits: list.filter(h => h.active !== false && (h.weekly
       ? (h.days || []).includes(weekday(today)) && ![...Array(weekday(today) - 1)].some((_, i) => done(h, addDays(weekStart(today), i)))
       : isActive(h, today))).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
@@ -574,4 +576,17 @@ export function jarWeeks(cfg, wallet, prefs, saved, price, today) {
   const got = wallet.filter(w => w.type === 'in' && w.day >= from && w.day <= today)
     .reduce((a, w) => a + (w.split || splitIn(w.amount, jarPcts(cfg, prefs))).save, 0);
   return got ? Math.ceil((price - saved) / (got / 4)) : null;
+}
+
+// ---------- Bookshelf (reading.json): Academy XP per reading day, trophies per confirmed book ----------
+export const clipTitle = s => String(s || '').trim().slice(0, 80);
+// Built-in trophies + the ones from reading.json, all on the same 20-coin mechanism.
+export const allTrophies = cfg => [...TROPHIES, ...(cfg?.trophies || []).map(t => ({ id: t.id, icon: t.icon, name: t.title, books: t.count }))];
+export function readingState(books, reading, cfg, today) {
+  const days = new Set(reading.filter(r => r.day && r.day <= today).map(r => r.day)); // a day counts once, however many records
+  const done = Object.values(books).filter(b => b.status === 'done').length;
+  // shortcut: reading.json says xpBranch "mind", the game's Academy branch is "rozum"; map unknown names to it
+  const branch = BRANCH_BUILDING[cfg.settings.xpBranch] ? cfg.settings.xpBranch : 'rozum';
+  return { days, done, branch, xp: days.size * cfg.settings.xpPerReadingDay, readToday: days.has(today),
+    trophies: Object.fromEntries(cfg.trophies.map(t => [t.id, done >= t.count])) };
 }

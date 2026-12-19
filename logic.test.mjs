@@ -380,3 +380,23 @@ console.log('math ok');
   assert.equal(L.jarWeeks(fin, w, null, 124, 424, '2027-03-01'), null); // nothing in 4 weeks
   console.log('finance ok');
 }
+{
+  const L = await import('./logic.js');
+  const rc = JSON.parse(readFileSync('reading.json', 'utf8'));
+  const rd = [{ bookId: 'a', day: '2026-12-10' }, { bookId: 'b', day: '2026-12-10' }, { bookId: 'a', day: '2026-12-11' }, { bookId: 'a', day: '2026-12-20' }];
+  const R = L.readingState({}, rd, rc, '2026-12-14');
+  assert.equal(R.xp, 2 * rc.settings.xpPerReadingDay); // same day twice counts once, future day not at all
+  assert.equal(R.branch, 'rozum');
+  assert.ok(!R.readToday && L.readingState({}, rd, rc, '2026-12-11').readToday);
+  const books = n => Object.fromEntries([...Array(n)].map((_, i) => [i, { status: 'done' }]).concat([['r', { status: 'reading' }]]));
+  assert.deepEqual(L.readingState(books(0), [], rc, '2026-12-14').trophies, { books_1: false, books_5: false, books_10: false });
+  assert.deepEqual(L.readingState(books(5), [], rc, '2026-12-14').trophies, { books_1: true, books_5: true, books_10: false });
+  const base = { habits: {}, log: {}, today: '2026-12-14' };
+  const c0 = L.compute(base), c1 = L.compute({ ...base, books: books(1), reading: rd, readingCfg: rc });
+  assert.equal(c1.xp.rozum - c0.xp.rozum, 10);
+  assert.ok(c1.trophies.includes('books_1') && !c1.trophies.includes('books_5'));
+  assert.equal(c1.coins - c0.coins, 20); // one trophy = 20 coins, reading days give no coins
+  assert.equal(L.clipTitle('  ' + 'я'.repeat(100)).length, 80);
+  assert.equal(L.clipTitle(' Пес Мані '), 'Пес Мані');
+  console.log('reading ok');
+}

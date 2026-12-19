@@ -2,7 +2,7 @@ rules_version = '2';
 // «Життя — це гра»: SPEC.md §9.
 // Батько — повний доступ. Мама: створи в консолі users/{її UID} = { role: "parent", kidId: "mark" }.
 // Дитина: читає свою базу; пише лише log за СЬОГОДНІ (по одній місії без needsParent), inventory, spend (тільки нові),
-// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні), bank (вклад за сьогодні й одне закриття), trips (похід за сьогодні й одне повернення), battles (один бій на тиждень, за сьогодні), repairs (ремонт підбитої техніки за сьогодні), lab (запит «хочу» і «є вдома» за сьогодні; «виконано» ставить батько), plan (свій розпорядок на сьогодні й завтра), wallet (лише перекласти в «Збираю» за сьогодні), financeHonor (⭐ і свої фінансові принципи), prefs/jarGoal (мрія для «Збираю») та імена/костюм/емблему в kids/{kidId}.
+// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні), bank (вклад за сьогодні й одне закриття), trips (похід за сьогодні й одне повернення), battles (один бій на тиждень, за сьогодні), repairs (ремонт підбитої техніки за сьогодні), lab (запит «хочу» і «є вдома» за сьогодні; «виконано» ставить батько), plan (свій розпорядок на сьогодні й завтра), wallet (лише перекласти в «Збираю» за сьогодні), financeHonor (⭐ і свої фінансові принципи), prefs/jarGoal (мрія для «Збираю»), books (нова книжка «читаю», «дочитав»), reading (день читання за сьогодні) та імена/костюм/емблему в kids/{kidId}.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -161,6 +161,25 @@ service cloud.firestore {
         allow write: if isKid(kidId) && request.resource.data.keys().hasOnly(['title', 'price'])
           && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 60
           && request.resource.data.price is int && request.resource.data.price > 0 && request.resource.data.price <= 1000000;
+      }
+
+      // Bookshelf: the kid adds a book only as 'reading' and may fix title/author/cover; «Дочитав!» sets finished = today.
+      // 'done', doneDay and note are for parents (generic parent rule), as is deleting.
+      function okBookText(d) {
+        return d.title is string && d.title.size() > 0 && d.title.size() <= 80 && d.get('author', '') is string && d.get('author', '').size() <= 80
+          && d.cover is string && d.cover.size() <= 300;
+      }
+      match /books/{id} {
+        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['title', 'author', 'cover', 'status', 'addedBy', 'at'])
+          && request.resource.data.status == 'reading' && request.resource.data.addedBy == request.auth.uid
+          && request.resource.data.at is string && okBookText(request.resource.data);
+        allow update: if isKid(kidId) && resource.data.status == 'reading' && changed().hasOnly(['title', 'author', 'cover', 'finished'])
+          && okBookText(request.resource.data) && (!('finished' in request.resource.data) || isToday(request.resource.data.finished));
+      }
+      // Reading days: one record per tap, only for today.
+      match /reading/{id} {
+        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['bookId', 'day', 'at'])
+          && request.resource.data.bookId is string && isToday(request.resource.data.day);
       }
 
       // Bank: the kid opens a deposit only for today and closes it once (closedDay = today, nothing else changes). Deleting is for parents.

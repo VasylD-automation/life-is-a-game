@@ -32,6 +32,11 @@ const DELETE = Symbol('delete');
   store.set(`${k}/wallet/mv1`, { type: 'move', jar: 'spend', to: 'save', amount: 10, note: '', day: day(1), by: 'kid', at: day(1) + 'T18:00' });
   store.set(`${k}/prefs/jarGoal`, { title: 'Великий конструктор', price: 600 });
   store.set(`${k}/financeHonor/save_first`, { fav: true, at: day(1) + 'T18:00' });
+  // bookshelf: one book read and talked about, one in progress, one Mark finished and is about to retell
+  store.set(`${k}/books/b1`, { title: 'Пес Мані', author: 'Бодо Шефер', cover: '📗', status: 'done', addedBy: 'dad', at: day(20) + 'T18:00', doneDay: day(6), note: 'Гроші треба відкладати на мрію' });
+  store.set(`${k}/books/b2`, { title: 'Динозаври: велика енциклопедія', cover: '🦖', status: 'reading', addedBy: 'kid', at: day(5) + 'T18:00' });
+  store.set(`${k}/books/b3`, { title: 'Маленький принц', author: 'Антуан де Сент-Екзюпері', cover: '🚀', status: 'reading', addedBy: 'dad', at: day(9) + 'T18:00', finished: day(1) });
+  [1, 2, 4, 5, 8].forEach(n => store.set(`${k}/reading/r${n}`, { bookId: 'b2', day: day(n), at: day(n) + 'T20:00' }));
   store.set(`${k}/bank/demo1`, { amount: 100, day: day(30), at: day(30) + 'T10:00' });
 }
 
