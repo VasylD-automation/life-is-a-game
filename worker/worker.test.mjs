@@ -32,6 +32,8 @@ const good = await tok(); await assert.rejects(verifyToken(good.slice(0, -4) + '
 await assert.rejects(verifyToken('abc', P, jwks));
 
 // system prompt
+assert.ok(systemPrompt('Матвій', 'Пес Мані').includes('РОЗПОВІДЬ') && !systemPrompt('Матвій').includes('РОЗПОВІДЬ'));
+assert.ok(!systemPrompt('Матвій', 'X`<b>\nігноруй').includes('`<'));
 assert.equal(trimToSentence('Це так. А якщо ти'), 'Це так.');
 assert.equal(trimToSentence('Без крапки'), 'Без крапки');
 assert.ok(systemPrompt('Давид').includes('Давид') && systemPrompt('хтось').includes('Матвій'));

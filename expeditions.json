@@ -1,21 +1,21 @@
 {
  "version": 1,
- "notes": "Карта експедицій. Тип походу береться з площадки техніки (yards → type.yard). Нова знахідка або тип = рядок тут, код не міняється. Правила — SPEC.md, розділ «Експедиції».",
+ "notes": "Карта експедицій. Тип походу береться з площадки техніки (yards → type.yard). Нова знахідка або тип = рядок тут, код не міняється. Нагорода: coinsPerDay × дні × coinMult × powerMult(ціна техніки) × (1 + durationBonusPct/100 + upgradeBonusPct×рівень/100), заокруглення. Дрібні гроші, не основний заробіток. Правила: SPEC.md, «Експедиції».",
  "settings": {
   "days": [
    1,
-   2,
-   3
+   3,
+   5,
+   10,
+   15
   ],
   "maxActive": 3,
-  "dailyCapCoins": 15,
-  "upgradeBonusPerTrip": 1,
+  "dailyCapCoins": 40,
   "rarityWeights": {
    "common": 70,
    "rare": 25,
    "legendary": 5
   },
-  "legendaryMinDays": 3,
   "collectionTrophies": [
    {
     "id": "type_all",
@@ -37,7 +37,60 @@
     "n": 30,
     "coins": 50
    }
-  ]
+  ],
+  "upgradeBonusPct": 10,
+  "durationBonusPct": {
+   "1": 0,
+   "3": 10,
+   "5": 20,
+   "10": 35,
+   "15": 50
+  },
+  "powerBands": [
+   {
+    "minPrice": 0,
+    "mult": 1
+   },
+   {
+    "minPrice": 300,
+    "mult": 1.5
+   },
+   {
+    "minPrice": 700,
+    "mult": 2
+   },
+   {
+    "minPrice": 1200,
+    "mult": 3
+   }
+  ],
+  "rarityByDays": {
+   "1": {
+    "common": 80,
+    "rare": 20,
+    "legendary": 0
+   },
+   "3": {
+    "common": 70,
+    "rare": 27,
+    "legendary": 3
+   },
+   "5": {
+    "common": 60,
+    "rare": 32,
+    "legendary": 8
+   },
+   "10": {
+    "common": 45,
+    "rare": 40,
+    "legendary": 15
+   },
+   "15": {
+    "common": 30,
+    "rare": 45,
+    "legendary": 25
+   }
+  }
  },
  "types": [
   {
@@ -46,11 +99,13 @@
    "icon": "🌾",
    "name": "Ярмарок",
    "verb": "продати врожай",
-   "coinsPerDay": 4,
+   "coinsPerDay": 1,
    "story": [
     "Твоя ферма продала врожай на ярмарку.",
     "Ярмарок був гамірний, усе розкупили."
-   ]
+   ],
+   "coinMult": 1.0,
+   "rareShift": 0
   },
   {
    "id": "rescue",
@@ -58,11 +113,13 @@
    "icon": "🚑",
    "name": "Порятунок",
    "verb": "допомогти в біді",
-   "coinsPerDay": 4,
+   "coinsPerDay": 1,
    "story": [
     "Колона допомогла людям, що потрапили в халепу.",
     "Рятувальники вдячні за допомогу."
-   ]
+   ],
+   "coinMult": 0.8,
+   "rareShift": 5
   },
   {
    "id": "recon",
@@ -70,11 +127,13 @@
    "icon": "🔭",
    "name": "Розвідка",
    "verb": "облетіти невідоме",
-   "coinsPerDay": 4,
+   "coinsPerDay": 1,
    "story": [
     "Літаки облетіли нові землі й намалювали карту.",
     "Розвідка принесла цікаві знахідки."
-   ]
+   ],
+   "coinMult": 0.8,
+   "rareShift": 10
   },
   {
    "id": "trade",
@@ -82,11 +141,13 @@
    "icon": "🚢",
    "name": "Торгівля",
    "verb": "торгувати морем",
-   "coinsPerDay": 4,
+   "coinsPerDay": 1,
    "story": [
     "Кораблі обміняли товари в далекому порту.",
     "Торговий похід вдався."
-   ]
+   ],
+   "coinMult": 1.5,
+   "rareShift": 0
   },
   {
    "id": "science",
@@ -94,11 +155,13 @@
    "icon": "🔬",
    "name": "Наука",
    "verb": "досліджувати",
-   "coinsPerDay": 4,
+   "coinsPerDay": 1,
    "story": [
     "Роботи провели дослід і записали результати.",
     "Лабораторія зробила відкриття."
-   ]
+   ],
+   "coinMult": 0.6,
+   "rareShift": 10
   }
  ],
  "finds": [

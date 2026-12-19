@@ -1,237 +1,238 @@
 {
-  "version": 1,
-  "notes": "Розпорядок дня: Марк сам планує день зі стрічки іконок. Без монет, XP і галочок. «fixed» ставить тато у шаблоні; «free» Марк додає сам. link — куди веде кнопка «Перейти» (екран, не відмітка виконання).",
-  "settings": {
-    "dayStart": "06:00",
-    "dayEnd": "21:30",
-    "stepMinutes": 30,
-    "planAheadDays": 1
+ "version": 1,
+ "notes": "Розпорядок дня: Марк сам планує день зі стрічки іконок. Без монет, XP і галочок. «fixed» ставить тато у шаблоні; «free» Марк додає сам. link — куди веде кнопка «Перейти» (екран, не відмітка виконання). Марк може змінювати весь свій день (і пункти тата), додавати власні пункти (назва + емодзі) та копіювати план на кілька днів; шаблон тата — лише початкова заготовка.",
+ "settings": {
+  "dayStart": "06:00",
+  "dayEnd": "21:30",
+  "stepMinutes": 30,
+  "planAheadDays": 7,
+  "kidEditsAll": true
+ },
+ "activities": [
+  {
+   "id": "wake",
+   "icon": "⏰",
+   "name": "Підйом",
+   "kind": "fixed",
+   "link": null,
+   "dur": 10
   },
-  "activities": [
+  {
+   "id": "charge",
+   "icon": "💪",
+   "name": "Зарядка",
+   "kind": "fixed",
+   "link": "missions",
+   "dur": 15
+  },
+  {
+   "id": "breakfast",
+   "icon": "🥣",
+   "name": "Сніданок",
+   "kind": "fixed",
+   "link": null,
+   "dur": 20
+  },
+  {
+   "id": "school",
+   "icon": "🏫",
+   "name": "Школа",
+   "kind": "fixed",
+   "link": "missions",
+   "dur": 300
+  },
+  {
+   "id": "lunch",
+   "icon": "🍲",
+   "name": "Обід",
+   "kind": "fixed",
+   "link": null,
+   "dur": 30
+  },
+  {
+   "id": "homework",
+   "icon": "📚",
+   "name": "Домашка",
+   "kind": "fixed",
+   "link": "missions",
+   "dur": 60
+  },
+  {
+   "id": "english",
+   "icon": "🇬🇧",
+   "name": "Англійська",
+   "kind": "free",
+   "link": "english",
+   "dur": 15
+  },
+  {
+   "id": "math",
+   "icon": "🧮",
+   "name": "Математика",
+   "kind": "free",
+   "link": "training",
+   "dur": 15
+  },
+  {
+   "id": "lab",
+   "icon": "🔬",
+   "name": "Лабораторія з татом",
+   "kind": "free",
+   "link": "lab",
+   "dur": 60
+  },
+  {
+   "id": "play",
+   "icon": "🧸",
+   "name": "Вільний час",
+   "kind": "free",
+   "link": null,
+   "dur": 60
+  },
+  {
+   "id": "outdoor",
+   "icon": "🌳",
+   "name": "Прогулянка",
+   "kind": "free",
+   "link": null,
+   "dur": 60
+  },
+  {
+   "id": "tablet",
+   "icon": "🎮",
+   "name": "Планшет, ігри",
+   "kind": "free",
+   "link": null,
+   "dur": 45
+  },
+  {
+   "id": "read",
+   "icon": "📖",
+   "name": "Читання",
+   "kind": "free",
+   "link": null,
+   "dur": 20
+  },
+  {
+   "id": "family",
+   "icon": "👨‍👩‍👦",
+   "name": "Час із сім'єю",
+   "kind": "free",
+   "link": null,
+   "dur": 60
+  },
+  {
+   "id": "dinner",
+   "icon": "🍽️",
+   "name": "Вечеря",
+   "kind": "fixed",
+   "link": null,
+   "dur": 30
+  },
+  {
+   "id": "shower",
+   "icon": "🛁",
+   "name": "Душ",
+   "kind": "fixed",
+   "link": null,
+   "dur": 20
+  },
+  {
+   "id": "sleep",
+   "icon": "😴",
+   "name": "Сон",
+   "kind": "fixed",
+   "link": null,
+   "dur": 0
+  }
+ ],
+ "templates": [
+  {
+   "id": "school",
+   "name": "Шкільний день",
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "items": [
     {
-      "id": "wake",
-      "icon": "⏰",
-      "name": "Підйом",
-      "kind": "fixed",
-      "link": null,
-      "dur": 10
+     "a": "wake",
+     "start": "07:00"
     },
     {
-      "id": "charge",
-      "icon": "💪",
-      "name": "Зарядка",
-      "kind": "fixed",
-      "link": "missions",
-      "dur": 15
+     "a": "charge",
+     "start": "07:10"
     },
     {
-      "id": "breakfast",
-      "icon": "🥣",
-      "name": "Сніданок",
-      "kind": "fixed",
-      "link": null,
-      "dur": 20
+     "a": "breakfast",
+     "start": "07:30"
     },
     {
-      "id": "school",
-      "icon": "🏫",
-      "name": "Школа",
-      "kind": "fixed",
-      "link": "missions",
-      "dur": 300
+     "a": "school",
+     "start": "08:30"
     },
     {
-      "id": "lunch",
-      "icon": "🍲",
-      "name": "Обід",
-      "kind": "fixed",
-      "link": null,
-      "dur": 30
+     "a": "lunch",
+     "start": "14:00"
     },
     {
-      "id": "homework",
-      "icon": "📚",
-      "name": "Домашка",
-      "kind": "fixed",
-      "link": "missions",
-      "dur": 60
+     "a": "homework",
+     "start": "16:00"
     },
     {
-      "id": "english",
-      "icon": "🇬🇧",
-      "name": "Англійська",
-      "kind": "free",
-      "link": "english",
-      "dur": 15
+     "a": "dinner",
+     "start": "18:30"
     },
     {
-      "id": "math",
-      "icon": "🧮",
-      "name": "Математика",
-      "kind": "free",
-      "link": "training",
-      "dur": 15
+     "a": "shower",
+     "start": "20:00"
     },
     {
-      "id": "lab",
-      "icon": "🔬",
-      "name": "Лабораторія з татом",
-      "kind": "free",
-      "link": "lab",
-      "dur": 60
-    },
-    {
-      "id": "play",
-      "icon": "🧸",
-      "name": "Вільний час",
-      "kind": "free",
-      "link": null,
-      "dur": 60
-    },
-    {
-      "id": "outdoor",
-      "icon": "🌳",
-      "name": "Прогулянка",
-      "kind": "free",
-      "link": null,
-      "dur": 60
-    },
-    {
-      "id": "tablet",
-      "icon": "🎮",
-      "name": "Планшет, ігри",
-      "kind": "free",
-      "link": null,
-      "dur": 45
-    },
-    {
-      "id": "read",
-      "icon": "📖",
-      "name": "Читання",
-      "kind": "free",
-      "link": null,
-      "dur": 20
-    },
-    {
-      "id": "family",
-      "icon": "👨‍👩‍👦",
-      "name": "Час із сім'єю",
-      "kind": "free",
-      "link": null,
-      "dur": 60
-    },
-    {
-      "id": "dinner",
-      "icon": "🍽️",
-      "name": "Вечеря",
-      "kind": "fixed",
-      "link": null,
-      "dur": 30
-    },
-    {
-      "id": "shower",
-      "icon": "🛁",
-      "name": "Душ",
-      "kind": "fixed",
-      "link": null,
-      "dur": 20
-    },
-    {
-      "id": "sleep",
-      "icon": "😴",
-      "name": "Сон",
-      "kind": "fixed",
-      "link": null,
-      "dur": 0
+     "a": "sleep",
+     "start": "21:00"
     }
-  ],
-  "templates": [
+   ]
+  },
+  {
+   "id": "weekend",
+   "name": "Вихідний",
+   "days": [
+    6,
+    7
+   ],
+   "items": [
     {
-      "id": "school",
-      "name": "Шкільний день",
-      "days": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "items": [
-        {
-          "a": "wake",
-          "start": "07:00"
-        },
-        {
-          "a": "charge",
-          "start": "07:10"
-        },
-        {
-          "a": "breakfast",
-          "start": "07:30"
-        },
-        {
-          "a": "school",
-          "start": "08:30"
-        },
-        {
-          "a": "lunch",
-          "start": "14:00"
-        },
-        {
-          "a": "homework",
-          "start": "16:00"
-        },
-        {
-          "a": "dinner",
-          "start": "18:30"
-        },
-        {
-          "a": "shower",
-          "start": "20:00"
-        },
-        {
-          "a": "sleep",
-          "start": "21:00"
-        }
-      ]
+     "a": "wake",
+     "start": "08:30"
     },
     {
-      "id": "weekend",
-      "name": "Вихідний",
-      "days": [
-        6,
-        7
-      ],
-      "items": [
-        {
-          "a": "wake",
-          "start": "08:30"
-        },
-        {
-          "a": "charge",
-          "start": "08:40"
-        },
-        {
-          "a": "breakfast",
-          "start": "09:00"
-        },
-        {
-          "a": "lunch",
-          "start": "13:30"
-        },
-        {
-          "a": "dinner",
-          "start": "18:30"
-        },
-        {
-          "a": "shower",
-          "start": "20:00"
-        },
-        {
-          "a": "sleep",
-          "start": "21:00"
-        }
-      ]
+     "a": "charge",
+     "start": "08:40"
+    },
+    {
+     "a": "breakfast",
+     "start": "09:00"
+    },
+    {
+     "a": "lunch",
+     "start": "13:30"
+    },
+    {
+     "a": "dinner",
+     "start": "18:30"
+    },
+    {
+     "a": "shower",
+     "start": "20:00"
+    },
+    {
+     "a": "sleep",
+     "start": "21:00"
     }
-  ]
+   ]
+  }
+ ]
 }

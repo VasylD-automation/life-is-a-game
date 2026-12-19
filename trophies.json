@@ -1,0 +1,399 @@
+{
+ "version": 1,
+ "notes": "Додаткові кубки (довгі цілі). Кубок = метрика ≥ n; метрики обчислюються з логів у logic.js, окремих лічильників немає. coins: 0, бо кубок це гордість, а не заробіток (старі 10 кубків і кубки колекції лишаються з 20 🪙). Метрика, якої код ще не вміє рахувати, пропускається, кубок не показується. Новий кубок = рядок тут.",
+ "coins": 0,
+ "trophies": [
+  {
+   "id": "chk_250",
+   "icon": "✅",
+   "name": "Чвертьтисячник",
+   "metric": "checks_total",
+   "n": 250,
+   "desc": "250 галочок загалом"
+  },
+  {
+   "id": "chk_500",
+   "icon": "🎯",
+   "name": "Пів тисячі",
+   "metric": "checks_total",
+   "n": 500,
+   "desc": "500 галочок загалом"
+  },
+  {
+   "id": "chk_1000",
+   "icon": "🏆",
+   "name": "Тисяча галочок",
+   "metric": "checks_total",
+   "n": 1000,
+   "desc": "1000 галочок загалом"
+  },
+  {
+   "id": "charge_14",
+   "icon": "💪",
+   "name": "Два тижні зарядки",
+   "metric": "streak_charge",
+   "n": 14,
+   "desc": "14 днів зарядки поспіль"
+  },
+  {
+   "id": "charge_60",
+   "icon": "🔥",
+   "name": "Незламний",
+   "metric": "streak_charge",
+   "n": 60,
+   "desc": "60 днів зарядки поспіль"
+  },
+  {
+   "id": "charge_100",
+   "icon": "🌋",
+   "name": "Сотня ранків",
+   "metric": "streak_charge",
+   "n": 100,
+   "desc": "100 днів зарядки поспіль"
+  },
+  {
+   "id": "perfect_4",
+   "icon": "🗓️",
+   "name": "Місяць ідеальних тижнів",
+   "metric": "perfect_weeks",
+   "n": 4,
+   "desc": "4 ідеальні тижні"
+  },
+  {
+   "id": "perfect_12",
+   "icon": "👑",
+   "name": "Квартал без пропусків",
+   "metric": "perfect_weeks",
+   "n": 12,
+   "desc": "12 ідеальних тижнів"
+  },
+  {
+   "id": "xp_500",
+   "icon": "⭐",
+   "name": "500 досвіду",
+   "metric": "xp_total",
+   "n": 500,
+   "desc": "500 ⚔️📜⚙️ разом"
+  },
+  {
+   "id": "xp_2000",
+   "icon": "🌟",
+   "name": "2000 досвіду",
+   "metric": "xp_total",
+   "n": 2000,
+   "desc": "2000 ⚔️📜⚙️ разом"
+  },
+  {
+   "id": "xp_10000",
+   "icon": "💫",
+   "name": "10 000 досвіду",
+   "metric": "xp_total",
+   "n": 10000,
+   "desc": "10 000 ⚔️📜⚙️ разом"
+  },
+  {
+   "id": "bld_5",
+   "icon": "🏗️",
+   "name": "П'ятий рівень",
+   "metric": "building_max_level",
+   "n": 5,
+   "desc": "будь-яка будівля 5-го рівня"
+  },
+  {
+   "id": "bld_all_5",
+   "icon": "🏰",
+   "name": "Місто на п'ятому",
+   "metric": "building_min_level",
+   "n": 5,
+   "desc": "усі три будівлі 5-го рівня"
+  },
+  {
+   "id": "bld_all_7",
+   "icon": "🏯",
+   "name": "Місто на сьомому",
+   "metric": "building_min_level",
+   "n": 7,
+   "desc": "усі три будівлі 7-го рівня"
+  },
+  {
+   "id": "bld_all_10",
+   "icon": "🗽",
+   "name": "Три легенди",
+   "metric": "building_min_level",
+   "n": 10,
+   "desc": "усі три будівлі 10-го рівня"
+  },
+  {
+   "id": "tech_5",
+   "icon": "🔬",
+   "name": "Дослідник",
+   "metric": "techs_done",
+   "n": 5,
+   "desc": "5 відкриттів у дереві технологій"
+  },
+  {
+   "id": "tech_15",
+   "icon": "🧪",
+   "name": "Вчений",
+   "metric": "techs_done",
+   "n": 15,
+   "desc": "15 відкриттів"
+  },
+  {
+   "id": "tech_25",
+   "icon": "🧠",
+   "name": "Академік",
+   "metric": "techs_done",
+   "n": 25,
+   "desc": "усі 25 відкриттів"
+  },
+  {
+   "id": "veh_5",
+   "icon": "🚜",
+   "name": "Автопарк",
+   "metric": "vehicles_owned",
+   "n": 5,
+   "desc": "5 одиниць техніки"
+  },
+  {
+   "id": "veh_15",
+   "icon": "🚢",
+   "name": "Армада",
+   "metric": "vehicles_owned",
+   "n": 15,
+   "desc": "15 одиниць техніки"
+  },
+  {
+   "id": "veh_30",
+   "icon": "🛡️",
+   "name": "Велика армія",
+   "metric": "vehicles_owned",
+   "n": 30,
+   "desc": "30 одиниць техніки"
+  },
+  {
+   "id": "trips_5",
+   "icon": "🗺️",
+   "name": "Мандрівник",
+   "metric": "trips_total",
+   "n": 5,
+   "desc": "5 експедицій"
+  },
+  {
+   "id": "trips_25",
+   "icon": "🧭",
+   "name": "Дослідник земель",
+   "metric": "trips_total",
+   "n": 25,
+   "desc": "25 експедицій"
+  },
+  {
+   "id": "trips_100",
+   "icon": "🌍",
+   "name": "Навколо світу",
+   "metric": "trips_total",
+   "n": 100,
+   "desc": "100 експедицій"
+  },
+  {
+   "id": "trip_long",
+   "icon": "⏳",
+   "name": "Далека експедиція",
+   "metric": "longest_trip_days",
+   "n": 15,
+   "desc": "похід на 15 днів"
+  },
+  {
+   "id": "def_1",
+   "icon": "⚔️",
+   "name": "Перший захист",
+   "metric": "battles_won",
+   "n": 1,
+   "desc": "перша перемога в обороні"
+  },
+  {
+   "id": "def_5",
+   "icon": "🛡️",
+   "name": "Фортеця",
+   "metric": "battles_won",
+   "n": 5,
+   "desc": "5 перемог в обороні"
+  },
+  {
+   "id": "def_15",
+   "icon": "🏅",
+   "name": "Непробивний",
+   "metric": "battles_won",
+   "n": 15,
+   "desc": "15 перемог в обороні"
+  },
+  {
+   "id": "def_lv5",
+   "icon": "♟️",
+   "name": "Тактик",
+   "metric": "defense_level_won",
+   "n": 5,
+   "desc": "перемога над ворогом 5-го рівня"
+  },
+  {
+   "id": "def_lv10",
+   "icon": "♛",
+   "name": "Великий стратег",
+   "metric": "defense_level_won",
+   "n": 10,
+   "desc": "перемога над ворогом 10-го рівня"
+  },
+  {
+   "id": "def_clean",
+   "icon": "💎",
+   "name": "Чиста перемога",
+   "metric": "battles_clean_won",
+   "n": 1,
+   "desc": "перемога без втрати жодної фігури"
+  },
+  {
+   "id": "fac_3",
+   "icon": "🎭",
+   "name": "Знавець ворогів",
+   "metric": "factions_beaten",
+   "n": 3,
+   "desc": "перемоги над 3 різними арміями"
+  },
+  {
+   "id": "fac_5",
+   "icon": "🌐",
+   "name": "Усі армії",
+   "metric": "factions_beaten",
+   "n": 5,
+   "desc": "перемоги над усіма 5 арміями"
+  },
+  {
+   "id": "eng_50",
+   "icon": "🇬🇧",
+   "name": "50 слів",
+   "metric": "words_known",
+   "n": 50,
+   "desc": "50 англійських слів вивчено"
+  },
+  {
+   "id": "eng_250",
+   "icon": "📘",
+   "name": "250 слів",
+   "metric": "words_known",
+   "n": 250,
+   "desc": "250 слів"
+  },
+  {
+   "id": "eng_567",
+   "icon": "🗣️",
+   "name": "Усі слова",
+   "metric": "words_known",
+   "n": 567,
+   "desc": "усі слова зі списку"
+  },
+  {
+   "id": "eng_1000",
+   "icon": "🎓",
+   "name": "Тисяча слів",
+   "metric": "words_known",
+   "n": 1000,
+   "desc": "1000 слів"
+  },
+  {
+   "id": "math_100",
+   "icon": "🧮",
+   "name": "100 задач",
+   "metric": "math_solved",
+   "n": 100,
+   "desc": "100 розв'язаних задач"
+  },
+  {
+   "id": "math_500",
+   "icon": "➗",
+   "name": "500 задач",
+   "metric": "math_solved",
+   "n": 500,
+   "desc": "500 розв'язаних задач"
+  },
+  {
+   "id": "lab_5",
+   "icon": "⚡",
+   "name": "П'ять дослідів",
+   "metric": "lab_done",
+   "n": 5,
+   "desc": "5 місій у Лабораторії"
+  },
+  {
+   "id": "lab_all",
+   "icon": "🤖",
+   "name": "Майстер Лабораторії",
+   "metric": "lab_done",
+   "n": 16,
+   "desc": "усі 16 місій у Лабораторії"
+  },
+  {
+   "id": "read_days_10",
+   "icon": "📖",
+   "name": "10 днів читання",
+   "metric": "reading_days",
+   "n": 10,
+   "desc": "10 днів читання"
+  },
+  {
+   "id": "read_days_50",
+   "icon": "📚",
+   "name": "50 днів читання",
+   "metric": "reading_days",
+   "n": 50,
+   "desc": "50 днів читання"
+  },
+  {
+   "id": "read_hours_5",
+   "icon": "⏱️",
+   "name": "5 годин читання",
+   "metric": "reading_minutes",
+   "n": 300,
+   "desc": "5 годин читання"
+  },
+  {
+   "id": "read_hours_20",
+   "icon": "🕰️",
+   "name": "20 годин читання",
+   "metric": "reading_minutes",
+   "n": 1200,
+   "desc": "20 годин читання"
+  },
+  {
+   "id": "retell_5",
+   "icon": "🎤",
+   "name": "Розповідач",
+   "metric": "retells_total",
+   "n": 5,
+   "desc": "5 розповідей про прочитане"
+  },
+  {
+   "id": "plan_7",
+   "icon": "🗓️",
+   "name": "Планувальник",
+   "metric": "plan_days",
+   "n": 7,
+   "desc": "запланував 7 днів"
+  },
+  {
+   "id": "ask_10",
+   "icon": "💬",
+   "name": "Допитливий",
+   "metric": "advisor_questions",
+   "n": 10,
+   "desc": "10 запитань радникові"
+  },
+  {
+   "id": "ask_50",
+   "icon": "🔭",
+   "name": "Невгамовний питальник",
+   "metric": "advisor_questions",
+   "n": 50,
+   "desc": "50 запитань радникові"
+  }
+ ]
+}
