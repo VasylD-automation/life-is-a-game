@@ -344,7 +344,7 @@ label { font-size: .9em; }
 .shelf { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding: 14px 14px 22px; margin-bottom: 8px; border-radius: 14px;
   background: linear-gradient(transparent calc(100% - 16px), #8d5a32 calc(100% - 16px)), rgba(255, 248, 235, .9); box-shadow: 0 4px 12px rgba(0,0,0,.12); }
 .book { width: 150px; min-height: 190px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 10px 8px;
-  border-radius: 6px 12px 12px 6px; background: hsl(var(--h) 70% 88%); box-shadow: inset 8px 0 0 hsl(var(--h) 55% 55%), 0 4px 8px rgba(0,0,0,.15); animation: pop .4s ease-out; }
+  border-radius: 6px 12px 12px 6px; background: linear-gradient(90deg, hsl(var(--h) 45% 72%), hsl(var(--h) 70% 88%) 14px); box-shadow: 0 4px 8px rgba(0,0,0,.15); animation: pop .4s ease-out; }
 .book b { font-size: 15px; line-height: 1.2; word-break: break-word; }
 .book small { opacity: .75; font-size: 12px; }
 .book button { min-height: 64px; margin-top: auto; }
