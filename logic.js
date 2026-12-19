@@ -590,3 +590,10 @@ export function readingState(books, reading, cfg, today) {
   return { days, done, branch, xp: days.size * cfg.settings.xpPerReadingDay, readToday: days.has(today),
     trophies: Object.fromEntries(cfg.trophies.map(t => [t.id, done >= t.count])) };
 }
+
+// ---------- Ask the advisor (worker/): page-memory history, request body, a record for parents ----------
+export const CHAT_KEEP = 6, CHAT_REC_MAX = 600;
+export const chatTrim = msgs => msgs.slice(-CHAT_KEEP);
+export const chatBody = (advisor, msgs) => ({ advisor, messages: chatTrim(msgs).map(({ role, content }) => ({ role, content })) });
+export const chatRecord = (day, advisor, q, a, at) => ({ day, advisor, q: String(q).slice(0, CHAT_REC_MAX), a: String(a).slice(0, CHAT_REC_MAX), at });
+export const chatError = status => status === 429 ? 'На сьогодні питань досить, завтра спитаєш ще 🌙' : 'Радник зараз недоступний 🙈';

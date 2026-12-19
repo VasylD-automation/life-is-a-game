@@ -354,3 +354,18 @@ label { font-size: .9em; }
 .rdays span { display: flex; flex-direction: column; align-items: center; padding: 4px; border-radius: 8px; background: #eee; font-size: 11px; }
 .rdays span.on { background: #a5d6a7; }
 @media (prefers-reduced-motion: reduce) { .readbtn { animation: none; } }
+
+/* ---------- Ask the advisor: chat bubbles ---------- */
+.chatlog { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; padding: 12px; border-radius: 18px; background: rgba(255, 253, 246, .92); min-height: 140px; }
+.bubble { max-width: 85%; padding: 12px 16px; border-radius: 18px; font-size: 20px; line-height: 1.35; animation: pop .35s ease-out; position: relative; }
+.bubble.me { align-self: flex-end; background: #c8e6c9; border-bottom-right-radius: 4px; }
+.bubble.adv { align-self: flex-start; background: #fff; border-bottom-left-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.bubble.err { align-self: center; background: #fff3e0; }
+.bubble.thinking { opacity: .7; }
+.bubble .sayb { min-width: 64px; min-height: 64px; margin-left: 6px; vertical-align: middle; }
+.askrow { display: flex; gap: 10px; align-items: stretch; }
+.askrow textarea { flex: 1 1 auto; width: auto; min-width: 0; font-size: 20px; border-radius: 16px; padding: 12px; min-height: 64px; }
+.askrow button { flex: 0 0 auto; width: auto; min-width: 64px; min-height: 64px; margin: 0; }
+.askrow button.on { animation: rtnow 1s ease-in-out infinite; background: #ffcdd2; }
+.advpick button { min-height: 64px; font-size: 18px; }
+.chatrow { flex-direction: column; align-items: flex-start; }

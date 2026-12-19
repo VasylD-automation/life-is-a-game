@@ -1,5 +1,6 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError } from './logic.js';
+import { AI_URL } from './ai-config.js';
 import { setup, legalMoves, makeMove, status, inCheck, bestMove } from './chess.js';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -11,7 +12,7 @@ const papp = DEMO ? app : fb.initializeApp(firebaseConfig, 'parent');
 const pauth = fb.getAuth(papp), pdbSecondary = fb.getFirestore(papp);
 const [catalog, dreamLib, honorLib, mathCfg, engCfg, exCfg, defCfg, labCfg, rtCfg, finCfg, readCfg] = await Promise.all(['catalog.json', 'dreams.json', 'honor.json', 'math.json', 'english.json', 'expeditions.json', 'defense.json', 'lab.json', 'routine.json', 'finance.json', 'reading.json'].map(u => fetch(u).then(r => r.json())));
 
-const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), battles: {}, repairs: {}, game: null, lab: {}, labTrack: null, labM: null, plans: {}, rtPrefs: null, rtDay: 'today', rtSel: null, rtEdit: null, rtOv: null, fhonor: {}, wallet: {}, jarPrefs: null, jarGoal: null, finTab: 'principles', books: {}, reading: {}, role: null, user: null,
+const S = { screen: 'base', kid: null, habits: {}, log: {}, spend: [], inventory: {}, dreams: {}, honor: {}, honorOpen: new Set(), math: {}, ms: null, words: {}, english: {}, es: null, bank: {}, yard: null, spark: null, trips: {}, tp: null, seenTrips: new Set(), battles: {}, repairs: {}, game: null, lab: {}, labTrack: null, labM: null, plans: {}, rtPrefs: null, rtDay: 'today', rtSel: null, rtEdit: null, rtOv: null, fhonor: {}, wallet: {}, jarPrefs: null, jarGoal: null, finTab: 'principles', books: {}, reading: {}, chats: {}, chat: { adv: null, msgs: [], busy: false, err: '', left: null }, role: null, user: null,
   kidId: KID_ID, parentUser: null, parentOpen: false, shopTab: 'hero', dreamCat: 'transport', hint: 0, ptab: 'today' };
 let C = null, U = null; // computed state + unlocks
 if (DEMO) window.S = S; // ?demo: lets you set up a position from the console
@@ -135,6 +136,7 @@ fb.onAuthStateChanged(auth, async user => {
     fb.onSnapshot(kcol(db, 'wallet'), asMap('wallet')),
     fb.onSnapshot(kcol(db, 'books'), asMap('books')),
     fb.onSnapshot(kcol(db, 'reading'), asMap('reading')),
+    fb.onSnapshot(kcol(db, 'chat'), asMap('chats')),
     fb.onSnapshot(kref(db, 'prefs', 'jars'), s => { S.jarPrefs = s.data() || null; render(); }),
     fb.onSnapshot(kref(db, 'prefs', 'jarGoal'), s => { S.jarGoal = s.data() || null; render(); }),
     fb.onSnapshot(kref(db, 'prefs', 'routine'), s => { S.rtPrefs = s.data() || null; render(); }),
@@ -197,7 +199,7 @@ function draw() {
     <span class="res" id="r-sila">⚔️ ${C.xp.sila}</span><span class="res" id="r-rozum">📜 ${C.xp.rozum}</span><span class="res" id="r-inzh">⚙️ ${C.xp.inzh}</span>
     <span class="res coin" id="r-coins">🪙 ${C.coins}</span><span class="res">🦸 ${C.heroLevel}</span>
     ${sila ? `<span class="res">🔥 ${sila.cur}${sila.shield ? ' 🛡️' : ''}</span>` : ''}<span class="res">⭐ ${C.stars}</span>`;
-  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['math', '🧮', 'Тренування'], ['english', '🇬🇧', 'Англійська'], ['books', '📚', 'Книжки'], ['map', '🗺️', 'Експедиції'], ['defense', '🛡️', 'Оборона'], ['trophies', '🏆', 'Кубки'], ['routine', '🗓️', 'Розпорядок'], ['lab', '🔬', 'Лабораторія'], ['tech', '🔬', 'Технології'],
+  const nav = [['base', '🏠', 'База'], ['today', '✅', 'Сьогодні'], ['math', '🧮', 'Тренування'], ['english', '🇬🇧', 'Англійська'], ['books', '📚', 'Книжки'], ['ask', '💬', 'Спитай'], ['map', '🗺️', 'Експедиції'], ['defense', '🛡️', 'Оборона'], ['trophies', '🏆', 'Кубки'], ['routine', '🗓️', 'Розпорядок'], ['lab', '🔬', 'Лабораторія'], ['tech', '🔬', 'Технології'],
     ['shop', '🛒', 'Магазин'], ['hero', '🦸', 'Герой'], ['dreams', '🌈', 'Мрії'], ['finance', '💰', 'Фінанси'], ['honor', '🛡️', 'Кодекс'], ['parent', '👨', 'Тато']];
   const left = C.todayHabits.filter(h => !h.needsParent && !S.log[today()]?.[h.id]).length;
   $('#nav').innerHTML = nav.map(([id, i, t]) => `<button class="${S.screen === id ? 'on' : ''}" data-a="go" data-v="${id}">${i}<small>${t}</small>${id === 'today' && left ? `<b class="badge">${left}</b>` : ''}</button>`).join('');
@@ -232,6 +234,7 @@ const SCREENS = {
       <button class="big go" data-a="go" data-v="defense">🛡️ Оборона</button>
       <button class="big go" data-a="go" data-v="routine">🗓️ Розпорядок дня</button>
       <button class="big go" data-a="go" data-v="finance">💰 Фінанси</button>
+      <button class="big go" data-a="go" data-v="ask">💬 Спитай радника</button>
       <button class="big ghost" data-a="show">📸 Показати друзям</button>
     </section>`;
   },
@@ -305,6 +308,7 @@ const SCREENS = {
   routine: routineScreen,
   finance: financeScreen,
   books: booksScreen,
+  ask: askScreen,
   finds: findsScreen,
   bank: bankScreen,
   honor() {
@@ -769,6 +773,46 @@ function booksParent() {
       <button class="ghost" data-a="bookDel" data-v="${b.id}">🗑️</button></div>`).join('') || '<p>Книжок ще немає</p>'}`;
 }
 
+// ---------- Ask the advisor (worker/, Socratic method): no rewards, every pair is saved for parents ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const chatAdv = () => S.chat.adv || (ADVISORS.includes(S.kid.advisors?.academy) ? S.kid.advisors.academy : ADVISORS[1]);
+const sayUk = text => { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'uk-UA'; speechSynthesis.speak(u); };
+function askScreen() {
+  if (!AI_URL) return `<div class="center"><div class="logo">😴</div><p class="msg">Радник ще спить. Спитай пізніше!</p></div>`;
+  const c = S.chat, adv = chatAdv();
+  return `<h2>💬 Спитай радника</h2>
+    <div class="chips advpick">${ADVISORS.map(n => `<button class="${n === adv ? 'on' : ''}" data-a="chatAdv" data-v="${n}">🧑 ${n}</button>`).join('')}</div>
+    <div class="chatlog">${c.msgs.map((m, i) => `<div class="bubble ${m.role === 'user' ? 'me' : 'adv'}">${m.role === 'user' ? '' : `<b>${esc(m.adv || adv)}:</b> `}${esc(m.content)}
+      ${m.role === 'assistant' ? `<button class="sayb" data-a="chatSay" data-v="${i}" aria-label="Озвучити">🔊</button>` : ''}</div>`).join('')
+      || `<p class="hint">Спитай про техніку, природу, історію, числа чи гроші. ${esc(adv)} допоможе додуматись самому 🧠</p>`}
+      ${c.busy ? `<div class="bubble adv thinking">${esc(adv)} думає… 🤔</div>` : ''}${c.err ? `<div class="bubble err">${esc(c.err)}</div>` : ''}</div>
+    <div class="askrow"><textarea id="chatQ" maxlength="300" rows="2" placeholder="Твоє запитання…">${esc(c.draft || '')}</textarea>
+      ${SR ? '<button class="big" data-a="chatMic" aria-label="Сказати голосом">🎤</button>' : ''}
+      <button class="big go" data-a="chatSend" ${c.busy ? 'disabled' : ''}>➤ Спитати</button></div>
+    ${c.msgs.length ? '<button class="ghost" data-a="chatNew">🔄 Нова розмова</button>' : ''}${c.left != null ? ` <small class="hint">Ще запитань сьогодні: ${c.left}</small>` : ''}`;
+}
+async function askAdvisor(q) {
+  const c = S.chat, adv = chatAdv(), prev = c.msgs;
+  c.msgs = chatTrim([...c.msgs, { role: 'user', content: q }]); c.busy = true; c.err = ''; render();
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(AI_URL, { method: 'POST', signal: ctl.signal,
+      headers: { 'Authorization': 'Bearer ' + await S.user.getIdToken(), 'Content-Type': 'application/json' }, body: JSON.stringify(chatBody(adv, c.msgs)) });
+    if (!r.ok) throw { status: r.status };
+    const { text, left } = await r.json();
+    if (!text) throw { status: 0 };
+    c.msgs = chatTrim([...c.msgs, { role: 'assistant', content: text, adv }]); c.left = left ?? null; sound([660, 880]);
+    fb.setDoc(kref(db, 'chat', crypto.randomUUID()), chatRecord(today(), adv, q, text, iso())).catch(e => console.warn('chat log', e));
+  } catch (e) {
+    c.msgs = prev; c.err = chatError(e?.status); c.draft = q; sound(SND.no); // history as before the question; the question goes back into the box
+  } finally { clearTimeout(timer); c.busy = false; render(); }
+}
+function chatParent() {
+  const list = Object.entries(S.chats).map(([id, x]) => ({ id, ...x })).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 30);
+  return list.map(x => `<div class="prow chatrow"><small>${esc(x.day)} · 🧑 ${esc(x.advisor)}</small><div>❓ <b>${esc(x.q)}</b></div><div>💬 ${esc(x.a)}</div>
+    <button class="ghost" data-a="chatDel" data-v="${x.id}">🗑️</button></div>`).join('') || '<p>Розмов ще не було</p>';
+}
+
 // ---------- Bank (catalog.bank): deposits grow every week; everything is computed from kids/{kidId}/bank ----------
 const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
 const dayName = s => `${+s.slice(8)} ${MONTHS[+s.slice(5, 7) - 1]}`;
@@ -1026,7 +1070,7 @@ function checkCelebrations() {
 
 // ---------- parent panel ----------
 function parentScreen() {
-  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', english: '🇬🇧 Англійська', lab: '🔬 Лабораторія', routine: '🗓️ Розпорядок', finance: '💰 Фінанси', books: '📚 Книжки', spend: '🪙 Гроші' };
+  const tabs = { today: '✅ Підтвердити', history: '📅 Історія', habits: '🎯 Звички', dreams: '🌈 Мрії', honor: '🛡️ Кодекс', english: '🇬🇧 Англійська', lab: '🔬 Лабораторія', routine: '🗓️ Розпорядок', finance: '💰 Фінанси', books: '📚 Книжки', chat: '💬 Розмови', spend: '🪙 Гроші' };
   const body = {
     today() {
       const t = today();
@@ -1092,6 +1136,7 @@ function parentScreen() {
     routine: routineParent,
     finance: finParent,
     books: booksParent,
+    chat: chatParent,
     spend() {
       const SRC = { habits: '✅ Звички', math: '🧮 Математика', english: '🇬🇧 Англійська', bank: '🏦 Відсотки', trips: '🗺️ Походи', defense: '🛡️ Оборона', trophies: '🏆 Кубки' };
       const wk = weeklyEarnings(calcInput());
@@ -1352,6 +1397,24 @@ const A = {
       .then(() => { sound(SND.fanfare); confetti(30); toast(`🧭 ${itemName(it)} вирушає! Повернеться ${whenBack(days)}`); }).catch(e => toast('⚠️ ' + e.message));
     S.tp = null; closeModal();
   },
+  chatAdv(d) { S.chat.adv = d.v; sound([620]); render(); },
+  chatSend() {
+    const q = $('#chatQ').value.trim().slice(0, 300);
+    if (!q) return toast('Напиши запитання ✏️');
+    if (!S.chat.busy) { S.chat.draft = ''; askAdvisor(q); }
+  },
+  chatMic(_d, el) {
+    const rec = new SR(); rec.lang = 'uk-UA'; rec.interimResults = false;
+    rec.onresult = e => { S.chat.draft = $('#chatQ').value = e.results[0][0].transcript; };
+    rec.onend = () => el.classList.remove('on');
+    rec.onerror = () => toast('🎤 Не почув. Спробуй ще раз');
+    el.classList.add('on'); rec.start(); sound([880]);
+  },
+  chatSay(d) { sayUk(S.chat.msgs[+d.v]?.content || ''); },
+  chatNew() { S.chat = { ...S.chat, msgs: [], err: '' }; window.speechSynthesis?.cancel(); render(); },
+  chatDel(d) {
+    if (confirm('Видалити цю розмову?')) fb.deleteDoc(fb.doc(pdb(), 'kids', S.kidId, 'chat', d.v)).catch(e => toast('⚠️ ' + e.message));
+  },
   bookAdd() {
     modal(`<h2>＋ Книжка</h2><input id="bkTitle" placeholder="Як називається?" maxlength="80"><input id="bkAuthor" placeholder="Автор (можна не писати)" maxlength="80">
       <div class="chips">${readCfg.covers.map((c, n) => `<button class="${n ? '' : 'on'}" data-a="honorIcon" data-v="${c}">${c}</button>`).join('')}</div>
@@ -1598,6 +1661,7 @@ document.addEventListener('click', e => {
   e.preventDefault();
   A[el.dataset.a]?.(el.dataset, el);
 });
+document.addEventListener('input', e => { if (e.target.id === 'chatQ') S.chat.draft = e.target.value; }); // survive re-renders from snapshots
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'engNew') return fb.setDoc(fb.doc(pdb(), 'kids', S.kidId, 'prefs', 'english'), { newPerDay: +el.value }).then(() => toast(`✨ ${el.value} нових слів на день`)).catch(err => toast('⚠️ ' + err.message));

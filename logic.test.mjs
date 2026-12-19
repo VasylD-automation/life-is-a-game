@@ -400,3 +400,18 @@ console.log('math ok');
   assert.equal(L.clipTitle(' Пес Мані '), 'Пес Мані');
   console.log('reading ok');
 }
+{
+  const L = await import('./logic.js');
+  const msgs = [...Array(9)].map((_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'm' + i, extra: 1 }));
+  assert.deepEqual(L.chatTrim(msgs).map(m => m.content), ['m3', 'm4', 'm5', 'm6', 'm7', 'm8']);
+  const body = L.chatBody('Матвій', msgs);
+  assert.equal(body.advisor, 'Матвій');
+  assert.equal(body.messages.length, 6);
+  assert.deepEqual(body.messages[5], { role: 'user', content: 'm8' }); // no extra fields leave the page
+  assert.deepEqual(Object.keys(L.chatRecord('2026-12-19', 'Давид', 'q', 'a', 't')), ['day', 'advisor', 'q', 'a', 'at']);
+  const r = L.chatRecord('2026-12-19', 'Давид', 'я'.repeat(700), 'б'.repeat(900), 't');
+  assert.ok(r.q.length === 600 && r.a.length === 600);
+  assert.match(L.chatError(429), /завтра/);
+  assert.match(L.chatError(401), /недоступний/) && assert.match(L.chatError(500), /недоступний/);
+  console.log('chat ok');
+}

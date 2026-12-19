@@ -2,7 +2,7 @@ rules_version = '2';
 // «Життя — це гра»: SPEC.md §9.
 // Батько — повний доступ. Мама: створи в консолі users/{її UID} = { role: "parent", kidId: "mark" }.
 // Дитина: читає свою базу; пише лише log за СЬОГОДНІ (по одній місії без needsParent), inventory, spend (тільки нові),
-// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні), bank (вклад за сьогодні й одне закриття), trips (похід за сьогодні й одне повернення), battles (один бій на тиждень, за сьогодні), repairs (ремонт підбитої техніки за сьогодні), lab (запит «хочу» і «є вдома» за сьогодні; «виконано» ставить батько), plan (свій розпорядок на сьогодні й завтра), wallet (лише перекласти в «Збираю» за сьогодні), financeHonor (⭐ і свої фінансові принципи), prefs/jarGoal (мрія для «Збираю»), books (нова книжка «читаю», «дочитав»), reading (день читання за сьогодні) та імена/костюм/емблему в kids/{kidId}.
+// dreams (без статусів, які ставлять батьки), honor (⭐ і свої принципи), math (лише нові результати за сьогодні), words (стан карток англійської), english (заняття за сьогодні), bank (вклад за сьогодні й одне закриття), trips (похід за сьогодні й одне повернення), battles (один бій на тиждень, за сьогодні), repairs (ремонт підбитої техніки за сьогодні), lab (запит «хочу» і «є вдома» за сьогодні; «виконано» ставить батько), plan (свій розпорядок на сьогодні й завтра), wallet (лише перекласти в «Збираю» за сьогодні), financeHonor (⭐ і свої фінансові принципи), prefs/jarGoal (мрія для «Збираю»), books (нова книжка «читаю», «дочитав»), reading (день читання за сьогодні), chat (розмова з радником за сьогодні) та імена/костюм/емблему в kids/{kidId}.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -180,6 +180,14 @@ service cloud.firestore {
       match /reading/{id} {
         allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['bookId', 'day', 'at'])
           && request.resource.data.bookId is string && isToday(request.resource.data.day);
+      }
+
+      // Ask the advisor: every question/answer pair is logged for parents; the kid only adds today's. Deleting is for parents.
+      match /chat/{id} {
+        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['day', 'advisor', 'q', 'a', 'at'])
+          && isToday(request.resource.data.day) && request.resource.data.advisor is string && request.resource.data.advisor.size() <= 40
+          && request.resource.data.q is string && request.resource.data.q.size() <= 600
+          && request.resource.data.a is string && request.resource.data.a.size() <= 600 && request.resource.data.at is string;
       }
 
       // Bank: the kid opens a deposit only for today and closes it once (closedDay = today, nothing else changes). Deleting is for parents.
