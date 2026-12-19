@@ -331,9 +331,9 @@ label { font-size: .9em; }
 
 /* ---------- Finances: three jars ---------- */
 .jars { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 12px 0; }
-.jar { background: #fffdf6; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
-  box-shadow: 0 6px 16px rgba(0,0,0,.12); border-top: 8px solid #ffb300; animation: pop .4s ease-out; }
-.jar.j-save { border-top-color: #ec407a; } .jar.j-spend { border-top-color: #42a5f5; } .jar.j-share { border-top-color: #66bb6a; }
+.jar { --c: #fff3c4; background: linear-gradient(#fffdf6, var(--c)); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  box-shadow: 0 6px 16px rgba(0,0,0,.12); animation: pop .4s ease-out; }
+.jar.j-save { --c: #fde1ea; } .jar.j-spend { --c: #dcecfd; } .jar.j-share { --c: #def3df; }
 .jar .jicon { font-size: 72px; line-height: 1; }
 .jar big { font-size: 34px; font-weight: 800; }
 .jar small { opacity: .7; }
