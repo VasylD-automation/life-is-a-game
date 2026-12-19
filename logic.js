@@ -9,6 +9,7 @@ export const levelOf = xp => LEVELS.filter(t => xp >= t).length;
 export const nextLevelXp = xp => LEVELS.find(t => t > xp) ?? null;
 
 const pad = n => String(n).padStart(2, '0');
+export const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
 export const ymd = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const addDays = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + n); return ymd(d); };
 export const weekday = s => new Date(s + 'T12:00').getDay() || 7; // 1 = Mon … 7 = Sun
@@ -727,6 +728,31 @@ export function legoState(builds, cfg) {
   const open = new Set(levels.filter((l, i) => !i || doneIn(levels[i - 1]) >= s.unlockNextLevelAfter));
   return { done, open, passed, doneIn,
     xp: [...done].reduce((a, id) => a + task[id].xp, 0) + Object.values(freeWeeks).reduce((a, n) => a + n, 0) * s.freeBuild.xp };
+}
+
+// ---------- Advisor notices growth: once a day the app sends up to 5 positive facts from the last 28 days ----------
+const GROWTH_BRANCH = { sila: 'Сила', rozum: 'Розум', inzh: 'Інженер' };
+// input = compute's input; '' when there is nothing to be proud of. Only positive, non-zero facts; no comparisons, nothing about misses.
+export function growthFacts(input, today = ymd()) {
+  const from28 = addDays(today, -27), from14 = addDays(today, -13), C = compute({ ...input, today });
+  const sila = Object.entries(input.habits || {}).filter(([id, h]) => h.branch === 'sila' && !h.weekly && !RETIRED_HABITS.includes(id));
+  const charge = Object.entries(input.log || {}).filter(([d, e]) => d >= from14 && d <= today && sila.some(([id, h]) => counted(e?.[id], h))).length;
+  const books = Object.values(input.books || {}).filter(b => b.status === 'done' && b.doneDay >= from28 && b.doneDay <= today).length;
+  const lego = (input.builds || []).filter(b => b.confirmedBy && b.day >= from28 && b.day <= today).length;
+  const minutes = (input.reading || []).filter(r => r.day >= from28 && r.day <= today).reduce((a, r) => a + (r.minutes || 0), 0);
+  const [br, lvl] = Object.entries(BRANCH_BUILDING).map(([k, b]) => [k, C.lv[b] || 0]).sort((x, y) => y[1] - x[1])[0];
+  const bank = C.bank?.inBank || 0;
+  const facts = [
+    charge && `зарядка ${charge} ${plural(charge, 'день', 'дні', 'днів')} з 14`,
+    books && `прочитав ${books} ${plural(books, 'книжку', 'книжки', 'книжок')}`,
+    lego && `збудував ${lego} ${plural(lego, 'модель', 'моделі', 'моделей')} LEGO`,
+    minutes && `читав ${minutes} ${plural(minutes, 'хвилину', 'хвилини', 'хвилин')}`,
+    lvl > 1 && `${GROWTH_BRANCH[br]}: рівень ${lvl}`,
+    bank && `у банку ${bank} 🪙`,
+  ].filter(Boolean).slice(0, 5);
+  let out = '';
+  for (const f of facts) if ((out ? out.length + 2 : 0) + f.length <= 300) out += (out ? '; ' : '') + f;
+  return out;
 }
 
 // ---------- Ask the advisor (worker/): page-memory history, request body, a record for parents ----------

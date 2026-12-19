@@ -611,3 +611,25 @@ console.log('math ok');
   assert.equal(L.joinSpeechMax(1500, 'а'.repeat(1000), 'б'.repeat(1000)).length, 1500);
   console.log('retell ok');
 }
+
+// ---------- Advisor notices growth ----------
+{
+  const L = await import('./logic.js');
+  const all = [1, 2, 3, 4, 5, 6, 7], today = '2026-12-19';
+  const habits = { morning: { branch: 'sila', xp: 15, days: all }, hw: { branch: 'inzh', xp: 20, days: all } };
+  const log = Object.fromEntries([...Array(10)].map((_, i) => [L.addDays(today, -i), { morning: { at: 1 }, hw: { at: 1 } }]));
+  log['2026-11-01'] = { morning: { at: 1 } }; // older than 14 days: not in «з 14»
+  const books = { a: { status: 'done', doneDay: '2026-12-10' }, b: { status: 'done', doneDay: '2026-10-01' }, c: { status: 'reading' } };
+  const builds = [{ taskId: 't1', day: '2026-12-12', confirmedBy: 'p' }, { taskId: 't2', day: '2026-12-13' }];
+  const g = L.growthFacts({ habits, log, kid: { startDate: '2026-11-01' }, books, builds, reading: [{ bookId: 'a', day: '2026-12-15', minutes: 30 }] }, today);
+  assert.ok(g.includes('зарядка 10 днів з 14') && g.includes('прочитав 1 книжку') && g.includes('збудував 1 модель LEGO') && g.includes('читав 30 хвилин'), g);
+  assert.ok(g.split('; ').length <= 5 && g.length <= 300);
+  assert.equal(L.growthFacts({ habits, log: {}, kid: { startDate: today } }, today), ''); // nothing yet = ''
+  assert.equal(L.growthFacts({ habits: {}, log: {} }, today), '');
+  const word = /(^|[^а-яіїєґ'])(не|давно|пропущ\S*|пропустив)([^а-яіїєґ']|$)/i;
+  assert.ok(!word.test(g), g);
+  // long values still fit in 300
+  const big = L.growthFacts({ habits, log, kid: { startDate: '2026-11-01' }, books, builds, reading: [{ day: today, minutes: 123456789 }] }, today);
+  assert.ok(big.length <= 300);
+  console.log('growth ok');
+}

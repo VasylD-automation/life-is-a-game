@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, planCoinDays, planOwnCount, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, joinSpeechMax, retellList, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, planCoinDays, planOwnCount, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, joinSpeechMax, growthFacts, plural, retellList, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
 import { AI_URL } from './ai-config.js';
 import { setup, legalMoves, makeMove, status, inCheck, bestMove, sqName } from './chess.js';
 
@@ -24,7 +24,6 @@ const kref = (d, ...p) => fb.doc(d, 'kids', S.kidId, ...p);
 const kcol = (d, ...p) => fb.collection(d, 'kids', S.kidId, ...p);
 const pdb = () => S.role === 'parent' ? db : pdbSecondary;
 const puid = () => S.role === 'parent' ? S.user.uid : S.parentUser?.uid;
-const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
 const BR = { sila: { icon: '⚔️', name: 'Сила', b: 'barracks' }, rozum: { icon: '📜', name: 'Розум', b: 'academy' }, inzh: { icon: '⚙️', name: 'Інженер', b: 'workshop' } };
 const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 const SHOP_TABS = { hero: ['🦸', 'Герой', ['outfit', 'gadget']], vehicle: ['🚜', 'Техніка', ['vehicle']], farm: ['🐔', 'Ферма', ['farm']], decor: ['🌳', 'Декор', ['decor']] };
@@ -999,10 +998,13 @@ async function askAdvisor(q) {
   const c = S.chat, adv = chatAdv(), prev = c.msgs;
   c.msgs = chatTrim([...c.msgs, { role: 'user', content: q }]); c.busy = true; c.err = ''; render();
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+  // Once a day (first question on this device) the kid's request carries what he has grown in; never for dad
+  let growth = ''; try { if (S.role === 'child' && localStorage.growthDay !== today()) growth = growthFacts(calcInput(), today()); } catch { }
   try {
     const r = await fetch(AI_URL, { method: 'POST', signal: ctl.signal,
-      headers: { 'Authorization': 'Bearer ' + await S.user.getIdToken(), 'Content-Type': 'application/json' }, body: JSON.stringify(chatBody(adv, c.msgs, c.book?.title)) });
+      headers: { 'Authorization': 'Bearer ' + await S.user.getIdToken(), 'Content-Type': 'application/json' }, body: JSON.stringify({ ...chatBody(adv, c.msgs, c.book?.title), ...(growth ? { growth } : {}) }) });
     if (!r.ok) throw { status: r.status };
+    if (growth) try { localStorage.growthDay = today(); } catch { }
     const { text, left } = await r.json();
     if (!text) throw { status: 0 };
     c.msgs = chatTrim([...c.msgs, { role: 'assistant', content: text, adv }]); c.left = left ?? null; sound([660, 880]);
