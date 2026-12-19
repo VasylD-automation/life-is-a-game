@@ -8,7 +8,7 @@
   "planAheadDays": 7,
   "kidEditsAll": true,
   "planCoins": 2,
-  "planMinItems": 3,
+  "planMinItems": 2,
   "planByHour": "09:00",
   "planMaxDaysPerWeek": 7
  },
