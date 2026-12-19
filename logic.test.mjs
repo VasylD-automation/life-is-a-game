@@ -193,10 +193,10 @@ console.log('math ok');
     bank: [{ amount: 100, day: '2026-12-01' }], bankCfg: cat.bank };
   const w = weeklyEarnings(input);
   assert.deepEqual(w.map(x => x.start), ['2026-12-21', '2026-12-14', '2026-12-07', '2026-11-30']);
-  assert.deepEqual(w[0].by, { habits: 0, math: 0, english: 15, bank: 5, trips: 0, defense: 0, trophies: 0 });
-  assert.deepEqual(w[1].by, { habits: 10, math: 15 + add10, english: 0, bank: 5, trips: 0, defense: 0, trophies: 0 });
-  assert.deepEqual(w[2].by, { habits: 20, math: 0, english: 0, bank: 5, trips: 0, defense: 0, trophies: 40 }); // «first» + «first interest»
-  assert.deepEqual(w[3].by, { habits: 0, math: 0, english: 0, bank: 0, trips: 0, defense: 0, trophies: 20 }); // «first deposit»
+  assert.deepEqual(w[0].by, { habits: 0, math: 0, english: 15, bank: 5, trips: 0, defense: 0, plan: 0, trophies: 0 });
+  assert.deepEqual(w[1].by, { habits: 10, math: 15 + add10, english: 0, bank: 5, trips: 0, defense: 0, plan: 0, trophies: 0 });
+  assert.deepEqual(w[2].by, { habits: 20, math: 0, english: 0, bank: 5, trips: 0, defense: 0, plan: 0, trophies: 40 }); // «first» + «first interest»
+  assert.deepEqual(w[3].by, { habits: 0, math: 0, english: 0, bank: 0, trips: 0, defense: 0, plan: 0, trophies: 20 }); // «first deposit»
   const all = c(input).earnedBy; // everything happened inside these 4 weeks
   assert.equal(w.reduce((a, x) => a + x.total, 0), Object.values(all).reduce((a, b) => a + b, 0));
   console.log('weekly ok');
@@ -536,4 +536,51 @@ console.log('math ok');
   assert.equal(L.chatBody('Матвій', [], 'Пес Мані').book, 'Пес Мані'); assert.ok(!('book' in L.chatBody('Матвій', [])));
   assert.equal(L.chatRecord('d', 'Давид', 'q', 'a', 't', 'bk1').bookId, 'bk1'); assert.ok(!('bookId' in L.chatRecord('d', 'Давид', 'q', 'a', 't')));
   console.log('batch3 ok');
+}
+
+// ---------- One schedule: habits are routine items; coins for planning ahead ----------
+{
+  const L = await import('./logic.js');
+  const rt = JSON.parse(readFileSync('./routine.json', 'utf8'));
+  const all = [1, 2, 3, 4, 5, 6, 7], wd = [1, 2, 3, 4, 5];
+  const habits = { morning: { title: 'Зарядка', icon: '☀️', branch: 'sila', xp: 10, days: all }, school: { title: 'Школа', icon: '🏫', branch: 'rozum', xp: 10, days: wd },
+    read: { title: 'Читання', icon: '📖', branch: 'rozum', xp: 5, days: all, slot: { start: '19:00', dur: 20 } }, electronics: { title: 'Ел', days: all, slot: { start: '12:00' } } };
+  const mon = '2026-12-14', sat = '2026-12-19';
+  // a habit item appears in its slot: built-ins from the template, others from their own slot; charge/school shown once
+  const d = L.routineDay(rt, null, null, mon, null, habits);
+  const hab = id => d.filter(i => i.habit === id);
+  assert.equal(hab('morning').length, 1); assert.equal(hab('morning')[0].start, '07:10'); assert.equal(hab('morning')[0].to - hab('morning')[0].from, 15);
+  assert.equal(hab('school')[0].start, '08:30'); assert.equal(hab('read')[0].start, '19:00'); assert.equal(hab('read')[0].act.dur, 20);
+  assert.ok(!d.some(i => i.a === 'charge' || i.a === 'school') && !hab('electronics').length);
+  assert.equal(L.routineDay(rt, null, null, sat, null, habits).find(i => i.habit === 'morning').start, '08:40'); // weekend template time
+  assert.ok(!L.routineDay(rt, null, null, sat, null, habits).some(i => i.habit === 'school')); // not its day
+  // a pause removes it
+  const br = { breaks: [{ from: mon, to: mon, habits: ['morning'] }] };
+  assert.ok(!L.routineDay(rt, null, null, mon, null, habits, br).some(i => i.habit === 'morning' || i.a === 'charge'));
+  // Mark moves it for one day; an old own plan with {a:'charge'} still shows it once, at his time
+  assert.equal(L.routineDay(rt, null, { items: [{ habit: 'morning', start: '07:40' }] }, mon, null, habits).find(i => i.habit === 'morning').start, '07:40');
+  const old = L.routineDay(rt, null, { own: true, items: [{ a: 'charge', start: '07:30' }, { a: 'wake', start: '07:00' }] }, mon, null, habits);
+  assert.deepEqual(old.filter(i => i.habit === 'morning').map(i => i.start), ['07:30']);
+  assert.deepEqual(L.routineOwn(old.filter(i => i.habit)), [{ habit: 'morning', start: '07:30' }, { habit: 'school', start: '08:30' }, { habit: 'read', start: '19:00' }]);
+  // a tick from the routine is the same log record: XP once, plan items add nothing
+  const log = { [mon]: { morning: { at: 1 } } };
+  const c0 = L.compute({ habits, log, kid: { startDate: mon }, today: mon });
+  const c1 = L.compute({ habits, log, kid: { startDate: mon }, today: mon, plans: { [mon]: { own: true, items: [{ habit: 'morning', start: '07:10' }] } }, routineCfg: rt });
+  assert.equal(c0.xp.sila, 10); assert.equal(c1.xp.sila, 10); assert.equal(c1.coins, c0.coins);
+  // planning coins
+  const two = [{ a: 'outdoor', start: '10:00' }, { custom: { name: 'Лего', icon: '🧱' }, dur: 45, start: '15:00' }];
+  const coins = plans => L.compute({ habits: {}, log: {}, today: '2026-12-31', plans, routineCfg: rt }).earnedBy.plan;
+  assert.equal(coins({ '2026-12-15': { items: two, plannedAt: '2026-12-14T20:00' } }), 2); // the evening before
+  assert.equal(coins({ '2026-12-15': { items: two, plannedAt: '2026-12-15T08:59' } }), 2); // same morning before 09:00
+  assert.equal(coins({ '2026-12-15': { items: two, plannedAt: '2026-12-15T09:30' } }), 0); // same day after 09:00
+  assert.equal(coins({ '2026-12-15': { items: two } }), 0); // no server time
+  assert.equal(coins({ '2026-12-15': { items: [two[0], two[0]], plannedAt: '2026-12-14T20:00' } }), 0); // 2 identical = 1 item
+  assert.equal(coins({ '2026-12-15': { own: true, items: [{ habit: 'morning', start: '07:10' }, { a: 'charge', start: '07:10' }, ...rt.templates[0].items], plannedAt: '2026-12-14T20:00' } }), 0); // only automatic/template items
+  // the 8th planned day in one week earns nothing: a week has 7 days, so with the cap at 7 the 8th day is next week's; a lower cap cuts the rest
+  const nine = Object.fromEntries([...Array(8)].map((_, i) => [L.addDays('2026-12-14', i), { items: two, plannedAt: '2026-12-13T20:00' }])); // Mon..next Mon
+  assert.equal(coins(nine), 16); // 7 this week + next Monday
+  assert.deepEqual(L.planCoinDays(nine, { ...rt, settings: { ...rt.settings, planMaxDaysPerWeek: 5 } }).length, 6); // 5 + next Monday
+  const w = L.weeklyEarnings({ habits: {}, log: {}, today: '2026-12-15', plans: { '2026-12-15': { items: two, plannedAt: '2026-12-14T20:00' } }, routineCfg: rt });
+  assert.equal(w[0].by.plan, 2);
+  console.log('schedule ok');
 }

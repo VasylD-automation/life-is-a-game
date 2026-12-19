@@ -130,10 +130,11 @@ service cloud.firestore {
       function rtItem(l, i) {
         return l.size() <= i || (l[i] is map && l[i].start is string && l[i].start.matches('^[0-2][0-9]:[0-5][0-9]$')
           && ((l[i].keys().hasOnly(['a', 'start']) && l[i].a is string)
+            || (l[i].keys().hasOnly(['habit', 'start']) && l[i].habit is string && l[i].habit.size() <= 40)
             || (l[i].keys().hasOnly(['custom', 'dur', 'start']) && rtCustom(l[i].custom) && l[i].dur is int && l[i].dur > 0 && l[i].dur <= 600)));
       }
       function validPlan(d, day) {
-        return d.keys().hasOnly(['day', 'items', 'own']) && d.day == day && d.items is list && d.items.size() <= 30 && d.get('own', false) is bool
+        return d.keys().hasOnly(['day', 'items', 'own', 'plannedAt']) && d.day == day && d.items is list && d.items.size() <= 30 && d.get('own', false) is bool
           && rtItem(d.items, 0) && rtItem(d.items, 1) && rtItem(d.items, 2) && rtItem(d.items, 3) && rtItem(d.items, 4)
           && rtItem(d.items, 5) && rtItem(d.items, 6) && rtItem(d.items, 7) && rtItem(d.items, 8) && rtItem(d.items, 9)
           && rtItem(d.items, 10) && rtItem(d.items, 11) && rtItem(d.items, 12) && rtItem(d.items, 13) && rtItem(d.items, 14)
@@ -146,7 +147,10 @@ service cloud.firestore {
         return day >= ymd(request.time + duration.value(2, 'h')) && day <= ymd(request.time + duration.value(3 + 7 * 24, 'h'));
       }
       match /plan/{day} {
-        allow create, update: if isKid(kidId) && planDayOk(day) && validPlan(request.resource.data, day);
+        // plannedAt (planning coins) is the server's time of the save, or kept from the earlier save: never backdated
+        allow create: if isKid(kidId) && planDayOk(day) && validPlan(request.resource.data, day) && request.resource.data.plannedAt == request.time;
+        allow update: if isKid(kidId) && planDayOk(day) && validPlan(request.resource.data, day)
+          && (request.resource.data.plannedAt == request.time || request.resource.data.plannedAt == resource.data.get('plannedAt', null));
       }
       // Mark's own «usual day» templates (the items are checked by the app; nothing here is worth anything)
       match /prefs/myRoutine {

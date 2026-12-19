@@ -57,6 +57,7 @@ export const getFirestore = () => ({});
 export const doc = (_db, ...p) => ({ path: p.join('/'), id: p.at(-1) });
 export const collection = (_db, ...p) => ({ path: p.join('/'), coll: true });
 export const deleteField = () => DELETE;
+export const serverTimestamp = () => new Date().toISOString(); // the real one is server time; demo has no server
 const snap = path => ({ id: path.split('/').at(-1), exists: () => store.has(path), data: () => structuredClone(store.get(path)) });
 const children = path => [...store.keys()].filter(k => k.startsWith(path + '/') && !k.slice(path.length + 1).includes('/'));
 

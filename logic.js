@@ -40,7 +40,7 @@ export const TROPHIES = [
 
 // habits: {id: habit}, log: {date: {habitId: entry}}, spend: [{price}], kid: {startDate, settings, starGifts}
 export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math = [], mathCfg = null, cards = {}, english = [], englishCfg = null, bank = [], bankCfg = null, trips = [], tripsCfg = null, inventory = {}, battles = [], repairs = [], defenseCfg = null, lab = {}, labCfg = null, books = {}, reading = [], readingCfg = null,
-  chats = [], plans = {}, builds = [], legoCfg = null, trophiesCfg = null, catalog = null }) {
+  chats = [], plans = {}, builds = [], legoCfg = null, trophiesCfg = null, catalog = null, routineCfg = null, rtPrefs = null, myRoutine = null }) {
   const start = kid.startDate || today;
   const list = Object.entries(habits).map(([id, h]) => ({ id, ...h })).filter(h => !RETIRED_HABITS.includes(h.id));
   const daily = list.filter(h => h.active !== false && !h.weekly);
@@ -146,7 +146,8 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   const won = allTrophies(readingCfg, trophiesCfg).filter(t => trophyOk[t.id]);
   const trophies = won.map(t => t.id), trophyCoins = won.reduce((a, t) => a + (t.coins ?? COINS.trophy), 0);
 
-  const earned = total * COINS.mission + streakBonuses * COINS.streak7 + trophyCoins + (mathS?.coins || 0) + (engS?.coins || 0) + (tripS?.coins || 0) + (defS?.coins || 0);
+  const planDays = planCoinDays(plans, routineCfg, rtPrefs, myRoutine), planCoins = planDays.length * (routineCfg?.settings.planCoins || 0);
+  const earned = planCoins + total * COINS.mission + streakBonuses * COINS.streak7 + trophyCoins + (mathS?.coins || 0) + (engS?.coins || 0) + (tripS?.coins || 0) + (defS?.coins || 0);
   const spent = spend.reduce((a, s) => a + (s.price || 0), 0) + (defS?.repairSpent || 0);
   // Money in the bank is not spendable: deposits leave the balance, closed ones come back with their interest
   const banked = bankS ? bankS.deposited - bankS.returned : 0;
@@ -157,9 +158,9 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
 
   return {
     xp, lv, heroLevel: lvls.reduce((a, b) => a + b, 0), total, streaks,
-    perfectWeeks, trophies, coins: earned - spent - banked, earned, spent,
+    perfectWeeks, trophies, coins: earned - spent - banked, earned, spent, planDays,
     earnedBy: { habits: total * COINS.mission + streakBonuses * COINS.streak7, math: mathS?.coins || 0, english: engS?.coins || 0,
-      bank: bankS?.interest || 0, trips: tripS?.tripCoins || 0, defense: defS?.battleCoins || 0,
+      bank: bankS?.interest || 0, trips: tripS?.tripCoins || 0, defense: defS?.battleCoins || 0, plan: planCoins,
       trophies: trophyCoins + (tripS ? tripS.coins - tripS.tripCoins : 0) + (defS ? defS.coins - defS.battleCoins : 0) }, flagDown,
     stars: perfectWeeks + (kid.starGifts || 0), math: mathS, english: engS, bank: bankS, trips: tripS, defense: defS, lab: labS, reading: readS, lego: legoS, metrics,
     todayHabits: list.filter(h => h.active !== false && (h.weekly
@@ -421,7 +422,8 @@ export function weeklyEarnings(input, weeks = 4) {
       math: (input.math || []).filter(m => before(m.day)), english: (input.english || []).filter(x => before(x.day)),
       bank: (input.bank || []).filter(x => before(x.day)), trips: (input.trips || []).filter(x => before(x.day)),
       battles: (input.battles || []).filter(x => before(x.day)), repairs: (input.repairs || []).filter(x => before(x.day)),
-      reading: (input.reading || []).filter(x => before(x.day)), chats: (input.chats || []).filter(x => before(x.day)), builds: (input.builds || []).filter(x => before(x.day)) }).earnedBy;
+      reading: (input.reading || []).filter(x => before(x.day)), chats: (input.chats || []).filter(x => before(x.day)), builds: (input.builds || []).filter(x => before(x.day)),
+      plans: Object.fromEntries(Object.entries(input.plans || {}).filter(([, p]) => p?.plannedAt && before(ymd(new Date(p.plannedAt))))) }).earnedBy;
   };
   return [...Array(weeks)].map((_, k) => {
     const start = addDays(weekStart(today), -7 * k), end = k ? addDays(start, 6) : today;
@@ -580,13 +582,34 @@ export function routineFixed(cfg, prefs, day, mine = null) {
 }
 // A custom item carries its own name, icon and length; a plain one points at routine.json activities.
 export const routineAct = (acts, i) => i.custom ? { id: 'custom', kind: 'free', link: null, name: i.custom.name, icon: i.custom.icon, dur: i.dur || 30 } : acts[i.a];
-// The day = fixed template items + Mark's free items from plan/{day}, by time; overlapping ones are marked, not blocked.
-// plan.own: Mark edited the whole day, so plan.items is the full day and no template is mixed in.
-export function routineDay(cfg, prefs, plan, day, mine = null) {
+// Built-in habits and the routine.json activity that used to stand for them (their slot until dad sets one).
+export const HABIT_ACT = { morning: 'charge', school: 'school', homework: 'homework' };
+// Habits that show in the day: active, on their weekday, not paused, with a slot (their own or the template's).
+function habitItems(cfg, habits, settings, day, fixed, plan) {
   const acts = Object.fromEntries(cfg.activities.map(a => [a.id, a]));
-  const base = plan?.own ? [] : routineFixed(cfg, prefs, day, mine).map(i => ({ ...i, fixed: true }));
-  const items = [...base, ...(plan?.items || []).map((i, n) => ({ ...i, fixed: false, n }))]
-    .map(i => ({ ...i, act: routineAct(acts, i) })).filter(i => i.act).map(i => ({ ...i, from: toMin(i.start), to: toMin(i.start) + i.act.dur }))
+  const out = [];
+  for (const [id, h] of Object.entries(habits || {})) {
+    if (h.active === false || RETIRED_HABITS.includes(id) || !(h.days || []).includes(weekday(day)) || onBreak(settings, id, day)) continue;
+    const a = HABIT_ACT[id], moved = (plan?.items || []).find(i => i.habit === id || (a && i.a === a));
+    const tpl = a && (fixed.find(i => i.a === a) || cfg.templates.flatMap(t => t.items).find(i => i.a === a));
+    const start = moved?.start || h.slot?.start || tpl?.start;
+    if (!start) continue;
+    out.push({ habit: id, start, fixed: false, act: { id: 'habit', kind: 'habit', link: 'today', name: h.title, icon: h.icon, dur: h.slot?.dur || acts[a]?.dur || 30 } });
+  }
+  return out;
+}
+// The day = fixed template items + Mark's free items from plan/{day} + habit items, by time; overlapping ones are marked, not blocked.
+// plan.own: Mark edited the whole day, so plan.items is the full day and no template is mixed in.
+// With habits given, a habit is one item in its slot: template/plan copies of charge/school/homework are dropped, {habit, start} moves it for that day.
+export function routineDay(cfg, prefs, plan, day, mine = null, habits = null, settings = null) {
+  const acts = Object.fromEntries(cfg.activities.map(a => [a.id, a]));
+  const fixed = routineFixed(cfg, prefs, day, mine);
+  const linked = new Set(habits ? Object.keys(habits).filter(id => !RETIRED_HABITS.includes(id)).map(id => HABIT_ACT[id]).filter(Boolean) : []);
+  const base = plan?.own ? [] : fixed.map(i => ({ ...i, fixed: true }));
+  const items = [...base, ...(plan?.items || []).map((i, n) => ({ ...i, fixed: false, n }))].filter(i => !i.habit && !linked.has(i.a))
+    .map(i => ({ ...i, act: routineAct(acts, i) })).filter(i => i.act)
+    .concat(habits ? habitItems(cfg, habits, settings, day, fixed, plan) : [])
+    .map(i => ({ ...i, from: toMin(i.start), to: toMin(i.start) + i.act.dur }))
     .sort((x, y) => x.from - y.from || y.fixed - x.fixed);
   for (const x of items) x.overlap = items.some(y => y !== x && x.from < y.to && y.from < x.to);
   return items;
@@ -598,7 +621,25 @@ export function routineNow(items, min) {
 }
 export const canPlan = (day, today, cfg) => day >= today && day <= addDays(today, cfg.settings.planAheadDays);
 // The items to save when Mark changes a day: the whole day as he sees it (template items included), in plan form.
-export const routineOwn = items => items.map(i => i.custom ? { custom: i.custom, dur: i.dur || i.act?.dur || 30, start: i.start } : { a: i.a, start: i.start });
+export const routineOwn = items => items.map(i => i.habit ? { habit: i.habit, start: i.start } : i.custom ? { custom: i.custom, dur: i.dur || i.act?.dur || 30, start: i.start } : { a: i.a, start: i.start });
+// Planning coins: a day earns cfg.settings.planCoins when its plan holds ≥ planMinItems different items Mark added or changed
+// (not habit items, not copies of the template) and was saved (plannedAt, server time) the day before or before planByHour that day.
+// At most planMaxDaysPerWeek days per week. Returns the earning days.
+export const planKey = i => JSON.stringify(i.custom ? [i.custom.name, i.custom.icon, i.dur, i.start] : [i.a, i.start]);
+export function planCoinDays(plans, cfg, prefs, mine) {
+  const st = cfg?.settings || {};
+  if (!st.planCoins) return [];
+  const ok = Object.entries(plans || {}).filter(([day, p]) => {
+    if (!p?.plannedAt) return false;
+    const at = new Date(p.plannedAt), atDay = ymd(at), atTime = `${pad(at.getHours())}:${pad(at.getMinutes())}`;
+    if (!(atDay < day || (atDay === day && atTime < (st.planByHour || '09:00')))) return false;
+    const tpl = new Set(routineFixed(cfg, prefs, day, mine).map(planKey));
+    const mineItems = new Set((p.items || []).filter(i => !i.habit && !Object.values(HABIT_ACT).includes(i.a)).map(planKey).filter(k => !tpl.has(k)));
+    return mineItems.size >= (st.planMinItems || 2);
+  }).map(([day]) => day).sort();
+  const perWeek = {};
+  return ok.filter(d => (perWeek[weekStart(d)] = (perWeek[weekStart(d)] || 0) + 1) <= (st.planMaxDaysPerWeek || 7));
+}
 
 // ---------- Mark's finances (finance.json): real hryvnias in three jars, never mixed with game coins ----------
 export const jarPcts = (cfg, prefs) => Object.fromEntries(cfg.jars.map(j => [j.id, prefs?.[j.id] ?? j.defaultPct]));
