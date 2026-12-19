@@ -315,7 +315,7 @@ label { font-size: .9em; }
 .rtcol { display: flex; flex-direction: column; gap: 6px; }
 .rtcard { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 18px; background: #e3f2fd; min-height: 64px; flex-wrap: wrap; }
 .rtcard.fixed { background: #f1f1f1; }
-.rtcard.habit { background: #e8f5e9; box-shadow: inset 4px 0 0 #43a047; }
+.rtcard.habit { background: #e8f5e9; }
 .rtcard .rttick { font-size: 34px; background: #fff; border-radius: 16px; }
 .rtcard > div { flex: 1; display: flex; flex-direction: column; min-width: 140px; }
 .rtcard button { min-height: 64px; min-width: 64px; }
