@@ -129,3 +129,7 @@ Layout: a <COLUMNS>×<ROWS> sprite sheet with wide, even gutters of plain backgr
 - Піхотинець Марка `assets/defense/ally_p.png`: іграшковий солдатик у синьому з прапорцем; єдина емблема — біла зірка в синьому колі.
 - Дошка `assets/backgrounds/chess_board.png` 1024², 8×8, зібрана з двох світлих і двох темних плиток (низький контраст, щоб фігури читались). Без рамки й координат — їх малює код.
 - Роутинг у `tools/process_assets.py`: префікси `enemy_`/`ally_` → `assets/defense`.
+
+## Лабораторія (19.12.2026)
+- `assets/lab/` 512²: картки місій `<missionId>.png` (c1…r3, id з `lab.json`), іконки треків `track_<circuit|magnet|light|solder|robot>.png`, `lab_badge.png` (досягнення «Юний інженер»), `lab_hub.png`, `lab_goggles.png` (правила безпеки).
+- Формат як у знахідок: іграшковий предмет на круглому дерев'яному п'єдесталі, пастельний градієнт за треком (електрика жовтий, магніти рожевий, світло й звук блакитний, паяння персиковий, роботи лавандовий). Нарізка: `python3 tools/cut_cards.py 3x2 sheet.png assets/lab id1 … id6 --prefix ""`.
