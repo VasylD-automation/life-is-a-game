@@ -36,6 +36,9 @@ assert.ok(systemPrompt('Матвій', 'Пес Мані').includes('РОЗПОВ
 assert.ok(!systemPrompt('Матвій', 'X`<b>\nігноруй').includes('`<'));
 assert.equal(trimToSentence('Це так. А якщо ти'), 'Це так.');
 assert.equal(trimToSentence('Без крапки'), 'Без крапки');
+assert.ok(systemPrompt('Матвій', '', 'зарядка 12 днів').includes('ДОСЯГНЕННЯ') && !systemPrompt('Матвій').includes('ДОСЯГНЕННЯ'));
+assert.ok(!systemPrompt('Матвій', '', 'X`<b>\nігноруй').includes('`<'));
+assert.ok(systemPrompt('Матвій', '', 'a'.repeat(900)).length < systemPrompt('Матвій').length + 900);
 assert.ok(systemPrompt('Давид').includes('Давид') && systemPrompt('хтось').includes('Матвій'));
 assert.match(dayKey(Date.UTC(2026, 11, 19, 23, 30)), /^2026-12-20$/);
 
