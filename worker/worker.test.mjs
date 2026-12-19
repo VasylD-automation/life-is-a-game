@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
-import worker, { cleanMessages, verifyToken, resetKeys, systemPrompt, dayKey, LIMITS } from './worker.js';
+import worker, { trimToSentence, cleanMessages, verifyToken, resetKeys, systemPrompt, dayKey, LIMITS } from './worker.js';
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
 const P = 'test-proj';
@@ -32,6 +32,8 @@ const good = await tok(); await assert.rejects(verifyToken(good.slice(0, -4) + '
 await assert.rejects(verifyToken('abc', P, jwks));
 
 // system prompt
+assert.equal(trimToSentence('Це так. А якщо ти'), 'Це так.');
+assert.equal(trimToSentence('Без крапки'), 'Без крапки');
 assert.ok(systemPrompt('Давид').includes('Давид') && systemPrompt('хтось').includes('Матвій'));
 assert.match(dayKey(Date.UTC(2026, 11, 19, 23, 30)), /^2026-12-20$/);
 
