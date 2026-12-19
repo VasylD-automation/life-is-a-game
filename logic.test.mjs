@@ -410,8 +410,28 @@ console.log('math ok');
   assert.deepEqual(body.messages[5], { role: 'user', content: 'm8' }); // no extra fields leave the page
   assert.deepEqual(Object.keys(L.chatRecord('2026-12-19', 'Давид', 'q', 'a', 't')), ['day', 'advisor', 'q', 'a', 'at']);
   const r = L.chatRecord('2026-12-19', 'Давид', 'я'.repeat(700), 'б'.repeat(900), 't');
-  assert.ok(r.q.length === 600 && r.a.length === 600);
+  assert.ok(r.q.length === 600 && r.a.length === 900);
+  assert.equal(L.chatRecord('d', 'Давид', 'q', 'б'.repeat(2000), 't').a.length, 1500);
   assert.match(L.chatError(429), /завтра/);
   assert.match(L.chatError(401), /недоступний/) && assert.match(L.chatError(500), /недоступний/);
   console.log('chat ok');
+}
+{
+  const L = await import('./logic.js');
+  const def = JSON.parse(readFileSync('defense.json', 'utf8'));
+  const a = L.weekFoe(def, '2026-W51'), b = L.weekFoe(def, '2026-W51');
+  assert.deepEqual([a.enemy.id, a.layout.id, a.style.id], [b.enemy.id, b.layout.id, b.style.id]); // same all week
+  const weeks = [...Array(60)].map((_, i) => L.weekFoe(def, `2026-W${String(i + 1).padStart(2, '0')}`));
+  assert.equal(new Set(weeks.map(w => w.layout.id)).size, def.layouts.length); // every layout turns up over a year
+  assert.equal(new Set(weeks.map(w => w.style.id)).size, def.styles.length);
+  // enemy.layouts / styles as a list narrows the choice; practice pick wins
+  const narrow = { ...def, enemies: [{ ...def.enemies[0], layouts: ['fortress'], styles: ['guard', 'trick'] }] };
+  assert.ok(weeks.every((_, i) => { const f = L.weekFoe(narrow, 'W' + i); return f.layout.id === 'fortress' && ['guard', 'trick'].includes(f.style.id); }));
+  assert.equal(L.weekFoe(def, '2026-W51', { layout: 'swarm', style: 'rush' }).layout.id, 'swarm');
+  // Mark's rows: hero 1-2, infantry 2-3, others 1-3
+  assert.ok(L.placeOk('K', 8) && !L.placeOk('K', 16) && !L.placeOk('P', 0) && L.placeOk('P', 16) && L.placeOk('R', 16) && !L.placeOk('R', 24));
+  // repairs: the same battle/item twice is charged once
+  const rp = { battleId: '2026-W50', itemId: 'tank', cost: 12, day: '2026-12-15', at: 'x' };
+  assert.equal(L.defenseState([{ id: '2026-W50', result: 'win', enemyLevel: 1, lost: ['tank'] }], [rp, { ...rp, at: 'y' }], def, '2026-12-19').repairSpent, 12);
+  console.log('variety ok');
 }

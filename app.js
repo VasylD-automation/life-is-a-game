@@ -1,7 +1,7 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, weekFoe, placeOk } from './logic.js';
 import { AI_URL } from './ai-config.js';
-import { setup, legalMoves, makeMove, status, inCheck, bestMove } from './chess.js';
+import { setup, legalMoves, makeMove, status, inCheck, bestMove, sqName } from './chess.js';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 const fb = DEMO ? await import('./demo.js') : await loadSdk();
@@ -479,25 +479,30 @@ const GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
 const RESULT = { win: '🏆 Перемога', draw: '🤝 Нічия', loss: '🛡️ Відступ' };
 const battlesArr = () => Object.entries(S.battles).map(([id, b]) => ({ id, ...b }));
 const levelCfg = lv => defCfg.levels.find(l => l.level === lv) || defCfg.levels[0];
-const foePic = (t, cls = '') => pic(`defense/enemy_${t.toLowerCase()}.png`, GLYPH[t], cls);
+// Enemy of the week (faction, layout, style) from the week id; a game keeps its own picks in g.foe (ids).
+const foeOf = (ids = {}) => weekFoe(defCfg, C.defense.week, ids);
+const foeIds = f => ({ enemy: f.enemy.id, layout: f.layout.id, style: f.style.id });
+const foePic = (t, cls = '', art = foeOf().enemy.art) => pic(`defense/${art}_${t.toLowerCase()}.png`, GLYPH[t], cls);
 const heroOutfit = () => ITEM[S.kid.outfitId] || catalog.items[0];
 // Mark's army goes out with what is at home: not hit, not under repair, not on a trip
 const myArmy = () => markArmy(defCfg, catalog.items, S.inventory, new Set([...C.defense.down, ...C.trips.busy]));
 function minePic(p, cls = '') {
   if (p.t === 'K') return itemPic(heroOutfit(), 0, cls);
   if (p.id) return itemPic(ITEM[p.id], p.up || 0, cls);
-  if (p.t === 'P' && !p.promoted) return pic('defense/ally_p.png', defCfg.pieces.P.icon, cls);
-  return `<span class="pic ${cls}"><i>${defCfg.pieces[p.promoted ? 'Q' : p.t].icon}</i></span>`;
+  if (p.t === 'P') return pic('defense/ally_p.png', defCfg.pieces.P.icon, cls);
+  if (p.promoted) return pic('defense/ally_q.png', defCfg.pieces.Q.icon, cls); // infantry that reached rank 8 is a battleship now
+  return `<span class="pic ${cls}"><i>${defCfg.pieces[p.t].icon}</i></span>`;
 }
 const pieceLabel = p => p.t === 'K' ? esc(S.kid.heroName || defCfg.pieces.K.name) : p.id ? esc(itemName(ITEM[p.id])) : esc(defCfg.pieces[p.t].name);
 function defenseScreen() {
   if (!S.game) restoreGame();
   if (S.game) return boardScreen(S.game);
-  const D = C.defense, lv = D.played?.enemyLevel ?? D.level, L = levelCfg(lv), army = myArmy(), P = defCfg.pieces;
+  const D = C.defense, lv = D.played?.enemyLevel ?? D.level, L = levelCfg(lv), army = myArmy(), P = defCfg.pieces, F = foeOf();
   const group = t => army.filter(p => p.t === t);
   return `<h2>🛡️ Оборона бази</h2>
-    <div class="foe card"><span class="pic xl"><i>${defCfg.enemy.icon}</i></span><div><b>Ворог тижня: ${esc(defCfg.enemy.name)}</b><small>Рівень ${lv}</small>
-      <div class="army">${[...L.army].map(t => foePic(t, 'sm')).join('')}</div></div></div>
+    <div class="foe card"><span class="pic xl"><i>${F.enemy.icon}</i></span><div><b>Ворог тижня: ${esc(F.enemy.name)}</b><small>Рівень ${lv}</small>
+      <div class="army">${[...L.army].map(t => foePic(t, 'sm', F.enemy.art)).join('')}</div>
+      <div class="foetraits"><span>${F.layout.icon} <b>${esc(F.layout.name)}</b> — ${esc(F.layout.note)}</span><span>${F.style.icon} <b>${esc(F.style.name)}</b> — ${esc(F.style.note)}</span></div></div></div>
     <h3>💪 Моя армія</h3><div class="grid army-grid">${Object.keys(P).flatMap(t => t === 'P'
       ? (group('P').length ? [`<div class="card mine">${minePic({ t: 'P' }, 'lg')}<b>${esc(P.P.name)} × ${group('P').length}</b><small>${GLYPH.P}</small></div>`] : [])
       : group(t).map(p => `<div class="card mine">${minePic(p, 'lg')}<b>${pieceLabel(p)}</b><small>${P[t].icon} ${esc(P[t].name)} · ${GLYPH[t]}</small></div>`)).join('')}</div>
@@ -515,23 +520,42 @@ function workshop() {
     ${rep.map(r => `<div class="prow">${itemPic(ITEM[r.itemId], S.inventory[r.itemId]?.upgrade || 0, 'sm')} <b>${esc(itemName(ITEM[r.itemId]))}</b> · 🔧 у ремонті, готовий ${whenBack(daysBetween(today(), addDays(r.day, defCfg.settings.repair.days)))}</div>`).join('')}`;
 }
 function boardScreen(g) {
-  const moves = g.sel != null ? legalMoves(g.pos).filter(m => m.from === g.sel) : [], tgt = new Set(moves.map(m => m.to));
+  const F = foeOf(g.foe), arr = g.arrange, pos = arr ? setup(g.place, levelCfg(g.level).army, F.layout) : g.pos;
+  const selP = arr && g.sel != null ? g.place.find(p => p.sq === g.sel) : null;
+  const moves = !arr && g.sel != null ? legalMoves(g.pos).filter(m => m.from === g.sel) : [];
+  const tgt = arr ? new Set(selP ? [...Array(24).keys()].filter(s => s !== g.sel && placeOk(selP.t, s) && (() => { const o = g.place.find(p => p.sq === s); return !o || placeOk(o.t, g.sel); })()) : []) : new Set(moves.map(m => m.to));
   const cells = [];
   for (let r = 7; r >= 0; r--) for (let f = 0; f < 8; f++) {
-    const s = r * 8 + f, p = g.pos.b[s];
+    const s = r * 8 + f, p = pos.b[s];
     const cls = [(r + f) % 2 ? 'light' : 'dark', g.sel === s ? 'sel' : '', g.last && (g.last.from === s || g.last.to === s) ? 'last' : '', tgt.has(s) ? (p ? 'hit' : 'to') : ''].join(' ');
-    cells.push(`<button class="cell ${cls}" data-a="cell" data-v="${s}">${p ? `<span class="pc ${p.c === 'w' ? 'mine' : 'foe'}">${p.c === 'w' ? minePic(p) : foePic(p.t)}</span>` : ''}</button>`);
+    cells.push(`<button class="cell ${cls}" data-a="cell" data-v="${s}">${p ? `<span class="pc ${p.c === 'w' ? 'mine' : 'foe'}">${p.c === 'w' ? minePic(p) : foePic(p.t, '', F.enemy.art)}</span>` : ''}</button>`);
   }
-  const check = !g.over && inCheck(g.pos), bg = new URL('assets/backgrounds/chess_board.png', location.href).href;
-  return `<section class="chess"><div class="chesshead"><b>${g.practice ? '🎯 Тренування' : '⚔️ Оборона'} · ${defCfg.enemy.icon} рівень ${g.level}</b>
-      <span>${g.over ? RESULT[g.result] : g.thinking ? '🤖 Ворог думає…' : '👉 Твій хід'}</span>
+  const check = !arr && !g.over && inCheck(g.pos), bg = new URL('assets/backgrounds/chess_board.png', location.href).href;
+  return `<section class="chess"><div class="chesshead"><b>${g.practice ? '🎯 Тренування' : '⚔️ Оборона'} · ${F.enemy.icon} рівень ${g.level} · ${F.layout.icon} ${esc(F.layout.name)} · ${F.style.icon} ${esc(F.style.name)}</b>
+      <span>${arr ? '🧩 Розстав армію: тапни фігуру, потім клітинку' : g.over ? RESULT[g.result] : g.thinking ? '🤖 Ворог думає…' : '👉 Твій хід'}</span>
       ${g.practice ? `<button data-a="undo" ${g.hist.length && !g.thinking ? '' : 'disabled'}>↩ Назад</button><button data-a="quitGame">🏳️ Вийти</button>` : g.over ? '<button data-a="quitGame">⬅ До оборони</button>' : ''}</div>
     <div class="chessboard ${okImg.has(bg) ? 'ok' : ''}">${noImg.has(bg) ? '' : `<img class="bimg" src="${bg}" alt="" onload="okImg.add(this.src);this.parentNode.classList.add('ok')" onerror="noImg.add(this.src);this.remove()">`}
-      ${cells.join('')}${check ? '<div class="checkban">Шах!</div>' : ''}</div></section>`;
+      ${cells.join('')}${check ? '<div class="checkban">Шах!</div>' : ''}</div>
+    ${arr ? '<div class="arrbar"><button class="big" data-a="placeStd">↺ Стандартна</button><button class="big go" data-a="placeGo">✅ Готово</button></div>' : ''}</section>`;
 }
-function newGame(practice) {
+// Mark's pieces on their standard squares; key = item id, or type + number for the hero and infantry.
+function stdPlace() {
+  const n = {};
+  return setup(myArmy(), '').b.flatMap((x, s) => { if (!x) return []; const { c, ...p } = x; return [{ ...p, sq: s, key: p.id || p.t + (n[p.t] = (n[p.t] || 0) + 1) }]; });
+}
+// Last placement from localStorage where it still fits (same piece, allowed row, free square), the rest as standard.
+function lastPlace() {
+  const std = stdPlace(), saved = JSON.parse(localStorage.getItem('placement') || '{}'), taken = new Set(), out = [];
+  for (const p of std) { const s = saved[p.key]; if (s != null && placeOk(p.t, s) && !taken.has(s)) { taken.add(s); out.push({ ...p, sq: s }); } else out.push({ ...p, sq: null }); }
+  for (const p of out.filter(p => p.sq == null)) {
+    const s = [std.find(x => x.key === p.key).sq, ...Array(24).keys()].find(s => placeOk(p.t, s) && !taken.has(s));
+    taken.add(s); p.sq = s;
+  }
+  return out;
+}
+function newGame(practice, pick = {}) {
   const lv = practice ? (C.defense.played?.enemyLevel ?? C.defense.level) : C.defense.level, L = levelCfg(lv);
-  S.game = { pos: setup(myArmy(), L.army), practice, level: lv, depth: L.depth, week: C.defense.week, lost: [], hist: [], sel: null, last: null, over: null, thinking: false };
+  S.game = { arrange: true, place: lastPlace(), foe: foeIds(foeOf(practice ? pick : {})), practice, level: lv, depth: L.depth, week: C.defense.week, lost: [], hist: [], sel: null, last: null, over: null, thinking: false };
   saveGame(); S.screen = 'defense'; sound(SND.fanfare); render(); window.scrollTo(0, 0);
 }
 // A battle survives a reload (no replaying a lost game); practice does not need to.
@@ -540,7 +564,7 @@ function restoreGame() {
   const g = JSON.parse(localStorage.getItem('game') || 'null');
   if (!g || g.week !== C.defense.week || C.defense.played || g.over) return localStorage.removeItem('game');
   S.game = g;
-  if (g.pos.turn === 'b') { g.thinking = true; setTimeout(() => aiMove(g), 600); }
+  if (!g.arrange && g.pos?.turn === 'b') { g.thinking = true; setTimeout(() => aiMove(g), 600); }
 }
 function playMove(g, m) {
   g.pos = makeMove(g.pos, m); g.last = m; g.anim = m; g.sel = null;
@@ -555,7 +579,7 @@ function playMove(g, m) {
 function aiMove(g) {
   if (S.game !== g || g.over || g.pos.turn !== 'b') return;
   g.thinking = false;
-  playMove(g, bestMove(g.pos, g.depth, { maxPlies: defCfg.settings.maxPlies }));
+  playMove(g, bestMove(g.pos, g.depth, { maxPlies: defCfg.settings.maxPlies, style: foeOf(g.foe).style }));
 }
 function animateMove() {
   const m = S.game?.anim;
@@ -667,7 +691,7 @@ function routineScreen() {
       : edit ? '<button class="big go rtadd" data-a="rtAdd">＋ Додати</button>' : ''}
     <div class="rtstrip">${rows.join('')}</div>`;
 }
-const rtSave = (day, items) => fb.setDoc(kref(db, 'plan', day), { day, items }).catch(e => toast('⚠️ ' + e.message));
+const rtSave = (day, items) => !canPlan(day, today(), rtCfg) ? toast('🗓️ Так далеко наперед ще не плануємо') : fb.setDoc(kref(db, 'plan', day), { day, items }).catch(e => toast('⚠️ ' + e.message));
 const rtFree = day => (S.plans[day]?.items || []).map(({ a, start }) => ({ a, start }));
 // Morning advisor line: free items and the ones with a screen behind them
 function routineHint() {
@@ -1365,9 +1389,33 @@ const A = {
       <div class="grid">${can.map(i => `<button class="card" data-a="tpick" data-v="${i.id}">${itemPic(i, S.inventory[i.id].upgrade || 0, 'lg')}<b>${esc(itemName(i))}</b></button>`).join('')}</div>`);
   },
   battle() { if (C.defense.played) return toast('✅ Цього тижня база вже захищена'); newGame(false); },
-  practice() { newGame(true); },
+  practice() {
+    S.pick = S.pick || {};
+    const row = (k, list) => `<h3>${{ enemy: '👾 Ворог', layout: '🗺️ Розстановка', style: '🎭 Характер' }[k]}</h3><div class="chips">
+      <button class="${S.pick[k] ? '' : 'on'}" data-a="pickFoe" data-f="${k}" data-v="">🎲 Випадково</button>${list.map(x => `<button class="${S.pick[k] === x.id ? 'on' : ''}" data-a="pickFoe" data-f="${k}" data-v="${x.id}">${x.icon} ${esc(x.name)}</button>`).join('')}</div>`;
+    modal(`<h2>🎯 Тренування</h2>${row('enemy', defCfg.enemies)}${row('layout', defCfg.layouts)}${row('style', defCfg.styles)}
+      <button class="big go" data-a="practiceGo">⚔️ Далі</button>`);
+  },
+  pickFoe(d) { S.pick[d.f] = d.v || undefined; sound([620]); A.practice(); },
+  practiceGo() {
+    // "Випадково" = a fresh random pick each practice, not the week's enemy
+    const r = list => list[Math.floor(Math.random() * list.length)].id, p = S.pick;
+    closeModal(); newGame(true, { enemy: p.enemy || r(defCfg.enemies), layout: p.layout || r(defCfg.layouts), style: p.style || r(defCfg.styles) });
+  },
+  placeStd() { const g = S.game; g.place = stdPlace(); g.sel = null; sound([520]); saveGame(); render(); },
+  placeGo() {
+    const g = S.game, pos = setup(g.place, levelCfg(g.level).army, foeOf(g.foe).layout);
+    if (inCheck({ ...pos, turn: 'w' })) { sound(SND.no); return toast('🦸 Героя одразу видно ворогу — сховай його за армією'); }
+    localStorage.setItem('placement', JSON.stringify(Object.fromEntries(g.place.map(p => [p.key, p.sq]))));
+    Object.assign(g, { arrange: false, pos, sel: null }); sound(SND.fanfare); saveGame(); render();
+  },
   cell(d) {
     const g = S.game;
+    if (g?.arrange) {
+      const s = +d.v, here = g.place.find(p => p.sq === s), sel = g.place.find(p => p.sq === g.sel);
+      if (sel && s !== g.sel && placeOk(sel.t, s) && (!here || placeOk(here.t, g.sel))) { if (here) here.sq = g.sel; sel.sq = s; g.sel = null; sound([700]); saveGame(); return render(); }
+      g.sel = here && g.sel !== s ? s : null; sound([620]); return render();
+    }
     if (!g || g.over || g.thinking || g.pos.turn !== 'w') return;
     const s = +d.v, p = g.pos.b[s];
     if (p?.c === 'w') { g.sel = g.sel === s ? null : s; sound([620]); return render(); }
@@ -1385,7 +1433,11 @@ const A = {
     const it = ITEM[d.v], cost = repairCost(it, defCfg), battleId = C.defense.lostBy.get(d.v);
     if (!battleId) return;
     if (cost > C.coins) { sound(SND.no); return toast(`🪙 Потрібно ${cost} 🪙 — ще трохи місій!`); }
-    fb.setDoc(kref(db, 'repairs', crypto.randomUUID()), { battleId, itemId: d.v, cost, day: today(), at: iso() })
+    if (S.repairs[battleId + '_' + d.v] || S.repairing?.has(d.v)) return; // already paid, or the write is on its way
+    (S.repairing ||= new Set()).add(d.v);
+    // one document per battle and item: a second tap is an update the rules refuse, so it cannot be charged twice
+    fb.setDoc(kref(db, 'repairs', battleId + '_' + d.v), { battleId, itemId: d.v, cost, day: today(), at: iso() })
+      .finally(() => S.repairing.delete(d.v))
       .then(() => { sound(SND.buy); toast(`🔧 ${itemName(it)} у ремонті — готовий ${whenBack(defCfg.settings.repair.days)}`); }).catch(e => toast('⚠️ ' + e.message));
   },
   tpick(d) { S.tp.item = d.v; S.tp.days ??= exCfg.settings.days[0]; tripSheet(); sound([700]); },

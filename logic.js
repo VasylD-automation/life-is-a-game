@@ -483,6 +483,8 @@ export const battleCoins = (result, level, cfg) => { const s = cfg.settings; ret
 export const repairCost = (item, cfg) => { const r = cfg.settings.repair; return Math.min(r.max, Math.max(r.min, Math.round(item.price * r.pct))); };
 // battles: [{ id: weekId, day, enemyLevel, result, lost: [itemId], plies, at }]; repairs: [{ battleId, itemId, cost, day, at }]
 export function defenseState(battles, repairs, cfg, today = ymd()) {
+  // one paid repair per hit item and battle: a double tap or a retry must not charge twice
+  repairs = [...new Map(repairs.map(r => [r.battleId + '/' + r.itemId, r])).values()];
   const fixed = new Set(repairs.map(r => r.battleId + '/' + r.itemId)), wins = battles.filter(b => b.result === 'win');
   // lostBy: hit item -> the battle it was lost in, until a repair record for that pair exists
   const lostBy = new Map(battles.flatMap(b => (b.lost || []).filter(id => !fixed.has(b.id + '/' + id)).map(id => [id, b.id])));
@@ -592,8 +594,20 @@ export function readingState(books, reading, cfg, today) {
 }
 
 // ---------- Ask the advisor (worker/): page-memory history, request body, a record for parents ----------
-export const CHAT_KEEP = 6, CHAT_REC_MAX = 600;
+export const CHAT_KEEP = 6, CHAT_Q_MAX = 600, CHAT_A_MAX = 1500;
 export const chatTrim = msgs => msgs.slice(-CHAT_KEEP);
 export const chatBody = (advisor, msgs) => ({ advisor, messages: chatTrim(msgs).map(({ role, content }) => ({ role, content })) });
-export const chatRecord = (day, advisor, q, a, at) => ({ day, advisor, q: String(q).slice(0, CHAT_REC_MAX), a: String(a).slice(0, CHAT_REC_MAX), at });
+export const chatRecord = (day, advisor, q, a, at) => ({ day, advisor, q: String(q).slice(0, CHAT_Q_MAX), a: String(a).slice(0, CHAT_A_MAX), at });
 export const chatError = status => status === 429 ? 'На сьогодні питань досить, завтра спитаєш ще 🌙' : 'Радник зараз недоступний 🙈';
+
+// ---------- Enemy of the week: faction, layout and style picked from the week id, nothing stored ----------
+const strHash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const allowed = (list, ids) => ids === 'all' || !Array.isArray(ids) ? list : list.filter(x => ids.includes(x.id));
+// pick: optional { enemy, layout, style } ids for practice ("Випадково" = leave it out)
+export function weekFoe(cfg, week, pick = {}) {
+  const at = (list, salt, id) => list.find(x => x.id === id) || list[strHash(week + salt) % list.length];
+  const enemy = at(cfg.enemies, ':e', pick.enemy);
+  return { enemy, layout: at(allowed(cfg.layouts, enemy.layouts), ':l', pick.layout), style: at(allowed(cfg.styles, enemy.styles), ':s', pick.style) };
+}
+// Mark's placement: rows 1-3, infantry only on rows 2-3, the hero on rows 1-2.
+export const placeOk = (t, s) => { const r = s >> 3; return t === 'P' ? r === 1 || r === 2 : t === 'K' ? r <= 1 : r <= 2; };

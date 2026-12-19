@@ -120,7 +120,7 @@ service cloud.firestore {
         allow update: if isKid(kidId) && resource.data.get('status', '') != 'done' && validLab(request.resource.data);
       }
 
-      // Daily routine: the kid plans only today and tomorrow (planAheadDays = 1 in routine.json), keys day and items only.
+      // Daily routine: the kid plans today and the next planAheadDays days (routine.json), keys day and items only.
       // Each item is { a: string, start: "HH:MM" }; rules have no loops, so the 20 allowed slots are checked one by one.
       function rtItem(l, i) {
         return l.size() <= i || (l[i] is map && l[i].keys().hasOnly(['a', 'start']) && l[i].a is string
@@ -133,8 +133,9 @@ service cloud.firestore {
           && rtItem(d.items, 10) && rtItem(d.items, 11) && rtItem(d.items, 12) && rtItem(d.items, 13) && rtItem(d.items, 14)
           && rtItem(d.items, 15) && rtItem(d.items, 16) && rtItem(d.items, 17) && rtItem(d.items, 18) && rtItem(d.items, 19);
       }
-      function planDayOk(day) { // from today (UTC+2) to tomorrow (UTC+3 + 1 day)
-        return day >= ymd(request.time + duration.value(2, 'h')) && day <= ymd(request.time + duration.value(27, 'h'));
+      // From today up to a week ahead; the exact limit is routine.json → settings.planAheadDays, checked by the app (canPlan).
+      function planDayOk(day) {
+        return day >= ymd(request.time + duration.value(2, 'h')) && day <= ymd(request.time + duration.value(3 + 7 * 24, 'h'));
       }
       match /plan/{day} {
         allow create, update: if isKid(kidId) && planDayOk(day) && validPlan(request.resource.data, day);
@@ -187,7 +188,7 @@ service cloud.firestore {
         allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['day', 'advisor', 'q', 'a', 'at'])
           && isToday(request.resource.data.day) && request.resource.data.advisor is string && request.resource.data.advisor.size() <= 40
           && request.resource.data.q is string && request.resource.data.q.size() <= 600
-          && request.resource.data.a is string && request.resource.data.a.size() <= 600 && request.resource.data.at is string;
+          && request.resource.data.a is string && request.resource.data.a.size() <= 1500 && request.resource.data.at is string;
       }
 
       // Bank: the kid opens a deposit only for today and closes it once (closedDay = today, nothing else changes). Deleting is for parents.
