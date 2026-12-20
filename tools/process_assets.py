@@ -53,6 +53,8 @@ def folder_of(name: str) -> str:
         return "backgrounds"
     if name.startswith("dream_"):
         return "dreams"
+    if name.startswith("book_"):
+        return "books"
     if name.startswith(("enemy_", "ally_", "dino_", "pirate_", "alien_", "ice_")):
         return "defense"
     return "vehicles"
