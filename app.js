@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, planCoinDays, planOwnCount, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, joinSpeechMax, growthFacts, plural, retellList, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, planOwnCount, planOwnItems, itemId, rtTickOpen, doneItems, itemAddedAt, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, joinSpeechMax, growthFacts, plural, retellList, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
 import { AI_URL } from './ai-config.js';
 import { setup, legalMoves, makeMove, status, inCheck, bestMove, sqName } from './chess.js';
 
@@ -694,26 +694,34 @@ const rtDayOf = () => /^\d{4}-/.test(S.rtDay) && S.rtDay >= today() ? S.rtDay : 
 const rtItems = day => routineDay(rtCfg, S.rtPrefs, S.plans[day], day, S.myRt, S.habits, S.kid?.settings);
 // Habit items carry the same tick as «Сьогодні» (A.tick → log); only today can be ticked
 const rtTick = i => { const h = S.habits[i.habit], e = S.log[today()]?.[i.habit];
-  return `<button class="rttick" data-a="tick" data-v="${i.habit}">${e && (!h.needsParent || e.confirmedBy) ? '✅' : e ? '⏳' : h.needsParent ? '👨' : '⬜'}</button>`; };
+  const st = e && (!h.needsParent || e.confirmedBy) ? 'done' : e ? 'wait' : h.needsParent ? 'dad' : 'open';
+  return `<button class="rttick ${st}" data-a="tick" data-v="${i.habit}" aria-label="${esc(h.title)}">${{ done: '✅', wait: '⏳', dad: '👨', open: '' }[st]}</button>`; };
+let RT_POP = null; // the item just ticked keeps its pop animation through the re-render that the write causes
+// Own items get a ✅ from the end of their slot, today only; before that a grey ⏳. A tick can be taken back the same day.
+function rtOwnTick(i, k, day) {
+  const id = itemId(i), done = S.plans[day]?.done?.[id] !== undefined, open = rtTickOpen(rtCfg, day, i, new Date());
+  return `<button class="rttick ${done ? 'done' : open ? 'open' : 'lock'}${RT_POP === id ? ' pop' : ''}" data-a="rtDone" data-v="${k}" aria-label="${done ? 'Зроблено' : open ? 'Відмітити' : 'Ще рано'}">${done ? '✅' : open ? '' : '⏳'}</button>`;
+}
 const RT_ICONS = ['🧱', '⚽', '🎨', '🚲', '🏊', '🎵', '🐶', '🧩', '🎬', '🍪', '🛁', '🏃', '🎲', '🚂', '✈️', '🌟'];
 const span = i => `${i.start}${i.act.dur ? `–${fromMin(i.to)}` : ''}`;
 function routineScreen() {
   const day = rtDayOf(), items = rtItems(day), isToday = day === today(), edit = canPlan(day, today(), rtCfg);
   const { cur, next } = isToday ? routineNow(items, nowMin()) : {}, st = rtCfg.settings, sel = S.rtSel;
+  const own = new Set(planOwnItems(rtCfg, S.rtPrefs, S.myRt, day, S.plans[day]?.items).map(itemId));
   const rows = [];
   for (let m = toMin(st.dayStart); m <= toMin(st.dayEnd); m += st.stepMinutes) {
     const here = items.filter(i => i.from >= m && i.from < m + st.stepMinutes);
     rows.push(`<div class="rtrow"><span class="rttime">${fromMin(m)}</span><div class="rtcol">${here.map(i => {
       const cls = [i === cur ? 'now' : i === next ? 'next' : cur && i.from < cur.from ? 'past' : '', i.overlap ? 'overlap' : '', i.fixed ? 'fixed' : 'free'].join(' '), k = items.indexOf(i);
-      return `<div class="rtcard ${cls}${i.habit ? ' habit' : ''}">${i.habit && isToday ? rtTick(i) : ''}<span class="rticon">${esc(i.act.icon)}</span><div><b>${esc(i.act.name)}</b><small>${span(i)}${i === cur ? ' · зараз' : i === next ? ' · далі' : ''}</small></div>
-        ${edit ? `<button data-a="rtMove" data-v="${k}">✋</button>${i.habit ? '' : `<button data-a="rtDel" data-v="${k}">✖</button>`}` : ''}
+      return `<div class="rtcard ${cls}${i.habit ? ' habit' : ''}">${i.habit && isToday ? rtTick(i) : isToday && own.has(itemId(i)) ? rtOwnTick(i, k, day) : ''}<span class="rticon">${esc(i.act.icon)}</span><div><b>${esc(i.act.name)}</b><small>${span(i)}${i === cur ? ' · зараз' : i === next ? ' · далі' : ''}</small></div>
+        ${edit ? `<button data-a="rtMove" data-v="${k}" aria-label="Змінити час">🕐</button>${i.habit ? '' : `<button data-a="rtDel" data-v="${k}">✖</button>`}` : ''}
         ${i.act.link ? `<button class="go" data-a="go" data-v="${RT_LINK[i.act.link] || i.act.link}">▶ Перейти</button>` : ''}</div>`;
     }).join('')}${sel && edit ? `<button class="rtslot" data-a="rtPlace" data-v="${fromMin(m)}">＋ ${sel.a ? ACT[sel.a].icon : sel.custom ? esc(sel.custom.icon) : '✋'} сюди</button>` : ''}</div></div>`);
   }
   const evening = isToday && nowMin() >= 18 * 60 && canPlan(addDays(today(), 1), today(), rtCfg);
   const days = [...Array(rtCfg.settings.planAheadDays + 1)].map((_, i) => addDays(today(), i));
   return `<h2>🗓️ Розпорядок дня</h2>
-    <div class="tabs rtdays">${days.map((d, i) => `<button class="${d === day ? 'on' : ''}" data-a="rtDay" data-v="${d}">${i === 0 ? 'Сьогодні' : i === 1 ? 'Завтра' : DAYS[weekday(d) - 1]}<small>${+d.slice(8)}${C.planDays.includes(d) ? ' 🪙 +' + rtCfg.settings.planCoins : ''}</small></button>`).join('')}</div>
+    <div class="tabs rtdays">${days.map((d, i) => `<button class="${d === day ? 'on' : ''}" data-a="rtDay" data-v="${d}">${i === 0 ? 'Сьогодні' : i === 1 ? 'Завтра' : DAYS[weekday(d) - 1]}<small>${+d.slice(8)}</small></button>`).join('')}</div>
     <p class="hint">${dayName(day)}${S.rtPrefs?.overrides?.[day] ? ' · тато змінив час на цей день' : ''}${S.plans[day]?.own ? ' · ✋ твій план' : ''}</p>
     ${evening ? `<div class="advisor" data-a="rtDay" data-v="${addDays(today(), 1)}">🌙 Що буде завтра? Тапни — і сплануй!</div>` : ''}
     ${sel ? `<div class="advisor">👇 Вибери час на стрічці ${sel.a ? `для «${esc(ACT[sel.a].name)}»` : sel.custom ? `для «${esc(sel.custom.name)}»` : ''} <button data-a="rtCancel">✖ Скасувати</button></div>`
@@ -724,19 +732,15 @@ function routineScreen() {
 // Mark's change makes the day his own: the whole day (template items included) is saved, no locks.
 const RT_MAX = 30;
 const rtSave = (day, items) => !canPlan(day, today(), rtCfg) ? toast('🗓️ Так далеко наперед ще не плануємо')
-  : items.length > RT_MAX ? toast(`🗓️ На день вистачить ${RT_MAX} пунктів`) : fb.setDoc(kref(db, 'plan', day), planDoc(day, items)).then(() => planCheer([day])).catch(e => toast('⚠️ ' + e.message));
-// plannedAt: the server's time of the first save (firestore.rules allow only request.time or the old value), so it can't be backdated
-const planDoc = (day, items) => ({ day, items, own: true, plannedAt: S.plans[day]?.plannedAt || fb.serverTimestamp(),
-  ownMax: Math.min(30, Math.max(S.plans[day]?.ownMax || 0, planOwnCount(rtCfg, S.rtPrefs, S.myRt, day, items))) });
-// «Заплановано! +2 🪙» once a day newly counts; the plan may still be on its way to the server, so judge it with the time it will get
-function planCheer(days) {
-  const st = rtCfg.settings, had = new Set(C.planDays), now = new Date();
-  const plans = Object.fromEntries(days.map(d => { const p = planDocs()[d] || {}; return [d, { ...p, plannedAt: p.plannedAt || now }]; }));
-  const n = planCoinDays(plans, rtCfg, S.rtPrefs, S.myRt).filter(d => !had.has(d)).length;
-  if (!n) return;
-  sound(SND.buy); confetti(25); toast(`🗓️ Заплановано! +${n * st.planCoins} 🪙`);
-  const el = document.querySelector('.rtdays .on'); if (el) fly(el, '🪙', '#r-coins');
-}
+  : items.length > RT_MAX ? toast(`🗓️ На день вистачить ${RT_MAX} пунктів`) : fb.setDoc(kref(db, 'plan', day), planDoc(day, items), { merge: true }).catch(e => toast('⚠️ ' + e.message));
+// plannedAt: the server's time of the first save (firestore.rules allow only request.time or the old value), so it can't be backdated.
+// addedAt[itemId]: server time when an own item first appeared (coins need it before the item's start); saved with merge, so old keys and ticks stay.
+const planDoc = (day, items) => {
+  const old = S.plans[day] || {}, had = new Set((old.items || []).map(itemId)); // items already in the plan keep their time
+  const addedAt = Object.fromEntries(planOwnItems(rtCfg, S.rtPrefs, S.myRt, day, items).map(itemId).filter(id => !old.addedAt?.[id] && !had.has(id)).map(id => [id, fb.serverTimestamp()]));
+  return { day, items, own: true, plannedAt: old.plannedAt || fb.serverTimestamp(), addedAt,
+    ownMax: Math.min(30, Math.max(old.ownMax || 0, planOwnCount(rtCfg, S.rtPrefs, S.myRt, day, items))) };
+};
 const rtOwnList = day => routineOwn(rtItems(day));
 // Morning advisor line: free items and the ones with a screen behind them
 function routineHint() {
@@ -1422,7 +1426,7 @@ function parentScreen() {
     lego: legoParent,
     chat: chatParent,
     spend() {
-      const SRC = { habits: '✅ Звички', math: '🧮 Математика', english: '🇬🇧 Англійська', bank: '🏦 Відсотки', trips: '🗺️ Походи', defense: '🛡️ Оборона', plan: '🗓️ Планування', trophies: '🏆 Кубки' };
+      const SRC = { habits: '✅ Звички', math: '🧮 Математика', english: '🇬🇧 Англійська', bank: '🏦 Відсотки', trips: '🗺️ Походи', defense: '🛡️ Оборона', plan: '🗓️ Розпорядок', trophies: '🏆 Кубки' };
       const wk = weeklyEarnings(calcInput());
       return `<h3>🪙 Заробіток за тиждень</h3><table class="earn"><tr><th>Тиждень</th>${Object.values(SRC).map(t => `<th>${t}</th>`).join('')}<th>Разом</th></tr>
         ${wk.map((w, i) => `<tr><td>${i ? `з ${w.start.slice(8)}.${w.start.slice(5, 7)}` : 'Цей'}</td>${Object.keys(SRC).map(k => `<td>${w.by[k] || '·'}</td>`).join('')}<td><b>${w.total}</b></td></tr>`).join('')}</table>
@@ -1982,6 +1986,21 @@ const A = {
   rtPick(d) { S.rtSel = { a: d.v }; closeModal(); sound([700]); render(); toast('👇 Тепер вибери час на стрічці'); },
   rtMove(d) { S.rtSel = { n: +d.v }; sound([620]); render(); },
   rtCancel() { S.rtSel = null; render(); },
+  // ✅ on Mark's own item: server time in plan.done (firestore.rules: today only, doneAt == request.time); tap again to take it back
+  rtDone(d, el) {
+    const day = today(), items = rtItems(day), i = items[+d.v], id = itemId(i), p = S.plans[day] || {};
+    if (p.done?.[id] !== undefined) {
+      sound(SND.untick);
+      return fb.setDoc(kref(db, 'plan', day), { done: { [id]: fb.deleteField() } }, { merge: true }).catch(e => toast('⚠️ ' + e.message));
+    }
+    if (!rtTickOpen(rtCfg, day, i, new Date())) { sound([440, 554]); return toast(`⏳ Відмітиш після ${fromMin(i.to)}`); }
+    const st = rtCfg.settings, paid = doneItems(rtCfg, S.rtPrefs, S.myRt, day, p).length, addedAt = itemAddedAt(p, id);
+    const pays = st.doneCoins && paid < (st.doneMaxPerDay ?? 5) && addedAt && addedAt < new Date(`${day}T${i.start}`);
+    sound(SND.tick); confetti(pays ? 50 : 25); if (pays) fly(el, '🪙', '#r-coins'); // before the write: the re-render replaces el
+    RT_POP = id; setTimeout(() => { if (RT_POP === id) { RT_POP = null; render(); } }, 700);
+    fb.setDoc(kref(db, 'plan', day), { done: { [id]: fb.serverTimestamp() } }, { merge: true }).catch(e => toast('⚠️ ' + e.message));
+    toast(pays ? `✅ Зроблено! +${st.doneCoins} 🪙` : '✅ Зроблено!');
+  },
   rtDel(d) { const day = rtDayOf(), items = rtOwnList(day); items.splice(+d.v, 1); rtSave(day, items); sound([440]); },
   rtPlace(d) {
     const day = rtDayOf(), items = rtOwnList(day), sel = S.rtSel;
@@ -1999,8 +2018,8 @@ const A = {
     const items = rtOwnList(rtDayOf()), to = [...document.querySelectorAll('.rtcopy input:checked')].map(c => c.value);
     if (!to.length) return toast('Познач дні 🙂');
     const b = fb.writeBatch(db);
-    to.forEach(day => b.set(kref(db, 'plan', day), planDoc(day, items.filter(i => !i.habit || rtItems(day).some(x => x.habit === i.habit)))));
-    b.commit().then(() => { sound(SND.buy); confetti(25); toast(`📋 Скопійовано на ${to.length} ${plural(to.length, 'день', 'дні', 'днів')}`); setTimeout(() => planCheer(to), 1200); }).catch(e => toast('⚠️ ' + e.message));
+    to.forEach(day => b.set(kref(db, 'plan', day), planDoc(day, items.filter(i => !i.habit || rtItems(day).some(x => x.habit === i.habit))), { merge: true }));
+    b.commit().then(() => { sound(SND.buy); confetti(25); toast(`📋 Скопійовано на ${to.length} ${plural(to.length, 'день', 'дні', 'днів')}`); }).catch(e => toast('⚠️ ' + e.message));
     closeModal();
   },
   rtMine() {

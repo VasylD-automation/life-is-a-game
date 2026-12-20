@@ -63,7 +63,10 @@ const children = path => [...store.keys()].filter(k => k.startsWith(path + '/') 
 
 export const getDoc = async r => snap(r.path);
 export const setDoc = async (r, data, opt) => {
-  const next = opt?.merge ? { ...store.get(r.path), ...data } : { ...data };
+  // like Firestore: merge goes into nested maps, deleteField() removes a key at any depth
+  const plain = v => v && typeof v === 'object' && !Array.isArray(v);
+  const merge = (o, d) => { const n = { ...o }; for (const k in d) { if (d[k] === DELETE) delete n[k]; else n[k] = plain(d[k]) && plain(o?.[k]) ? merge(o[k], d[k]) : d[k]; } return n; };
+  const next = opt?.merge ? merge(store.get(r.path) || {}, data) : { ...data };
   for (const k in next) if (next[k] === DELETE) delete next[k];
   store.set(r.path, structuredClone(next)); notify();
 };

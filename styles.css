@@ -316,7 +316,14 @@ label { font-size: .9em; }
 .rtcard { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 18px; background: #e3f2fd; min-height: 64px; flex-wrap: wrap; }
 .rtcard.fixed { background: #f1f1f1; }
 .rtcard.habit { background: #e8f5e9; }
-.rtcard .rttick { font-size: 34px; background: #fff; border-radius: 16px; }
+.rtcard .rttick { font-size: 34px; background: #fff; border-radius: 50%; width: 64px; height: 64px; padding: 0; flex: 0 0 auto; }
+/* no ⬜ emoji: some Android fonts draw it as a purple square; an outlined circle reads as «tap to tick» */
+.rtcard .rttick.open { background: #fff; box-shadow: inset 0 0 0 5px #43a047; }
+.rtcard .rttick.lock { background: #eceff1; color: #90a4ae; font-size: 28px; filter: grayscale(1); }
+.rtcard .rttick.done { background: #c8e6c9; }
+.rtcard .rttick.pop { animation: rtpop .5s ease-out; }
+@keyframes rtpop { 0% { transform: scale(1); } 40% { transform: scale(1.35) rotate(-8deg); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .rtcard .rttick.pop { animation: none; } }
 .rtcard > div { flex: 1; display: flex; flex-direction: column; min-width: 140px; }
 .rtcard button { min-height: 64px; min-width: 64px; }
 .rticon { font-size: 40px; }

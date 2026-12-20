@@ -133,8 +133,27 @@ service cloud.firestore {
             || (l[i].keys().hasOnly(['habit', 'start']) && l[i].habit is string && l[i].habit.size() <= 40)
             || (l[i].keys().hasOnly(['custom', 'dur', 'start']) && rtCustom(l[i].custom) && l[i].dur is int && l[i].dur > 0 && l[i].dur <= 600)));
       }
+      // addedAt[itemId] / done[itemId]: server times (coins for done items); new keys only with request.time, old ones never change
+      function nowAt(m, ks, i) { return ks.size() <= i || m[ks[i]] == request.time; }
+      function addedOk(n, o) {
+        let d = n.diff(o);
+        let ks = d.addedKeys().toList();
+        return d.changedKeys().size() == 0 && d.removedKeys().size() == 0 && ks.size() <= 30
+          && nowAt(n, ks, 0) && nowAt(n, ks, 1) && nowAt(n, ks, 2) && nowAt(n, ks, 3) && nowAt(n, ks, 4) && nowAt(n, ks, 5)
+          && nowAt(n, ks, 6) && nowAt(n, ks, 7) && nowAt(n, ks, 8) && nowAt(n, ks, 9) && nowAt(n, ks, 10) && nowAt(n, ks, 11)
+          && nowAt(n, ks, 12) && nowAt(n, ks, 13) && nowAt(n, ks, 14) && nowAt(n, ks, 15) && nowAt(n, ks, 16) && nowAt(n, ks, 17)
+          && nowAt(n, ks, 18) && nowAt(n, ks, 19) && nowAt(n, ks, 20) && nowAt(n, ks, 21) && nowAt(n, ks, 22) && nowAt(n, ks, 23)
+          && nowAt(n, ks, 24) && nowAt(n, ks, 25) && nowAt(n, ks, 26) && nowAt(n, ks, 27) && nowAt(n, ks, 28) && nowAt(n, ks, 29);
+      }
+      // one tick (added with request.time) or one tick taken back per write
+      function doneOk(n, o) {
+        let d = n.diff(o);
+        return n.size() <= 60 && d.changedKeys().size() == 0 && d.addedKeys().size() + d.removedKeys().size() == 1
+          && (d.addedKeys().size() == 0 || n[d.addedKeys().toList()[0]] == request.time);
+      }
       function validPlan(d, day) {
-        return d.keys().hasOnly(['day', 'items', 'own', 'plannedAt', 'ownMax']) && d.day == day
+        return d.keys().hasOnly(['day', 'items', 'own', 'plannedAt', 'ownMax', 'addedAt', 'done']) && d.day == day
+          && d.get('addedAt', {}) is map && d.get('addedAt', {}).size() <= 200 && d.get('done', {}) is map
           && d.get('ownMax', 0) is int && d.get('ownMax', 0) >= 0 && d.get('ownMax', 0) <= 30 && d.items is list && d.items.size() <= 30 && d.get('own', false) is bool
           && rtItem(d.items, 0) && rtItem(d.items, 1) && rtItem(d.items, 2) && rtItem(d.items, 3) && rtItem(d.items, 4)
           && rtItem(d.items, 5) && rtItem(d.items, 6) && rtItem(d.items, 7) && rtItem(d.items, 8) && rtItem(d.items, 9)
@@ -149,11 +168,15 @@ service cloud.firestore {
       }
       match /plan/{day} {
         // plannedAt (planning coins) is the server's time of the save, or kept from the earlier save: never backdated
-        allow create: if isKid(kidId) && planDayOk(day) && validPlan(request.resource.data, day) && request.resource.data.plannedAt == request.time;
+        allow create: if isKid(kidId) && planDayOk(day) && validPlan(request.resource.data, day) && request.resource.data.plannedAt == request.time
+          && !('done' in request.resource.data) && addedOk(request.resource.data.get('addedAt', {}), {});
         allow update: if isKid(kidId) && planDayOk(day) && validPlan(request.resource.data, day)
           && (request.resource.data.plannedAt == request.time || request.resource.data.plannedAt == resource.data.get('plannedAt', null))
           // ownMax (most own items ever, for planning coins) never goes down
-          && request.resource.data.get('ownMax', 0) >= resource.data.get('ownMax', 0) && request.resource.data.get('ownMax', 0) <= resource.data.get('ownMax', 0) + 30;
+          && request.resource.data.get('ownMax', 0) >= resource.data.get('ownMax', 0) && request.resource.data.get('ownMax', 0) <= resource.data.get('ownMax', 0) + 30
+          && !changed().hasAny(['done']) && addedOk(request.resource.data.get('addedAt', {}), resource.data.get('addedAt', {}));
+        // ✅ on an own item: only today, only the done map, the new tick carries the server time (the slot's end is checked by the app and by the coin count)
+        allow update: if isKid(kidId) && isToday(day) && changed().hasOnly(['done']) && doneOk(request.resource.data.done, resource.data.get('done', {}));
       }
       // Mark's own «usual day» templates (the items are checked by the app; nothing here is worth anything)
       match /prefs/myRoutine {

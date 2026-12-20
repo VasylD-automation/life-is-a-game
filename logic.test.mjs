@@ -633,3 +633,50 @@ console.log('math ok');
   assert.ok(big.length <= 300);
   console.log('growth ok');
 }
+
+// ---------- Coins for done routine items (instead of planning coins) ----------
+{
+  const L = await import('./logic.js');
+  const rt = JSON.parse(readFileSync('./routine.json', 'utf8'));
+  const D = '2026-12-22', dur = rt.activities.find(a => a.id === 'outdoor').dur, end = L.fromMin(L.toMin('10:00') + dur);
+  const out = { a: 'outdoor', start: '10:00' }, lego = { custom: { name: 'Лего', icon: '🧱' }, dur: 45, start: '15:00' };
+  const id = L.itemId, plan = (items, done, added = '2026-12-21T20:00') => ({ items, plannedAt: '2026-12-21T20:00',
+    addedAt: Object.fromEntries(items.map(i => [id(i), added])), done: Object.fromEntries(Object.entries(done).map(([k, v]) => [k, v])) });
+  const coins = (plans, today = '2026-12-31') => L.compute({ habits: {}, log: {}, today, plans, routineCfg: rt }).earnedBy.plan;
+  // a ticked own item = 1 coin
+  assert.equal(coins({ [D]: plan([out, lego], { [id(out)]: `${D}T${end}:30` }) }), 1);
+  assert.equal(coins({ [D]: plan([out, lego], { [id(out)]: `${D}T${end}:30`, [id(lego)]: `${D}T15:50` }) }), 2);
+  // ticked before the end of the slot = 0; the lock opens at the end, on that day only
+  assert.equal(coins({ [D]: plan([out], { [id(out)]: `${D}T10:05` }) }), 0);
+  assert.ok(!L.rtTickOpen(rt, D, out, new Date(`${D}T10:05`)) && L.rtTickOpen(rt, D, out, new Date(`${D}T${end}`)));
+  assert.ok(!L.rtTickOpen(rt, D, out, new Date('2026-12-23T12:00'))); // next day: no ticking yesterday
+  assert.equal(coins({ [D]: plan([out], { [id(out)]: `2026-12-23T09:00` }) }), 0);
+  // added after the start of its slot = 0
+  assert.equal(coins({ [D]: plan([out], { [id(out)]: `${D}T${end}:30` }, `${D}T10:01`) }), 0);
+  // no more than 5 a day
+  const many = [...Array(7)].map((_, k) => ({ custom: { name: 'Справа ' + k, icon: '⭐' }, dur: 30, start: L.fromMin(L.toMin('11:00') + k * 30) }));
+  assert.equal(coins({ [D]: plan(many, Object.fromEntries(many.map(i => [id(i), `${D}T20:00`]))) }), 5);
+  // habit items and template copies don't pay here (habits pay on «Сьогодні»)
+  const hab = { habit: 'morning', start: '07:10' }, tpl = rt.templates[0].items[0];
+  assert.equal(coins({ [D]: plan([hab, tpl], { [id(hab)]: `${D}T09:00`, [id(tpl)]: `${D}T21:00` }) }), 0);
+  // old planning days (saved ≤ 20.12) keep their 2 coins; later saves earn nothing for planning
+  const two = [out, lego];
+  assert.equal(coins({ '2026-12-20': { items: two, plannedAt: '2026-12-19T20:00' } }), 2);
+  assert.equal(coins({ '2026-12-23': { items: two, plannedAt: '2026-12-21T20:00' } }), 0);
+  // the balance never goes down on the same data: old plan coins stay, ticks only add
+  const old = { '2026-12-15': { items: two, plannedAt: '2026-12-14T20:00', ownMax: 2 }, '2026-12-16': { items: [], plannedAt: '2026-12-15T07:00', ownMax: 2 } };
+  const before = coins(old);
+  assert.equal(before, 4);
+  assert.ok(coins({ ...old, [D]: plan(two, { [id(out)]: `${D}T${end}:30` }) }) >= before);
+  console.log('done coins ok');
+}
+{
+  const L = await import('./logic.js');
+  const rt = JSON.parse(readFileSync('./routine.json', 'utf8')), D = '2026-12-20', out = { a: 'outdoor', start: '11:00' };
+  // a plan saved before addedAt existed: its first save counts as the time the item was added
+  const p = { items: [out], plannedAt: '2026-12-19T20:00', done: { [L.itemId(out)]: `${D}T13:00` } };
+  assert.equal(L.doneItems(rt, null, null, D, p).length, 1);
+  assert.equal(L.doneItems(rt, null, null, D, { ...p, addedAt: {} }).length, 1); // a key the app never stamped = there from the first save
+  assert.equal(L.doneItems(rt, null, null, D, { ...p, addedAt: { [L.itemId(out)]: `${D}T11:30` } }).length, 0); // stamped after its start
+  console.log('done legacy ok');
+}

@@ -147,7 +147,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
   const won = allTrophies(readingCfg, trophiesCfg).filter(t => trophyOk[t.id]);
   const trophies = won.map(t => t.id), trophyCoins = won.reduce((a, t) => a + (t.coins ?? COINS.trophy), 0);
 
-  const planDays = planCoinDays(plans, routineCfg, rtPrefs, myRoutine), planCoins = planDays.length * (routineCfg?.settings.planCoins || 0);
+  const planCoins = planCoinDays(plans, routineCfg, rtPrefs, myRoutine).length * LEGACY_PLAN_COINS + doneCoins(plans, routineCfg, rtPrefs, myRoutine);
   const earned = planCoins + total * COINS.mission + streakBonuses * COINS.streak7 + trophyCoins + (mathS?.coins || 0) + (engS?.coins || 0) + (tripS?.coins || 0) + (defS?.coins || 0);
   const spent = spend.reduce((a, s) => a + (s.price || 0), 0) + (defS?.repairSpent || 0);
   // Money in the bank is not spendable: deposits leave the balance, closed ones come back with their interest
@@ -159,7 +159,7 @@ export function compute({ habits, log, spend = [], kid = {}, today = ymd(), math
 
   return {
     xp, lv, heroLevel: lvls.reduce((a, b) => a + b, 0), total, streaks,
-    perfectWeeks, trophies, coins: earned - spent - banked, earned, spent, planDays,
+    perfectWeeks, trophies, coins: earned - spent - banked, earned, spent,
     earnedBy: { habits: total * COINS.mission + streakBonuses * COINS.streak7, math: mathS?.coins || 0, english: engS?.coins || 0,
       bank: bankS?.interest || 0, trips: tripS?.tripCoins || 0, defense: defS?.battleCoins || 0, plan: planCoins,
       trophies: trophyCoins + (tripS ? tripS.coins - tripS.tripCoins : 0) + (defS ? defS.coins - defS.battleCoins : 0) }, flagDown,
@@ -424,7 +424,8 @@ export function weeklyEarnings(input, weeks = 4) {
       bank: (input.bank || []).filter(x => before(x.day)), trips: (input.trips || []).filter(x => before(x.day)),
       battles: (input.battles || []).filter(x => before(x.day)), repairs: (input.repairs || []).filter(x => before(x.day)),
       reading: (input.reading || []).filter(x => before(x.day)), chats: (input.chats || []).filter(x => before(x.day)), retells: (input.retells || []).filter(x => before(x.day)), builds: (input.builds || []).filter(x => before(x.day)),
-      plans: Object.fromEntries(Object.entries(input.plans || {}).filter(([, p]) => p?.plannedAt && before(ymd(new Date(p.plannedAt))))) }).earnedBy;
+      // a plan counts from its first save; its ticks only up to that week's end
+      plans: Object.fromEntries(Object.entries(input.plans || {}).filter(([, p]) => p?.plannedAt && before(ymd(asDate(p.plannedAt)))).map(([d, p]) => [d, before(d) ? p : { ...p, done: null }])) }).earnedBy;
   };
   return [...Array(weeks)].map((_, k) => {
     const start = addDays(weekStart(today), -7 * k), end = k ? addDays(start, 6) : today;
@@ -623,27 +624,53 @@ export function routineNow(items, min) {
 export const canPlan = (day, today, cfg) => day >= today && day <= addDays(today, cfg.settings.planAheadDays);
 // The items to save when Mark changes a day: the whole day as he sees it (template items included), in plan form.
 export const routineOwn = items => items.map(i => i.habit ? { habit: i.habit, start: i.start } : i.custom ? { custom: i.custom, dur: i.dur || i.act?.dur || 30, start: i.start } : { a: i.a, start: i.start });
-// Planning coins: a day earns cfg.settings.planCoins when its plan holds ≥ planMinItems different items Mark added or changed
-// (not habit items, not copies of the template) and was saved (plannedAt, server time) the day before or before planByHour that day.
-// At most planMaxDaysPerWeek days per week. Returns the earning days.
 export const planKey = i => JSON.stringify(i.custom ? [i.custom.name, i.custom.icon, i.dur, i.start] : [i.a, i.start]);
-// Different items Mark added or changed himself: not habit items, not copies of that day's template.
-export function planOwnCount(cfg, prefs, mine, day, items = []) {
-  const tpl = new Set(routineFixed(cfg, prefs, day, mine).map(planKey));
-  return new Set(items.filter(i => !i.habit && !Object.values(HABIT_ACT).includes(i.a)).map(planKey).filter(k => !tpl.has(k))).size;
+// Short stable id of a plan item (for the done/addedAt maps in plan/{day}); moving an item gives it a new id.
+export const itemId = i => { let h = 5381; for (const c of planKey(i)) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return 'k' + h.toString(36); };
+// Items Mark added or changed himself: not habit items, not copies of that day's template.
+export function planOwnItems(cfg, prefs, mine, day, items = []) {
+  const tpl = new Set(routineFixed(cfg, prefs, day, mine).map(planKey)), seen = new Set();
+  return items.filter(i => !i.habit && !Object.values(HABIT_ACT).includes(i.a) && !tpl.has(planKey(i)) && !seen.has(planKey(i)) && seen.add(planKey(i)));
 }
+export const planOwnCount = (cfg, prefs, mine, day, items = []) => planOwnItems(cfg, prefs, mine, day, items).length;
+const asDate = v => v == null ? null : v.toDate ? v.toDate() : new Date(v); // Firestore Timestamp, Date or ISO string
+const dayAt = (day, min) => new Date(`${day}T${fromMin(min)}`);
+const itemEnd = (cfg, i) => toMin(i.start) + (routineAct(Object.fromEntries(cfg.activities.map(a => [a.id, a])), i)?.dur || 30);
+
+// Planning coins, retired 20.12.2026: plans saved up to planCoinsUntil keep their coins (nothing earned disappears).
+// The old rule: ≥ 2 own items (ownMax keeps the most ever), saved the day before or before 09:00 that day, ≤ 7 days a week.
+const LEGACY_PLAN = { coins: 2, minItems: 2, byHour: '09:00', maxPerWeek: 7 };
 export function planCoinDays(plans, cfg, prefs, mine) {
-  const st = cfg?.settings || {};
-  if (!st.planCoins) return [];
+  const st = cfg?.settings || {}, until = st.planCoinsUntil;
+  if (!until) return [];
   const ok = Object.entries(plans || {}).filter(([day, p]) => {
-    if (!p?.plannedAt) return false;
-    const at = new Date(p.plannedAt), atDay = ymd(at), atTime = `${pad(at.getHours())}:${pad(at.getMinutes())}`;
-    if (!(atDay < day || (atDay === day && atTime < (st.planByHour || '09:00')))) return false;
-    // ownMax: the most own items the plan ever had, so removing items later never takes the coins back
-    return Math.max(p.ownMax || 0, planOwnCount(cfg, prefs, mine, day, p.items)) >= (st.planMinItems || 2);
+    const at = asDate(p?.plannedAt);
+    if (!at || ymd(at) > until) return false;
+    const atDay = ymd(at), atTime = `${pad(at.getHours())}:${pad(at.getMinutes())}`;
+    if (!(atDay < day || (atDay === day && atTime < (st.planByHour || LEGACY_PLAN.byHour)))) return false;
+    return Math.max(p.ownMax || 0, planOwnCount(cfg, prefs, mine, day, p.items)) >= (st.planMinItems || LEGACY_PLAN.minItems);
   }).map(([day]) => day).sort();
   const perWeek = {};
-  return ok.filter(d => (perWeek[weekStart(d)] = (perWeek[weekStart(d)] || 0) + 1) <= (st.planMaxDaysPerWeek || 7));
+  return ok.filter(d => (perWeek[weekStart(d)] = (perWeek[weekStart(d)] || 0) + 1) <= (st.planMaxDaysPerWeek || LEGACY_PLAN.maxPerWeek));
+}
+export const LEGACY_PLAN_COINS = LEGACY_PLAN.coins;
+
+// Coins for done routine items (from 20.12.2026): an own item ticked ✅ (plan.done[id], server time) after the end of its slot,
+// on its day, and added to the plan (plan.addedAt[id], server time) before its start. At most doneMaxPerDay a day.
+export const rtTickOpen = (cfg, day, i, now = new Date()) => ymd(now) === day && now >= dayAt(day, itemEnd(cfg, i));
+// When an item entered the plan: its addedAt stamp; items from before addedAt existed (≤ 20.12) fall back to the plan's first save.
+// shortcut: the app stamps every new item, rules can't force it; a changed client could skip stamps (≤ doneMaxPerDay coins a day).
+export const itemAddedAt = (plan, id) => asDate(plan?.addedAt?.[id] ?? plan?.plannedAt);
+export function doneItems(cfg, prefs, mine, day, plan) {
+  return planOwnItems(cfg, prefs, mine, day, plan?.items).filter(i => {
+    const id = itemId(i), done = asDate(plan.done?.[id]), added = itemAddedAt(plan, id);
+    return done && added && ymd(done) === day && done >= dayAt(day, itemEnd(cfg, i)) && added < dayAt(day, toMin(i.start));
+  });
+}
+export function doneCoins(plans, cfg, prefs, mine) {
+  const st = cfg?.settings || {};
+  if (!st.doneCoins) return 0;
+  return Object.entries(plans || {}).reduce((a, [day, p]) => a + Math.min(doneItems(cfg, prefs, mine, day, p).length, st.doneMaxPerDay ?? 5) * st.doneCoins, 0);
 }
 
 // ---------- Mark's finances (finance.json): real hryvnias in three jars, never mixed with game coins ----------
