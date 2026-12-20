@@ -696,6 +696,13 @@ console.log('math ok');
   assert.deepEqual(L.bookFace({ cover: 'https://x/y.jpg' }), { url: 'https://x/y.jpg' });
   assert.deepEqual(L.bookFace({ cover: '🦖' }), { emoji: '🦖' });
   assert.deepEqual(L.bookFace({}), { emoji: '📘' });
+  // PNG covers: 'art:<id>' parsed, the photo still wins, the art's emoji stands in while the PNG is missing
+  assert.equal(L.artOf('art:book_dino'), 'book_dino'); assert.equal(L.artOf('🦖'), null); assert.equal(L.artOf('art:../x'), null); assert.equal(L.artOf('art:'), null);
+  assert.deepEqual(L.bookFace({ cover: 'art:book_dino' }, cfg.coverArt), { art: 'book_dino', emoji: '🦖' });
+  assert.deepEqual(L.bookFace({ cover: 'art:book_dino', photoId: 'p1' }, cfg.coverArt), { photo: 'p1' });
+  assert.deepEqual(L.bookFace({ cover: 'art:nope' }, cfg.coverArt), { art: 'nope', emoji: '📘' });
+  assert.deepEqual(L.spineFace({ cover: 'art:book_dino', photoId: 'p1' }, cfg.coverArt), { art: 'book_dino', emoji: '🦖' }); // the spine keeps the PNG
+  assert.ok(cfg.coverArt.every(a => L.artOf('art:' + a.id) === a.id && ('art:' + a.id).length <= 40));
   // photo ref
   assert.equal(L.bookRef('b1'), 'book:b1');
   assert.deepEqual(L.refOf(L.bookRef('b1')), { kind: 'book', key: 'b1' });

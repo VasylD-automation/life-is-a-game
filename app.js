@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, planOwnCount, planOwnItems, itemId, rtTickOpen, doneItems, itemAddedAt, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, joinSpeechMax, bookColor, spineHeight, bookFace, bookRef, refOf, growthFacts, plural, retellList, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, planOwnCount, planOwnItems, itemId, rtTickOpen, doneItems, itemAddedAt, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, joinSpeechMax, bookColor, spineHeight, bookFace, spineFace, bookRef, refOf, growthFacts, plural, retellList, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
 import { AI_URL } from './ai-config.js';
 import { setup, legalMoves, makeMove, status, inCheck, bestMove, sqName } from './chess.js';
 
@@ -855,8 +855,8 @@ const walletAdd = (dbx, rec) => fb.setDoc(fb.doc(dbx, 'kids', S.kidId, 'wallet',
 const bookArr = () => Object.entries(S.books).map(([id, b]) => ({ id, ...b })).sort((a, b) => String(a.at).localeCompare(String(b.at)));
 // The cover: Mark's photo (loaded only when drawn), an image url, or the emoji on the book's colour
 function bookCover(b, cls = 'lg') {
-  const f = bookFace(b);
-  return f.photo ? photoImg(f.photo, `bphoto ${cls}`) : f.url ? `<img class="pic ${cls}" src="${esc(f.url)}" alt="">` : `<span class="pic ${cls}"><i>${esc(f.emoji)}</i></span>`;
+  const f = bookFace(b, readCfg.coverArt);
+  return f.photo ? photoImg(f.photo, `bphoto ${cls}`) : f.art ? pic(`books/${f.art}.png`, f.emoji, `${cls} bart`) : f.url ? `<img class="pic ${cls}" src="${esc(f.url)}" alt="">` : `<span class="pic ${cls}"><i>${esc(f.emoji)}</i></span>`;
 }
 const bookCol = b => bookColor(b, b.id, readCfg.spineColors);
 const shelfView = () => { try { return localStorage.shelfView === 'spines' ? 'spines' : 'covers'; } catch { return 'covers'; } };
@@ -870,9 +870,12 @@ function bookCard(b) {
     ${b.status === 'done' ? `<small>✅ ${b.doneDay ? b.doneDay.slice(8) + '.' + b.doneDay.slice(5, 7) : ''}${b.note ? ` · 💬 «${esc(b.note)}»` : ''}</small>`
       : b.finished ? '<small>⏳ чекає розмови з татом чи мамою</small>' : `<button class="go" data-a="bookDone" data-v="${b.id}">🎉 Дочитав!</button>`}</div>`;
 }
+// A tiny cover for lists: the emoji (a PNG cover shows its emoji)
+const coverMini = b => esc(bookFace({ cover: b.cover }, readCfg.coverArt).emoji || '📖');
+const spineTop = b => { const f = spineFace(b, readCfg.coverArt); return f.art ? pic(`books/${f.art}.png`, f.emoji, 'spart') : `<i>${esc(f.emoji)}</i>`; };
 // A spine on the shelf: colour and height from the book, emoji on top, the title upright; a tap opens the book
 const bookSpine = b => `<button class="spine ${b.status === 'done' ? 'done' : ''}" style="--c:${bookCol(b)};height:${spineHeight(b.id)}px" data-a="bookOpen" data-v="${b.id}">
-  <i>${esc(bookFace({ cover: b.cover }).emoji || '📘')}</i><span>${esc(b.title)}</span>${C.reading.pending[b.id] ? '<em>🎤</em>' : ''}</button>`;
+  ${spineTop(b)}<span class="st">${esc(b.title)}</span>${C.reading.pending[b.id] ? '<em>🎤</em>' : ''}</button>`;
 // Mark's own words about a book: dictated notes and old book-mode chat questions, oldest first; a chat that starts from a note isn't shown twice
 const retellsOf = id => retellList(Object.values(S.retells), Object.values(S.chats)).filter(c => c.bookId === id)
   .filter((c, i, all) => !c.chat || !all.some(x => !x.chat && x.day === c.day && x.text.startsWith(c.text.slice(0, 60))))
@@ -892,13 +895,13 @@ function booksParent() {
   const all = bookArr(), wait = all.filter(b => b.status !== 'done' && b.finished), rest = all.filter(b => !(b.status !== 'done' && b.finished));
   const days = [...Array(28)].map((_, i) => addDays(weekStart(today()), i - 21)), R = C.reading; // 4 calendar weeks, Mon..Sun columns
   const opt = id => `<option value="${id}" ${id === readCfg.covers[0] ? 'selected' : ''}>${id}</option>`;
-  return `<h3>⏳ Чекають підтвердження</h3>${wait.map(b => `<div class="prow">${esc(b.cover)} <b>${esc(b.title)}</b> · дочитав ${esc(b.finished)}
+  return `<h3>⏳ Чекають підтвердження</h3>${wait.map(b => `<div class="prow">${coverMini(b)} <b>${esc(b.title)}</b> · дочитав ${esc(b.finished)}
       <input id="bn-${b.id}" placeholder="Що розповів Марк (необов'язково)" maxlength="200"><button class="go" data-a="bookConfirm" data-v="${b.id}">✅ Прочитано</button></div>`).join('') || '<p>Немає</p>'}
     <h3>➕ Додати книжку</h3><div class="prow"><input id="pbTitle" placeholder="Назва" maxlength="80"><input id="pbAuthor" placeholder="Автор" maxlength="80">
       <select id="pbCover">${readCfg.covers.map(opt).join('')}</select><input id="pbUrl" placeholder="або url обкладинки"><button class="go" data-a="bookPAdd">➕ Додати</button></div>
     <h3>📅 Дні читання за 4 тижні: ${days.filter(d => R.days.has(d)).length}</h3>
     <div class="rdays">${days.map(d => `<span class="${R.days.has(d) ? 'on' : ''}" title="${d}">${DAYS[weekday(d) - 1]}<b>${+d.slice(8)}</b></span>`).join('')}</div>
-    <h3>📚 Усі книжки</h3>${rest.map(b => `<div class="prow">${esc(b.cover)} <b>${esc(b.title)}</b>${b.author ? ' · ' + esc(b.author) : ''} · ${b.status === 'done' ? '✅ ' + (b.doneDay || '') : '📖 читає'} · ${whoAdded(b.addedBy)}
+    <h3>📚 Усі книжки</h3>${rest.map(b => `<div class="prow">${coverMini(b)} <b>${esc(b.title)}</b>${b.author ? ' · ' + esc(b.author) : ''} · ${b.status === 'done' ? '✅ ' + (b.doneDay || '') : '📖 читає'} · ${whoAdded(b.addedBy)}
       <button class="ghost" data-a="bookDel" data-v="${b.id}">🗑️</button></div>`).join('') || '<p>Книжок ще немає</p>'}`;
 }
 
@@ -1758,12 +1761,13 @@ const A = {
   },
   bookAdd() {
     modal(`<h2>＋ Книжка</h2><input id="bkTitle" placeholder="Як називається?" maxlength="80"><input id="bkAuthor" placeholder="Автор (можна не писати)" maxlength="80">
-      <h3>Картинка</h3><div class="chips bkcovers">${readCfg.covers.map((c, n) => `<button class="${n ? '' : 'on'}" data-a="honorIcon" data-v="${c}">${c}</button>`).join('')}</div>
-      <h3>Колір</h3><div class="chips bkcolors">${readCfg.spineColors.map((c, n) => `<button class="${n ? '' : 'on'}" style="--c:${c}" data-a="honorIcon" data-v="${c}" aria-label="колір ${c}"></button>`).join('')}</div>
+      <h3>Обкладинка</h3><div class="chips bkcovers">${readCfg.coverArt.map((a, n) => `<button class="bkart ${n ? '' : 'on'}" data-a="honorIcon" data-v="art:${a.id}">${pic(`books/${a.id}.png`, a.emoji, 'md')}<small>${esc(a.name)}</small></button>`).join('')}
+        ${readCfg.covers.map(c => `<button data-a="honorIcon" data-v="${c}">${c}</button>`).join('')}</div>
+      <h3>Колір <small>(для картинки-емодзі)</small></h3><div class="chips bkcolors">${readCfg.spineColors.map((c, n) => `<button class="${n ? '' : 'on'}" style="--c:${c}" data-a="honorIcon" data-v="${c}" aria-label="колір ${c}"></button>`).join('')}</div>
       <button class="big go" data-a="bookSave">📚 На полицю</button>`);
   },
   bookSave() {
-    const title = clipTitle($('#bkTitle').value), author = clipTitle($('#bkAuthor').value), cover = $('#modal .bkcovers .on')?.dataset.v || readCfg.covers[0], color = $('#modal .bkcolors .on')?.dataset.v;
+    const title = clipTitle($('#bkTitle').value), author = clipTitle($('#bkAuthor').value), cover = $('#modal .bkcovers .on')?.dataset.v || readCfg.covers[0], color = cover.startsWith('art:') ? null : $('#modal .bkcolors .on')?.dataset.v; // a PNG cover has its own colours
     if (!title) return toast('Напиши назву ✏️');
     fb.setDoc(kref(db, 'books', crypto.randomUUID()), { title, ...(author ? { author } : {}), cover, ...(color ? { color } : {}), status: 'reading', addedBy: S.user.uid, at: iso() })
       .then(() => { sound(SND.buy); confetti(20); toast('📚 Книжка на полиці!'); }).catch(e => toast('⚠️ ' + e.message));
@@ -1772,7 +1776,7 @@ const A = {
   readToday() {
     if (C.reading.readToday) return;
     const now = bookArr().filter(x => x.status !== 'done'), sel = now.at(-1)?.id; // the newest book Mark is reading is picked first
-    modal(`<h2>📖 Що читав?</h2>${now.length > 1 ? `<div class="chips readbook">${now.map(b => `<button class="${b.id === sel ? 'on' : ''}" data-a="honorIcon" data-v="${b.id}">${esc(b.cover)} ${esc(b.title)}</button>`).join('')}</div>` : ''}
+    modal(`<h2>📖 Що читав?</h2>${now.length > 1 ? `<div class="chips readbook">${now.map(b => `<button class="${b.id === sel ? 'on' : ''}" data-a="honorIcon" data-v="${b.id}">${coverMini(b)} ${esc(b.title)}</button>`).join('')}</div>` : ''}
       <h3>⏱️ Скільки хвилин?</h3><div class="presets mins">${readCfg.settings.minuteChoices.map(m => `<button class="go" data-a="readGo" data-v="${m}">${m}<small>хв</small></button>`).join('')}</div>`);
   },
   readGo(d) {
@@ -1828,7 +1832,7 @@ const A = {
   chatBookOff() { S.chat = { ...S.chat, book: null, msgs: [], err: '' }; render(); },
   bookDone(d) {
     const b = S.books[d.v], qs = [...readCfg.questions].sort(() => Math.random() - .5).slice(0, 2 + (Math.random() < .5));
-    modal(`<div class="pic xxl"><i>${esc(b.cover)}</i></div><h2>🎉 Ти дочитав «${esc(b.title)}»!</h2>
+    modal(`${bookCover({ ...b, id: d.v }, 'xxl')}<h2>🎉 Ти дочитав «${esc(b.title)}»!</h2>
       <div class="advisor"><b>🧑 ${esc(Object.values(S.kid.advisors || {})[1] || ADVISORS[1])}:</b> Подумай над цим:</div>
       ${qs.map(q => `<p class="msg">❓ ${esc(q)}</p>`).join('')}
       <p>Розкажи про книжку татові чи мамі — вони підтвердять, що прочитано ✅</p>
