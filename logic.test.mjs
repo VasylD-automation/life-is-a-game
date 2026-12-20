@@ -680,3 +680,26 @@ console.log('math ok');
   assert.equal(L.doneItems(rt, null, null, D, { ...p, addedAt: { [L.itemId(out)]: `${D}T11:30` } }).length, 0); // stamped after its start
   console.log('done legacy ok');
 }
+
+// ---------- Book covers ----------
+{
+  const L = await import('./logic.js');
+  const cfg = JSON.parse(readFileSync('./reading.json', 'utf8')), cols = cfg.spineColors;
+  // colour: Mark's pick, else the same colour for the same id, always one of spineColors
+  assert.equal(L.bookColor({ color: '#3498db' }, 'x', cols), '#3498db');
+  assert.equal(L.bookColor({}, 'abc', cols), L.bookColor({ color: 'red; x' }, 'abc', cols)); // a bad value falls back to the hash
+  assert.ok(cols.includes(L.bookColor({}, 'abc', cols)));
+  assert.ok(new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].map(id => L.bookColor({}, id, cols))).size > 2); // not all the same
+  const h = L.spineHeight('abc'); assert.ok(h >= 170 && h < 220 && h === L.spineHeight('abc'));
+  // face: photo first, then url, then emoji
+  assert.deepEqual(L.bookFace({ photoId: 'p1', cover: '🦖' }), { photo: 'p1' });
+  assert.deepEqual(L.bookFace({ cover: 'https://x/y.jpg' }), { url: 'https://x/y.jpg' });
+  assert.deepEqual(L.bookFace({ cover: '🦖' }), { emoji: '🦖' });
+  assert.deepEqual(L.bookFace({}), { emoji: '📘' });
+  // photo ref
+  assert.equal(L.bookRef('b1'), 'book:b1');
+  assert.deepEqual(L.refOf(L.bookRef('b1')), { kind: 'book', key: 'b1' });
+  assert.deepEqual(L.refOf('free'), { kind: 'free', key: '' });
+  assert.ok(L.bookRef('x'.repeat(40)).length <= 60); // fits the photos rule
+  console.log('covers ok');
+}

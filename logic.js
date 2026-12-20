@@ -742,6 +742,15 @@ export function readingState(books, reading, cfg, today, chats = [], retellsIn =
     trophies: Object.fromEntries(cfg.trophies.map(t => [t.id, done >= t.count])) };
 }
 
+// ---------- Book covers: Mark's colour or one picked by the id; a photo in front when there is one ----------
+const idHash = id => [...String(id)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) >>> 0, 7);
+export const bookColor = (b, id, colors) => /^#[0-9a-fA-F]{3,8}$/.test(b?.color || '') ? b.color : colors[idHash(id) % colors.length];
+export const spineHeight = id => 170 + idHash(id + 'h') % 50; // px: spines of slightly different height
+// What the cover shows: the photo, an image url, or the emoji (📘 when there is nothing)
+export const bookFace = b => b?.photoId ? { photo: b.photoId } : /^https?:\/\//.test(b?.cover || '') ? { url: b.cover } : { emoji: b?.cover || '📘' };
+export const bookRef = id => 'book:' + id;
+export const refOf = ref => { const i = String(ref).indexOf(':'); return i < 0 ? { kind: String(ref), key: '' } : { kind: ref.slice(0, i), key: ref.slice(i + 1) }; };
+
 // ---------- LEGO builder (lego.json): photo, dad confirms, ⚙️ once per task, a free build once a week ----------
 // builds: [{ taskId | 'free', photoId, day, confirmedBy?, confirmedAt? }]
 export function legoState(builds, cfg) {

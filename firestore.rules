@@ -218,14 +218,17 @@ service cloud.firestore {
       // 'done', doneDay and note are for parents (generic parent rule), as is deleting.
       function okBookText(d) {
         return d.title is string && d.title.size() > 0 && d.title.size() <= 80 && d.get('author', '') is string && d.get('author', '').size() <= 80
-          && d.cover is string && d.cover.size() <= 300;
+          && d.cover is string && d.cover.size() <= 300
+          && (!('color' in d) || (d.color is string && d.color.size() <= 9 && d.color.matches('^#[0-9a-fA-F]{3,8}$')));
       }
       match /books/{id} {
-        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['title', 'author', 'cover', 'status', 'addedBy', 'at'])
+        allow create: if isKid(kidId) && request.resource.data.keys().hasOnly(['title', 'author', 'cover', 'color', 'status', 'addedBy', 'at'])
           && request.resource.data.status == 'reading' && request.resource.data.addedBy == request.auth.uid
           && request.resource.data.at is string && okBookText(request.resource.data);
-        allow update: if isKid(kidId) && resource.data.status == 'reading' && changed().hasOnly(['title', 'author', 'cover', 'finished'])
+        allow update: if isKid(kidId) && resource.data.status == 'reading' && changed().hasOnly(['title', 'author', 'cover', 'color', 'finished'])
           && okBookText(request.resource.data) && (!('finished' in request.resource.data) || isToday(request.resource.data.finished));
+        // 📷 cover photo (photos/{photoId}, ref 'book:<id>'): Mark may set it on any of his books, also a finished one
+        allow update: if isKid(kidId) && changed().hasOnly(['photoId']) && request.resource.data.photoId is string && request.resource.data.photoId.size() <= 60;
       }
       // Reading days: one record per tap, only for today.
       match /reading/{id} {

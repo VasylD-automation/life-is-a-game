@@ -1,5 +1,5 @@
 import { firebaseConfig, PARENT_UID, KID_UID, KID_ID, loadSdk } from './firebase-config.js';
-import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, planOwnCount, planOwnItems, itemId, rtTickOpen, doneItems, itemAddedAt, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, joinSpeechMax, growthFacts, plural, retellList, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
+import { compute, unlocks, upgradePrice, ymd, addDays, weekday, weekStart, nextLevelXp, LEVELS, TROPHIES, DREAM_STARS, COINS_PER_DAY, makeProblem, mathState, masteryCoins, weeklyEarnings, tripCandidates, canStartTrip, tripCoins, tripEnd, daysBetween, reviewCard, englishQueue, englishState, depositValue, markArmy, battleCoins, repairCost, weekId, routineDay, routineNow, routineFixed, canPlan, planOwnCount, planOwnItems, itemId, rtTickOpen, doneItems, itemAddedAt, toMin, fromMin, jarPcts, splitIn, jarBalances, jarWeeks, clipTitle, allTrophies, chatBody, chatTrim, chatRecord, chatError, joinSpeech, joinSpeechMax, bookColor, spineHeight, bookFace, bookRef, refOf, growthFacts, plural, retellList, sentences, weekFoe, placeOk, onBreak, RETIRED_HABITS, routineOwn, walletKidCan, routineTemplate } from './logic.js';
 import { AI_URL } from './ai-config.js';
 import { setup, legalMoves, makeMove, status, inCheck, bestMove, sqName } from './chess.js';
 
@@ -853,29 +853,40 @@ const walletAdd = (dbx, rec) => fb.setDoc(fb.doc(dbx, 'kids', S.kidId, 'wallet',
 
 // ---------- Bookshelf (reading.json): a reading day = Academy XP, a finished book = talk with dad or mom ----------
 const bookArr = () => Object.entries(S.books).map(([id, b]) => ({ id, ...b })).sort((a, b) => String(a.at).localeCompare(String(b.at)));
-const bookCover = (b, cls = 'lg') => /^https?:\/\//.test(b.cover || '') ? `<img class="pic ${cls}" src="${esc(b.cover)}" alt="">` : `<span class="pic ${cls}"><i>${esc(b.cover || '📘')}</i></span>`;
+// The cover: Mark's photo (loaded only when drawn), an image url, or the emoji on the book's colour
+function bookCover(b, cls = 'lg') {
+  const f = bookFace(b);
+  return f.photo ? photoImg(f.photo, `bphoto ${cls}`) : f.url ? `<img class="pic ${cls}" src="${esc(f.url)}" alt="">` : `<span class="pic ${cls}"><i>${esc(f.emoji)}</i></span>`;
+}
+const bookCol = b => bookColor(b, b.id, readCfg.spineColors);
+const shelfView = () => { try { return localStorage.shelfView === 'spines' ? 'spines' : 'covers'; } catch { return 'covers'; } };
 function bookCard(b) {
-  const hue = [...b.id].reduce((a, c) => a + c.charCodeAt(0), 0) * 47 % 360; // a stable spine colour per book
   const wait = C.reading.pending[b.id], told = retellsOf(b.id).length;
-  return `<div class="book ${b.status === 'done' ? 'done' : ''}" style="--h:${hue}">${bookCover(b)}<b>${esc(b.title)}</b>${b.author ? `<small>${esc(b.author)}</small>` : ''}
+  return `<div class="book ${b.status === 'done' ? 'done' : ''}" style="--c:${bookCol(b)}">${bookCover(b)}<b>${esc(b.title)}</b>${b.author ? `<small>${esc(b.author)}</small>` : ''}
     ${wait ? `<small class="wait">🎤 Розкажи, і отримаєш +${wait} 📜</small>` : ''}
     <button class="go tell" data-a="bookTell" data-v="${b.id}">🎤 Розкажи про книжку</button>
     ${told ? `<button class="ghost" data-a="bookTales" data-v="${b.id}">📝 Мої розповіді (${told})</button>` : ''}
+    ${photoBtn(bookRef(b.id), b.photoId ? '📷 Інше фото' : '📷 Сфотографувати книжку', 'ghost bookphoto')}
     ${b.status === 'done' ? `<small>✅ ${b.doneDay ? b.doneDay.slice(8) + '.' + b.doneDay.slice(5, 7) : ''}${b.note ? ` · 💬 «${esc(b.note)}»` : ''}</small>`
       : b.finished ? '<small>⏳ чекає розмови з татом чи мамою</small>' : `<button class="go" data-a="bookDone" data-v="${b.id}">🎉 Дочитав!</button>`}</div>`;
 }
+// A spine on the shelf: colour and height from the book, emoji on top, the title upright; a tap opens the book
+const bookSpine = b => `<button class="spine ${b.status === 'done' ? 'done' : ''}" style="--c:${bookCol(b)};height:${spineHeight(b.id)}px" data-a="bookOpen" data-v="${b.id}">
+  <i>${esc(bookFace({ cover: b.cover }).emoji || '📘')}</i><span>${esc(b.title)}</span>${C.reading.pending[b.id] ? '<em>🎤</em>' : ''}</button>`;
 // Mark's own words about a book: dictated notes and old book-mode chat questions, oldest first; a chat that starts from a note isn't shown twice
 const retellsOf = id => retellList(Object.values(S.retells), Object.values(S.chats)).filter(c => c.bookId === id)
   .filter((c, i, all) => !c.chat || !all.some(x => !x.chat && x.day === c.day && x.text.startsWith(c.text.slice(0, 60))))
   .sort((a, b) => String(a.at).localeCompare(String(b.at)));
 function booksScreen() {
   const R = C.reading, all = bookArr(), now = all.filter(b => b.status !== 'done'), done = all.filter(b => b.status === 'done');
+  const spines = shelfView() === 'spines', show = spines ? bookSpine : bookCard;
   return `<h2>📚 Книжкова полиця <small>📅 днів: ${R.days.size} · ⏱️ ${R.minutes} хв · ✅ книжок: ${R.done}</small></h2>
     ${R.readToday ? '<div class="advisor">📖 Сьогодні ти вже читав. Молодець! Розкажи про книжку 🎤</div>'
       : now.length ? `<button class="big go readbtn" data-a="readToday">📖 Я читав сьогодні</button>` : ''}
     <button class="big" data-a="bookAdd">＋ Книжка</button>
-    <h3>📖 Читаю</h3><div class="shelf">${now.map(bookCard).join('') || '<p class="hint">Додай книжку, яку читаєш 🙂</p>'}</div>
-    <h3>✅ Прочитано</h3><div class="shelf">${done.map(bookCard).join('') || '<p class="hint">Тут з\'являться прочитані книжки</p>'}</div>`;
+    <div class="tabs shelfview"><button class="${spines ? '' : 'on'}" data-a="shelfView" data-v="covers">🖼️ Обкладинки</button><button class="${spines ? 'on' : ''}" data-a="shelfView" data-v="spines">📚 Корінці</button></div>
+    <h3>📖 Читаю</h3><div class="shelf ${spines ? 'spines' : ''}">${now.map(show).join('') || '<p class="hint">Додай книжку, яку читаєш 🙂</p>'}</div>
+    <h3>✅ Прочитано</h3><div class="shelf ${spines ? 'spines' : ''}">${done.map(show).join('') || '<p class="hint">Тут з\'являться прочитані книжки</p>'}</div>`;
 }
 function booksParent() {
   const all = bookArr(), wait = all.filter(b => b.status !== 'done' && b.finished), rest = all.filter(b => !(b.status !== 'done' && b.finished));
@@ -1056,12 +1067,17 @@ async function savePhoto(ref, file) {
   const d = db, id = crypto.randomUUID();
   await fb.setDoc(fb.doc(d, 'kids', S.kidId, 'photos', id), { ref, img, day: today(), by: S.role === 'parent' ? 'parent' : 'kid', at: iso() });
   S.photos[id] = img;
-  const [kind, key] = ref.split(':');
+  const { kind, key } = refOf(ref);
   if (kind === 'lego' || kind === 'free') {
     await fb.setDoc(kref(db, 'builds', crypto.randomUUID()), { taskId: kind === 'free' ? 'free' : key, photoId: id, day: today(), at: iso() });
     S.legoT = null; confetti(50); sound(SND.fanfare); toast('🧱 Супер! Тато подивиться фото й підтвердить');
   } else if (kind === 'lab') { await labWrite(key, { photoId: id }); sound(SND.tick); toast('📷 Фото схеми збережено. Тато побачить його'); }
-  else if (kind === 'dream') { await fb.updateDoc(fb.doc(d, 'kids', S.kidId, 'dreams', key), { photoId: id }); sound(SND.tick); toast('📷 Фото мрії збережено'); }
+  else if (kind === 'book') { // one cover per book: the new photo replaces the old one, which goes away if the rules allow
+    const old = S.books[key]?.photoId;
+    await fb.updateDoc(fb.doc(d, 'kids', S.kidId, 'books', key), { photoId: id });
+    if (old && old !== id) fb.deleteDoc(fb.doc(d, 'kids', S.kidId, 'photos', old)).catch(() => { });
+    closeModal(); confetti(30); sound(SND.tick); toast('📷 Обкладинка є!');
+  } else if (kind === 'dream') { await fb.updateDoc(fb.doc(d, 'kids', S.kidId, 'dreams', key), { photoId: id }); sound(SND.tick); toast('📷 Фото мрії збережено'); }
   render();
 }
 document.addEventListener('change', e => {
@@ -1742,13 +1758,14 @@ const A = {
   },
   bookAdd() {
     modal(`<h2>＋ Книжка</h2><input id="bkTitle" placeholder="Як називається?" maxlength="80"><input id="bkAuthor" placeholder="Автор (можна не писати)" maxlength="80">
-      <div class="chips">${readCfg.covers.map((c, n) => `<button class="${n ? '' : 'on'}" data-a="honorIcon" data-v="${c}">${c}</button>`).join('')}</div>
+      <h3>Картинка</h3><div class="chips bkcovers">${readCfg.covers.map((c, n) => `<button class="${n ? '' : 'on'}" data-a="honorIcon" data-v="${c}">${c}</button>`).join('')}</div>
+      <h3>Колір</h3><div class="chips bkcolors">${readCfg.spineColors.map((c, n) => `<button class="${n ? '' : 'on'}" style="--c:${c}" data-a="honorIcon" data-v="${c}" aria-label="колір ${c}"></button>`).join('')}</div>
       <button class="big go" data-a="bookSave">📚 На полицю</button>`);
   },
   bookSave() {
-    const title = clipTitle($('#bkTitle').value), author = clipTitle($('#bkAuthor').value), cover = $('#modal .chips .on')?.dataset.v || readCfg.covers[0];
+    const title = clipTitle($('#bkTitle').value), author = clipTitle($('#bkAuthor').value), cover = $('#modal .bkcovers .on')?.dataset.v || readCfg.covers[0], color = $('#modal .bkcolors .on')?.dataset.v;
     if (!title) return toast('Напиши назву ✏️');
-    fb.setDoc(kref(db, 'books', crypto.randomUUID()), { title, ...(author ? { author } : {}), cover, status: 'reading', addedBy: S.user.uid, at: iso() })
+    fb.setDoc(kref(db, 'books', crypto.randomUUID()), { title, ...(author ? { author } : {}), cover, ...(color ? { color } : {}), status: 'reading', addedBy: S.user.uid, at: iso() })
       .then(() => { sound(SND.buy); confetti(20); toast('📚 Книжка на полиці!'); }).catch(e => toast('⚠️ ' + e.message));
     closeModal();
   },
@@ -1764,7 +1781,9 @@ const A = {
     closeModal(); confetti(60); sound(SND.fanfare);
     toast(`📖 ${minutes} хв читання! 🎤 Розкажи про книжку — і буде +${Math.min(st.maxXpPerDay, Math.floor(minutes / 10) * st.xpPer10Min)} 📜`);
   },
-  bookTell(d) { micAbort(); sayStop(); S.tell = { bookId: d.v, text: '', saved: null }; S.screen = 'tell'; sound([660]); render(); window.scrollTo(0, 0); },
+  bookOpen(d) { const b = bookArr().find(x => x.id === d.v); if (b) { modal(`<div class="bookmodal">${bookCard(b)}</div>`); sound([660]); } },
+  shelfView(d) { try { localStorage.shelfView = d.v; } catch { } sound([620]); render(); },
+  bookTell(d) { closeModal(); micAbort(); sayStop(); S.tell = { bookId: d.v, text: '', saved: null }; S.screen = 'tell'; sound([660]); render(); window.scrollTo(0, 0); },
   tellMic() { if (MIC) micSend(); else micStart(TELL_BOX); },
   tellCancel() { micAbort(); S.tell = null; S.screen = 'books'; render(); },
   async tellSave() {
